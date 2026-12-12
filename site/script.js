@@ -105,7 +105,8 @@
   const navLinks = [...(nav?.querySelectorAll('a') || [])];
   const applySectionTheme = () => {
     if (!header) return;
-    const y = header.getBoundingClientRect().height + 2;
+    const bounds = header.getBoundingClientRect();
+    const y = bounds.top + bounds.height / 2;
     const section = themed.find(item => { const rect=item.getBoundingClientRect(); return rect.top <= y && rect.bottom > y; });
     header.classList.toggle('is-dark', section?.dataset.theme === 'dark');
     const activeId = section?.id;
@@ -116,6 +117,8 @@
     });
   };
   scrollFrameTasks.add(applySectionTheme);
+  applySectionTheme();
+  addEventListener('resize', applySectionTheme, { passive: true });
 
   // Illustrative, deterministic contribution pattern. Replace this source with site/data/contributions.json when real activity data is available.
   const heatGrid = document.querySelector('[data-contribution-grid]');
@@ -476,7 +479,7 @@
     if(restoreFocus)menuButton?.focus();
   };
   const openMenu=()=>{
-    if(!nav||!menuOverlay)return;
+    if(!nav||!menuOverlay||innerWidth>=900)return;
     clearTimeout(menuCloseTimer);menuOverlay.hidden=false;menuOverlay.inert=false;menuOverlay.setAttribute('aria-hidden','false');
     nav.classList.add('open');document.body.classList.add('menu-open');menuButton?.setAttribute('aria-expanded','true');menuButton?.setAttribute('aria-label','Close menu');
     menuLinks.forEach(link=>link.style.setProperty('--menu-delay',`${Number(link.dataset.menuIndex)*85}ms`));
@@ -484,7 +487,7 @@
     setTimeout(()=>{if(nav.classList.contains('open'))menuLinks[0]?.focus()},50);
   };
   menuButton?.addEventListener('click',()=>nav?.classList.contains('open')?closeMenu():openMenu());
-  menuButton?.addEventListener('click',()=>{if(nav?.classList.contains('open'))setTimeout(()=>menuLinks[0]?.focus({preventScroll:true}),0)});
+  addEventListener('resize',()=>{if(innerWidth>=900)closeMenu({restoreFocus:false})},{passive:true});
   menuOverlay?.addEventListener('click',event=>{if(event.target===menuOverlay)closeMenu()});
   menuLinks.forEach(link=>link.addEventListener('click',()=>{
     const target=document.querySelector(link.getAttribute('href'));
