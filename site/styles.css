@@ -263,3 +263,10 @@ section[data-theme],footer[data-theme]{scroll-margin-top:78px}
 .is-hidden *,.is-hidden *::before,.is-hidden *::after{animation-play-state:paused!important}
 
 
+
+
+/* Stage 5 / stable section geometry. Decorative canvases never take up flow space. */
+.about-section > .cell-sprites { position: absolute; }
+.manifesto,.work-section,.approach,.marquee-band,.about-section,.tech-stack,.idea-panel-section,.site-footer { content-visibility: visible; contain-intrinsic-size: none; }
+.manifesto,.work-section,.approach,.about-section,.tech-stack { padding-block: clamp(96px, 12vw, 192px); }
+@media(min-width:761px){.hero{min-height: min(935px, calc(100svh - 89px));}}
