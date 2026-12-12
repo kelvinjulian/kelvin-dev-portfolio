@@ -213,7 +213,7 @@
       if (!response.ok) throw new Error('Fallback data is unavailable.');
       return await response.json();
     } catch {
-      return { projects: [], settings: null };
+      return null;
     }
   };
 
@@ -224,7 +224,7 @@
   if (cached) render(cached);
 
   loadFallback().then(async fallback => {
-    if (!configured) { render(fallback); return; }
+    if (!configured) { if (fallback) render(fallback); return; }
     try {
       const client = window.supabase.createClient(url, anonKey);
       const [projectResult, settingsResult] = await Promise.all([
@@ -233,7 +233,7 @@
       ]);
       if (projectResult.error) throw projectResult.error;
       if (settingsResult.error) throw settingsResult.error;
-      const payload = { projects: projectResult.data || [], settings: settingsResult.data || fallback.settings };
+      const payload = { projects: projectResult.data || [], settings: settingsResult.data || fallback?.settings || null };
       render(payload);
       saveCache(payload);
     } catch {
