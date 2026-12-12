@@ -1,0 +1,82 @@
+{
+  "projects": [
+    {
+      "id": "fallback-arga-tani",
+      "slug": "arga-tani-mandiri",
+      "title": "Arga Tani Mandiri",
+      "summary": "A digital home for an agricultural brand — connecting company identity, educational content, and product discovery in one clear experience.",
+      "description": "A digital home for an agricultural brand — connecting company identity, educational content, and product discovery in one clear experience.",
+      "category": "Company profile",
+      "year": 2026,
+      "role": "",
+      "tags": ["Next.js", "TypeScript", "Tailwind CSS", "SEO"],
+      "live_url": "",
+      "repo_url": "",
+      "cover_image_url": "",
+      "gallery": [],
+      "is_published": true,
+      "sort_order": 0
+    },
+    {
+      "id": "fallback-aquatic-meet",
+      "slug": "aquatic-meet",
+      "title": "Aquatic Meet",
+      "summary": "A competition management experience for swimming events — bringing schedules, participants, live races, and results into one place.",
+      "description": "A competition management experience for swimming events — bringing schedules, participants, live races, and results into one place.",
+      "category": "Event platform",
+      "year": 2026,
+      "role": "",
+      "tags": ["Next.js", "PostgreSQL", "Prisma", "Tailwind CSS"],
+      "live_url": "",
+      "repo_url": "",
+      "cover_image_url": "",
+      "gallery": [],
+      "is_published": true,
+      "sort_order": 1
+    },
+    {
+      "id": "fallback-luarsekolah-lms",
+      "slug": "luarsekolah-lms",
+      "title": "Luarsekolah LMS",
+      "summary": "A learning management platform designed to make course delivery, assignments, and student progress easier to manage.",
+      "description": "A learning management platform designed to make course delivery, assignments, and student progress easier to manage.",
+      "category": "Learning platform",
+      "year": 2025,
+      "role": "",
+      "tags": ["Flutter", "Firebase", "GetX", "REST API"],
+      "live_url": "",
+      "repo_url": "",
+      "cover_image_url": "",
+      "gallery": [],
+      "is_published": true,
+      "sort_order": 2
+    },
+    {
+      "id": "fallback-myfinance",
+      "slug": "myfinance",
+      "title": "MyFinance",
+      "summary": "A mobile-first personal finance tool focused on local-first data, simple tracking, and a calm everyday workflow.",
+      "description": "A mobile-first personal finance tool focused on local-first data, simple tracking, and a calm everyday workflow.",
+      "category": "Finance PWA",
+      "year": 2025,
+      "role": "",
+      "tags": ["PWA", "IndexedDB", "Google OAuth", "Next.js"],
+      "live_url": "",
+      "repo_url": "",
+      "cover_image_url": "",
+      "gallery": [],
+      "is_published": true,
+      "sort_order": 3
+    }
+  ],
+  "settings": {
+    "available_for_projects": true,
+    "availability_text": "Available for projects",
+    "email": "",
+    "location": "Bandung, Indonesia",
+    "github_url": "https://github.com/kelvinjulian",
+    "linkedin_url": "",
+    "instagram_url": "",
+    "resume_url": ""
+  }
+}
