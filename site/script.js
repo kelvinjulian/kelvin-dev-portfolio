@@ -57,7 +57,6 @@
       const max = document.documentElement.scrollHeight - window.innerHeight;
       progress.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
       updateCellBoundaries();
-      if(!reduceMotion) signatureSphere?.style.setProperty('--sphere-roll',`${(window.scrollY*.035).toFixed(2)}deg`);
       if(!reduceMotion&&footerEcho){const rect=footerEcho.getBoundingClientRect();footerEcho.style.setProperty('--footer-echo-y',`${Math.max(-36,Math.min(36,(innerHeight*.75-rect.top)*.035)).toFixed(2)}px`)}
       if (!reduceMotion && heroStage) {
         const rect = heroStage.getBoundingClientRect();
@@ -410,14 +409,6 @@
 
   // Unified fine-pointer dot and lagging labeled ring; touch and reduced-motion stay native.
   const cursorRing = document.querySelector('.cursor-ring');
-  const signatureSphere = document.querySelector('.signature-object');
-  let sphereX=0,sphereY=0,sphereTargetX=0,sphereTargetY=0,sphereFrame=0;
-  const followSphere = () => {
-    sphereX+=(sphereTargetX-sphereX)*.14; sphereY+=(sphereTargetY-sphereY)*.14;
-    signatureSphere?.style.setProperty('--sphere-x',`${sphereX.toFixed(2)}px`);
-    signatureSphere?.style.setProperty('--sphere-y',`${sphereY.toFixed(2)}px`);
-    if(Math.abs(sphereTargetX-sphereX)>.15||Math.abs(sphereTargetY-sphereY)>.15) sphereFrame=requestAnimationFrame(followSphere); else sphereFrame=0;
-  };
   const cursorTarget = node => node instanceof Element ? node.closest('[data-copy-email],.idea-send,.project,.process-row,a,button') : null;
   const labelFor = target => {
     if (target.matches('[data-copy-email]')) return 'Copy';
@@ -432,9 +423,6 @@
       cursor.style.opacity = '1'; cursorRing.style.opacity = '1';
       cursor.style.left = `${e.clientX}px`; cursor.style.top = `${e.clientY}px`;
       cursorRing.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
-      sphereTargetX=Math.max(-22,Math.min(22,(e.clientX-innerWidth/2)*.035));
-      sphereTargetY=Math.max(-18,Math.min(18,(e.clientY-innerHeight/2)*.035));
-      if(!sphereFrame) sphereFrame=requestAnimationFrame(followSphere);
       const stage = heroStage?.getBoundingClientRect();
       if (stage && e.clientX >= stage.left && e.clientX <= stage.right && e.clientY >= stage.top && e.clientY <= stage.bottom) {
         const x = (e.clientX - stage.left) / stage.width - .5;
