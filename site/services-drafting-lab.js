@@ -47,18 +47,14 @@
     const closeSlab = (contour) =>
       isTop ? `${contour} L ${w} ${h} L 0 ${h} Z` : `${contour} L ${w} 0 L 0 0 Z`;
 
-    // 1) Outer 5px shaded warm umber thickness bevel (#8E8577)
-    const bevelD = closeSlab(buildContour(0));
-    // 2) Main Warm Sandstone/Putty slab (#BEB5A6) recessed 5px from outer bevel
-    const slabD = closeSlab(buildContour(isTop ? 5 : -5));
-    // 3) Crisp 1.5px warm rim catchlight (#DED6C8) along the slab front edge
-    const rimD = buildContour(isTop ? 5.5 : -5.5);
+    // Single-source-of-truth flat #BEB5A6 slab + subtle 1px #D6CEC0 top rim highlight only
+    const slabD = closeSlab(buildContour(0));
+    const rimD = buildContour(0.5);
 
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    svg.innerHTML =
-      `<path d="${bevelD}" fill="#8E8577" />` +
-      `<path d="${slabD}" fill="#BEB5A6" />` +
-      `<path d="${rimD}" fill="none" stroke="#DED6C8" stroke-width="1.5" />`;
+    svg.innerHTML = isTop
+      ? `<path d="${slabD}" fill="#BEB5A6" /><path d="${rimD}" fill="none" stroke="#D6CEC0" stroke-width="1" />`
+      : `<path d="${slabD}" fill="#BEB5A6" />`;
   };
 
   const renderAllSeams = () => {
@@ -67,185 +63,128 @@
   };
 
   /* ==========================================================================
-     0B. Topographic / Magnetic Contour Lines Canvas (TopographicFieldCanvas)
-         16 smooth organic contour curves, 220px damped magnetic warp (0.12),
-         160px Burnt Amber highlight, 32px coarse sampling, 1.2s idle sleep
+     0B. Crisp 16px Pixel Cursor & Active 130px Micro-Dot Proximity Glow
+         (Zero idle CPU; cursor always renders on top at z-index 10025)
      ========================================================================== */
-  const topoCanvas = section.querySelector('[data-topo-canvas]');
-  const topoCtx = topoCanvas?.getContext('2d');
-  let topoW = 0, topoH = 0, topoDpr = 1;
-  let topoRaf = 0;
-  let topoLastMoveAt = 0;
-  let topoPointerIn = false;
-  let topoTargetX = -999, topoTargetY = -999;
-  let topoCurX = -999, topoCurY = -999;
-  let topoStrength = 0;
-  let topoRect = null;
-  const TOPO_LINES = 16;
-  const TOPO_STEP = 32;
+  const svcCursor = section.querySelector('[data-services-cursor]');
+  const dotsCanvas = section.querySelector('[data-peg-dots-canvas]');
+  const dotsCtx = dotsCanvas?.getContext('2d');
+  let dotsW = 0, dotsH = 0, dotsDpr = 1;
+  let dotsRaf = 0;
+  let dotsLastMoveAt = 0;
+  let dotsPointerIn = false;
+  let dotsTargetX = -999, dotsTargetY = -999;
+  let dotsCurX = -999, dotsCurY = -999;
+  let dotsStrength = 0;
+  let dotsRect = null;
+  const DOT_SPACING = 32;
+  const DOT_RADIUS = 130;
 
-  const drawTopoField = () => {
-    if (!topoCtx || !topoW || !topoH) return;
-    topoCtx.clearRect(0, 0, topoW, topoH);
+  const drawActivePegDots = () => {
+    if (!dotsCtx || !dotsW || !dotsH) return;
+    dotsCtx.clearRect(0, 0, dotsW, dotsH);
+    if (dotsStrength <= 0.01 || reduced.matches) return;
 
-    const warpRadius = 220;
-    const warpRadiusSq = warpRadius * warpRadius;
-    const activeWarp = topoStrength > 0.01 && !reduced.matches;
-    const cols = Math.ceil(topoW / TOPO_STEP) + 2;
+    const minCol = Math.max(0, Math.floor((dotsCurX - DOT_RADIUS - 16) / DOT_SPACING));
+    const maxCol = Math.min(Math.ceil(dotsW / DOT_SPACING), Math.ceil((dotsCurX + DOT_RADIUS - 16) / DOT_SPACING));
+    const minRow = Math.max(0, Math.floor((dotsCurY - DOT_RADIUS - 16) / DOT_SPACING));
+    const maxRow = Math.min(Math.ceil(dotsH / DOT_SPACING), Math.ceil((dotsCurY + DOT_RADIUS - 16) / DOT_SPACING));
 
-    // Optional Burnt Amber radial gradient stroke for displaced segments within 160px
-    let amberGrad = null;
-    if (activeWarp) {
-      amberGrad = topoCtx.createRadialGradient(topoCurX, topoCurY, 8, topoCurX, topoCurY, 165);
-      amberGrad.addColorStop(0, `rgba(200, 109, 31, ${(0.34 * topoStrength).toFixed(3)})`);
-      amberGrad.addColorStop(0.65, `rgba(200, 109, 31, ${(0.18 * topoStrength).toFixed(3)})`);
-      amberGrad.addColorStop(1, 'rgba(200, 109, 31, 0)');
-    }
+    for (let r = minRow; r <= maxRow; r++) {
+      const cy = 16 + r * DOT_SPACING;
+      const dy = cy - dotsCurY;
+      for (let c = minCol; c <= maxCol; c++) {
+        const cx = 16 + c * DOT_SPACING;
+        const dx = cx - dotsCurX;
+        const dist = Math.hypot(dx, dy);
+        if (dist >= DOT_RADIUS) continue;
 
-    for (let li = 0; li < TOPO_LINES; li++) {
-      const frac = (li + 0.5) / TOPO_LINES;
-      const baseY = frac * topoH;
-      const isIndex = li % 4 === 0;
-      const freq1 = 0.0022 + (li % 3) * 0.00045;
-      const freq2 = 0.0051 + (li % 5) * 0.00035;
-      const phase1 = li * 0.85;
-      const phase2 = li * 1.45;
-      const slope = (li - TOPO_LINES * 0.5) * 0.014;
+        const t = (1 - dist / DOT_RADIUS) * dotsStrength;
+        const smooth = t * t * (3 - 2 * t);
+        const rad = 1.25 + smooth * 1.75;
+        const cr = Math.round(24 + (200 - 24) * smooth);
+        const cg = Math.round(22 + (109 - 22) * smooth);
+        const cb = Math.round(20 + (31 - 20) * smooth);
+        const alpha = 0.16 + smooth * 0.72;
 
-      const ptsX = new Float32Array(cols);
-      const ptsY = new Float32Array(cols);
-      let lineTouched = false;
-
-      for (let ci = 0; ci < cols; ci++) {
-        const x = ci * TOPO_STEP - TOPO_STEP * 0.5;
-        let y =
-          baseY +
-          (x - topoW * 0.5) * slope +
-          Math.sin(x * freq1 + phase1) * 26 +
-          Math.cos(x * freq2 - phase2) * 12;
-
-        if (activeWarp) {
-          const dx = x - topoCurX;
-          const dy = y - topoCurY;
-          const dSq = dx * dx + dy * dy;
-          if (dSq < warpRadiusSq) {
-            const dist = Math.sqrt(dSq) || 1;
-            const falloff = 1 - dist / warpRadius;
-            const smooth = falloff * falloff * (3 - 2 * falloff);
-            const push = smooth * 34 * topoStrength;
-            // Bend smoothly outward/upward like magnetic field lines around a magnet
-            const dirY = dy === 0 ? -1 : dy / dist;
-            y += dirY * push - smooth * 10 * topoStrength;
-            lineTouched = true;
-          }
-        }
-
-        ptsX[ci] = x;
-        ptsY[ci] = y;
-      }
-
-      const traceCurve = () => {
-        topoCtx.beginPath();
-        topoCtx.moveTo(ptsX[0], ptsY[0]);
-        for (let ci = 1; ci < cols - 1; ci++) {
-          const mx = (ptsX[ci] + ptsX[ci + 1]) * 0.5;
-          const my = (ptsY[ci] + ptsY[ci + 1]) * 0.5;
-          topoCtx.quadraticCurveTo(ptsX[ci], ptsY[ci], mx, my);
-        }
-        topoCtx.lineTo(ptsX[cols - 1], ptsY[cols - 1]);
-      };
-
-      // Default warm shaded umber stroke (every 4th line = 1.25px index contour)
-      traceCurve();
-      topoCtx.lineWidth = isIndex ? 1.25 : 1;
-      topoCtx.strokeStyle = isIndex ? 'rgba(24, 22, 20, 0.13)' : 'rgba(24, 22, 20, 0.08)';
-      topoCtx.stroke();
-
-      // Subtle Burnt Amber highlight on displaced segments near cursor
-      if (lineTouched && amberGrad) {
-        topoCtx.lineWidth = isIndex ? 1.6 : 1.3;
-        topoCtx.strokeStyle = amberGrad;
-        topoCtx.stroke();
+        dotsCtx.beginPath();
+        dotsCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+        dotsCtx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`;
+        dotsCtx.fill();
       }
     }
   };
 
-  const stepTopo = (now) => {
-    topoRaf = 0;
+  const stepDots = (now) => {
+    dotsRaf = 0;
     if (!inView || reduced.matches || document.hidden) return;
-
-    const targetStrength = topoPointerIn ? 1 : 0;
-    const dx = topoTargetX - topoCurX;
-    const dy = topoTargetY - topoCurY;
-    topoCurX += dx * 0.12;
-    topoCurY += dy * 0.12;
-    topoStrength += (targetStrength - topoStrength) * 0.12;
-
-    drawTopoField();
-
-    const idleElapsed = now - topoLastMoveAt;
-    const settled =
-      Math.abs(dx) < 0.25 &&
-      Math.abs(dy) < 0.25 &&
-      Math.abs(targetStrength - topoStrength) < 0.01;
-
-    // Idle sleep mode: stop redrawing once stationary > 1.2s and damped velocity settles
-    if (!(idleElapsed > 1200 && settled)) {
-      topoRaf = requestAnimationFrame(stepTopo);
+    const targetStrength = dotsPointerIn ? 1 : 0;
+    const dx = dotsTargetX - dotsCurX;
+    const dy = dotsTargetY - dotsCurY;
+    dotsCurX += dx * 0.18;
+    dotsCurY += dy * 0.18;
+    dotsStrength += (targetStrength - dotsStrength) * 0.16;
+    drawActivePegDots();
+    const settled = Math.abs(dx) < 0.2 && Math.abs(dy) < 0.2 && Math.abs(targetStrength - dotsStrength) < 0.01;
+    if (!(now - dotsLastMoveAt > 500 && settled)) {
+      dotsRaf = requestAnimationFrame(stepDots);
     }
   };
 
-  const wakeTopo = () => {
-    topoLastMoveAt = performance.now();
-    if (!topoRaf && inView && !reduced.matches) {
-      topoRaf = requestAnimationFrame(stepTopo);
+  const wakeDots = () => {
+    dotsLastMoveAt = performance.now();
+    if (!dotsRaf && inView && !reduced.matches) {
+      dotsRaf = requestAnimationFrame(stepDots);
     }
   };
 
-  const resizeTopo = () => {
-    if (!topoCanvas || !topoCtx) return;
-    topoDpr = Math.min(window.devicePixelRatio || 1, 2);
-    topoW = Math.max(1, Math.round(section.clientWidth));
-    topoH = Math.max(1, Math.round(section.clientHeight));
-    topoCanvas.width = Math.round(topoW * topoDpr);
-    topoCanvas.height = Math.round(topoH * topoDpr);
-    topoCtx.setTransform(topoDpr, 0, 0, topoDpr, 0, 0);
-    drawTopoField();
+  const resizeDots = () => {
+    if (!dotsCanvas || !dotsCtx) return;
+    dotsDpr = Math.min(window.devicePixelRatio || 1, 2);
+    dotsW = Math.max(1, Math.round(section.clientWidth));
+    dotsH = Math.max(1, Math.round(section.clientHeight));
+    dotsCanvas.width = Math.round(dotsW * dotsDpr);
+    dotsCanvas.height = Math.round(dotsH * dotsDpr);
+    dotsCtx.setTransform(dotsDpr, 0, 0, dotsDpr, 0, 0);
+    drawActivePegDots();
   };
 
-  if (topoCanvas && finePointer.matches && !reduced.matches) {
-    section.addEventListener('pointerenter', (e) => {
-      topoRect = section.getBoundingClientRect();
-      topoPointerIn = true;
-      topoTargetX = e.clientX - topoRect.left;
-      topoTargetY = e.clientY - topoRect.top;
-      if (topoCurX < -500) {
-        topoCurX = topoTargetX;
-        topoCurY = topoTargetY;
+  if (finePointer.matches && !reduced.matches) {
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || window.innerWidth < 1024) {
+        document.body.classList.remove('is-services-cursor');
+        svcCursor?.classList.remove('is-visible');
+        return;
       }
-      wakeTopo();
+      const r = dotsRect || section.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      document.body.classList.toggle('is-services-cursor', inside);
+      svcCursor?.classList.toggle('is-visible', inside);
+      if (inside) {
+        if (svcCursor) svcCursor.style.transform = `translate3d(${e.clientX.toFixed(1)}px, ${e.clientY.toFixed(1)}px, 0)`;
+        dotsPointerIn = true;
+        dotsTargetX = e.clientX - r.left;
+        dotsTargetY = e.clientY - r.top;
+        if (dotsCurX < -500) { dotsCurX = dotsTargetX; dotsCurY = dotsTargetY; }
+        wakeDots();
+      } else if (dotsPointerIn) {
+        dotsPointerIn = false;
+        wakeDots();
+      }
     }, { passive: true });
 
-    section.addEventListener('pointermove', (e) => {
-      if (!topoRect) topoRect = section.getBoundingClientRect();
-      topoPointerIn = true;
-      topoTargetX = e.clientX - topoRect.left;
-      topoTargetY = e.clientY - topoRect.top;
-      wakeTopo();
-    }, { passive: true });
-
-    section.addEventListener('pointerleave', () => {
-      topoPointerIn = false;
-      topoRect = null;
-      wakeTopo();
+    document.addEventListener('mouseleave', () => {
+      document.body.classList.remove('is-services-cursor');
+      svcCursor?.classList.remove('is-visible');
+      dotsPointerIn = false;
     });
   }
 
   /* ==========================================================================
-     1. Adaptive Left Scroll Ruler & Custom Cursor Light-Surface Detection
+     1. Adaptive Left Scroll Ruler Detection
      ========================================================================== */
   const syncLightChrome = () => {
-    topoRect = null;
+    dotsRect = null;
     const r = section.getBoundingClientRect();
     const midY = (window.innerHeight || 900) * 0.48;
     document.body.classList.toggle('is-services-light', r.top <= midY && r.bottom >= midY);
@@ -344,7 +283,7 @@
   });
 
   /* ==========================================================================
-     4. Physics-Based Elastic String Dividers (Cached Offsets, Zero Reflows)
+     4. Elastic String Dividers + GPU-Only Magnetic CTA & 3D Stage Tilt
      ========================================================================== */
   const selectorEl = section.querySelector('.services-selector');
   const dividerEls = [...section.querySelectorAll('[data-elastic-divider]')];
@@ -370,12 +309,11 @@
     s.ctx.beginPath();
     s.ctx.moveTo(0, midY);
     s.ctx.quadraticCurveTo(s.cx * s.w, midY + s.y * 1.8, s.w, midY);
-
     if (s.flash > 0.04) {
       s.ctx.strokeStyle = `rgba(200, 109, 31, ${(0.28 + s.flash * 0.72).toFixed(3)})`;
       s.ctx.lineWidth = 1.1 + s.flash * 0.8;
     } else {
-      s.ctx.strokeStyle = 'rgba(24, 22, 20, 0.2)';
+      s.ctx.strokeStyle = 'rgba(24, 22, 20, 0.16)';
       s.ctx.lineWidth = 1;
     }
     s.ctx.stroke();
@@ -406,9 +344,7 @@
         s.flash *= 0.92;
         active = true;
       } else {
-        s.y = 0;
-        s.vy = 0;
-        s.flash = 0;
+        s.y = 0; s.vy = 0; s.flash = 0;
       }
       drawString(s);
     }
@@ -418,20 +354,17 @@
   if (selectorEl && !reduced.matches) {
     let selRect = null;
     let lastLocalY = null;
-
     selectorEl.addEventListener('pointerenter', () => {
       selRect = selectorEl.getBoundingClientRect();
       lastLocalY = null;
       strings.forEach((s) => { s.offsetMidY = s.canvas.offsetTop + s.h * 0.5; });
     }, { passive: true });
-
     selectorEl.addEventListener('pointermove', (e) => {
       if (!selRect) selRect = selectorEl.getBoundingClientRect();
       const localY = e.clientY - selRect.top;
       const dy = lastLocalY === null ? 0 : localY - lastLocalY;
       lastLocalY = localY;
       if (Math.abs(dy) < 0.5) return;
-
       const normX = Math.max(0.08, Math.min(0.92, (e.clientX - selRect.left) / Math.max(1, selRect.width)));
       const prevY = localY - dy;
       for (let i = 0; i < strings.length; i++) {
@@ -445,10 +378,48 @@
         }
       }
     }, { passive: true });
+    selectorEl.addEventListener('pointerleave', () => { selRect = null; lastLocalY = null; });
+  }
 
-    selectorEl.addEventListener('pointerleave', () => {
-      selRect = null;
-      lastLocalY = null;
+  const inquiryTag = section.querySelector('.inquiry-hw-tag');
+  if (inquiryTag && finePointer.matches && !reduced.matches) {
+    let tagRect = null;
+    inquiryTag.addEventListener('pointerenter', () => {
+      tagRect = inquiryTag.getBoundingClientRect();
+    }, { passive: true });
+
+    inquiryTag.addEventListener('pointermove', (e) => {
+      if (!tagRect) tagRect = inquiryTag.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, (e.clientX - (tagRect.left + tagRect.width * 0.5)) / (tagRect.width * 0.5)));
+      const ny = Math.max(-1, Math.min(1, (e.clientY - (tagRect.top + tagRect.height * 0.5)) / (tagRect.height * 0.5)));
+      inquiryTag.style.transform = `translate3d(${(nx * 6).toFixed(1)}px, ${(ny * 6).toFixed(1)}px, 0)`;
+    }, { passive: true });
+
+    inquiryTag.addEventListener('pointerleave', () => {
+      tagRect = null;
+      inquiryTag.style.transform = '';
+    });
+  }
+
+  const protoStage = section.querySelector('[data-proto-stage]');
+  if (protoStage && finePointer.matches && !reduced.matches) {
+    let stageRect = null;
+    protoStage.addEventListener('pointerenter', () => {
+      stageRect = protoStage.getBoundingClientRect();
+    }, { passive: true });
+
+    protoStage.addEventListener('pointermove', (e) => {
+      if (!stageRect) stageRect = protoStage.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, (e.clientX - (stageRect.left + stageRect.width * 0.5)) / (stageRect.width * 0.5)));
+      const ny = Math.max(-1, Math.min(1, (e.clientY - (stageRect.top + stageRect.height * 0.5)) / (stageRect.height * 0.5)));
+      protoStage.style.setProperty('--stage-ry', `${(nx * 3).toFixed(2)}deg`);
+      protoStage.style.setProperty('--stage-rx', `${(-ny * 3).toFixed(2)}deg`);
+    }, { passive: true });
+
+    protoStage.addEventListener('pointerleave', () => {
+      stageRect = null;
+      protoStage.style.setProperty('--stage-ry', '0deg');
+      protoStage.style.setProperty('--stage-rx', '0deg');
     });
   }
 
@@ -800,7 +771,7 @@
 
   const measureLayout = () => {
     renderAllSeams();
-    resizeTopo();
+    resizeDots();
     resizeStrings();
     if (vpStage) vpMaxW = Math.max(240, Math.round(vpStage.clientWidth - 32));
   };

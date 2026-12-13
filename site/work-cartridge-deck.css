@@ -1,0 +1,455 @@
+/* ============================================================================
+   Section 03 (#work) — Centered Interactive 3D Fan Deck / Cartridge Stage
+   Breaks 2-column repetition with a wide 3D perspective arc of 4 hardware plates
+   ============================================================================ */
+
+.work-section#work.work-cartridge-deck {
+  position: relative;
+  z-index: 10;
+  padding-top: clamp(96px, 8.5vw, 136px) !important;
+  padding-bottom: clamp(64px, 6vw, 96px) !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+/* 1. Centered Exhibition Header */
+.work-deck-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: clamp(20px, 2.8vw, 40px);
+}
+
+.work-cartridge-deck .section-kicker {
+  justify-content: center !important;
+  gap: 10px;
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 12px;
+}
+
+.work-cartridge-deck .kicker-sep {
+  opacity: 0.4;
+}
+
+.work-cartridge-deck .work-title {
+  text-align: center !important;
+  margin: 0 !important;
+  font-size: clamp(3rem, 5.4vw, 5.8rem) !important;
+  line-height: 1.02 !important;
+}
+
+.work-cartridge-deck .work-title span,
+.work-cartridge-deck .work-title em {
+  display: inline !important;
+}
+
+.work-cartridge-deck .work-title .orb-heading-outline,
+.work-cartridge-deck .work-title .orb-heading-solid {
+  text-align: center !important;
+  width: 100%;
+}
+
+.work-cartridge-deck .work-title em,
+.work-cartridge-deck .work-title .orb-heading-solid em {
+  color: #5E8C73 !important;
+  -webkit-text-fill-color: #5E8C73 !important;
+  font-style: italic;
+}
+
+/* 2. Full-Width 3D Perspective Stage & Giant Kinetic Background Watermark */
+.work-deck-stage {
+  position: relative;
+  width: 100%;
+  min-height: clamp(370px, 33vw, 460px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+  outline: none;
+  user-select: none;
+}
+
+.work-deck-stage:focus-visible {
+  outline: 1.5px dashed rgba(229, 169, 60, 0.55);
+  outline-offset: 8px;
+}
+
+.deck-watermark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate3d(-50%, -52%, 0);
+  font: 800 clamp(4.5rem, 11vw, 12rem)/0.9 var(--display);
+  letter-spacing: -0.04em;
+  color: rgba(255, 255, 255, 0.036);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.deck-watermark.is-shifting {
+  opacity: 0;
+  transform: translate3d(-46%, -52%, 0);
+}
+
+/* 3D Perspective Arc Container */
+#work.work-cartridge-deck .project-list.deck-arc {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: clamp(350px, 31vw, 440px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--deck-yaw, 0deg));
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  z-index: 2;
+}
+
+/* Individual Industrial Hardware Cartridge Plate */
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge {
+  --cart-w: clamp(350px, 34vw, 480px);
+  --cart-h: clamp(264px, 25vw, 352px);
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: var(--cart-w) !important;
+  height: var(--cart-h) !important;
+  margin: 0 !important;
+  margin-left: calc(var(--cart-w) * -0.5) !important;
+  margin-top: calc(var(--cart-h) * -0.5) !important;
+  padding: 0 !important;
+  border-radius: 14px !important;
+  background: #121715 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  cursor: pointer !important;
+  transform-origin: center center !important;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), var(--tz, 0px)) rotateY(var(--ry, 0deg)) scale(var(--sc, 1)) !important;
+  opacity: var(--op, 1) !important;
+  will-change: transform, opacity;
+  transition: box-shadow 0.35s ease, border-color 0.35s ease, filter 0.35s ease;
+  filter: brightness(0.68) saturate(0.84);
+}
+
+#work.work-cartridge-deck .project-list.deck-arc:has(.project.is-previewing) > .project.deck-cartridge:not(.is-previewing) {
+  opacity: var(--op, 0.85) !important;
+}
+
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge.is-center {
+  filter: brightness(1) saturate(1.04);
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+/* Tailored Per-Project Ambient Glow on Active Center Cartridge */
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge.is-center[data-accent="emerald"] {
+  border-color: rgba(74, 222, 128, 0.45) !important;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.78), 0 0 60px rgba(74, 222, 128, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge.is-center[data-accent="cyan"] {
+  border-color: rgba(0, 229, 255, 0.45) !important;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.78), 0 0 60px rgba(0, 229, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge.is-center[data-accent="amber"] {
+  border-color: rgba(229, 169, 60, 0.5) !important;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.78), 0 0 60px rgba(229, 169, 60, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge.is-center[data-accent="violet"] {
+  border-color: rgba(157, 78, 221, 0.5) !important;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.78), 0 0 60px rgba(157, 78, 221, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Cartridge Hardware Top Rail */
+.cartridge-rail {
+  flex: none;
+  width: 100%;
+  height: 30px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font: 700 9.5px/1 var(--mono);
+  letter-spacing: 0.12em;
+}
+
+.rail-idx {
+  color: rgba(242, 244, 243, 0.58);
+}
+
+.rail-name {
+  color: rgba(242, 244, 243, 0.88);
+}
+
+.rail-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.deck-cartridge[data-accent="emerald"] .rail-led { background: #4ADE80; box-shadow: 0 0 8px rgba(74, 222, 128, 0.8); }
+.deck-cartridge[data-accent="cyan"] .rail-led { background: #00E5FF; box-shadow: 0 0 8px rgba(0, 229, 255, 0.8); }
+.deck-cartridge[data-accent="amber"] .rail-led { background: #E5A93C; box-shadow: 0 0 8px rgba(229, 169, 60, 0.8); }
+.deck-cartridge[data-accent="violet"] .rail-led { background: #9D4EDD; box-shadow: 0 0 8px rgba(157, 78, 221, 0.8); }
+
+/* Fit existing project UI previews cleanly inside the cartridge slab */
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge > .project-visual {
+  position: relative !important;
+  inset: auto !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: calc(100% - 30px) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+/* Restore crisp dark ink inside light-canvas project previews */
+#work.work-cartridge-deck .farm-hero-ui h3,
+#work.work-cartridge-deck .aqua-title h3,
+#work.work-cartridge-deck .lms-main h3,
+#work.work-cartridge-deck .finance-shell h3 {
+  color: #16231C !important;
+}
+
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge > .project-visual::after,
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge::after {
+  display: none !important;
+}
+
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge > .project-info.sr-only {
+  display: none !important;
+}
+
+/* Hide auto-injected small case button from script.js */
+.work-cartridge-deck .project-case-open {
+  display: none !important;
+}
+
+/* 3. Custom [ INSPECT CASE ↗ ] Cursor Pill on Active Center Cartridge */
+.deck-inspect-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  body.is-deck-inspect .cursor-layer,
+  body.is-deck-inspect .cursor-trail {
+    opacity: 0 !important;
+  }
+  .work-cartridge-deck .deck-cartridge.is-center,
+  .work-cartridge-deck .deck-cartridge.is-center * {
+    cursor: none !important;
+  }
+  .deck-inspect-cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 10020;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: #E5A93C;
+    color: #0B0D0C;
+    border: 1.5px solid #0B0D0C;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 18px rgba(229, 169, 60, 0.35);
+    font: 800 10.5px/1 var(--mono);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-200px, -200px, 0) scale(0.9);
+    transition: opacity 0.16s ease;
+    will-change: transform, opacity;
+  }
+  .deck-inspect-cursor.is-visible {
+    opacity: 1;
+  }
+}
+
+/* 4. Frameless Bottom Active Project Spec Strip */
+.deck-spec-strip {
+  max-width: 680px;
+  margin: clamp(22px, 2.8vw, 36px) auto 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.deck-spec-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.14em;
+  color: rgba(143, 168, 155, 0.9);
+}
+
+.spec-idx {
+  color: #E5A93C;
+}
+
+.deck-spec-title {
+  margin: 0;
+  font: 600 clamp(24px, 2.4vw, 34px)/1.12 var(--display);
+  letter-spacing: -0.03em;
+  color: #F2F4F3;
+}
+
+.deck-spec-summary {
+  margin: 0;
+  max-width: 56ch;
+  font: 14.5px/1.58 var(--sans);
+  color: rgba(242, 244, 243, 0.68);
+}
+
+.deck-spec-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  margin-top: 2px;
+}
+
+.deck-spec-tags span {
+  font: 600 10.5px/1 var(--mono);
+  letter-spacing: 0.1em;
+  color: rgba(143, 168, 155, 0.85);
+}
+
+.deck-spec-tags span::before {
+  content: "#";
+  color: rgba(229, 169, 60, 0.65);
+  margin-right: 2px;
+}
+
+.deck-nav-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.deck-dot {
+  width: 24px;
+  height: 4px;
+  border-radius: 2px;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: background 0.22s ease, width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.deck-dot.is-active {
+  width: 44px;
+  background: #E5A93C;
+}
+
+.deck-dot:focus-visible {
+  outline: 2px solid #E5A93C;
+  outline-offset: 4px;
+}
+
+/* Bottom Footer Bridge toward Green Marquee Ribbon */
+.work-deck-footer {
+  margin-top: clamp(28px, 3.2vw, 44px);
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.deck-key-hint {
+  font: 600 10px/1 var(--mono);
+  letter-spacing: 0.14em;
+  color: rgba(242, 244, 243, 0.42);
+}
+
+.work-cartridge-deck .work-mind-link {
+  color: #F2F4F3 !important;
+}
+
+/* Responsive < 1024px: Horizontal Touch-Snap Carousel */
+@media (max-width: 1023px) {
+  .work-deck-stage {
+    min-height: auto;
+    perspective: none;
+  }
+  .deck-watermark {
+    font-size: 3.6rem;
+  }
+  #work.work-cartridge-deck .project-list.deck-arc {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory;
+    gap: 16px;
+    padding: 16px 8vw 20px !important;
+    height: auto !important;
+    transform: none !important;
+    scrollbar-width: none;
+  }
+  #work.work-cartridge-deck .project-list.deck-arc::-webkit-scrollbar {
+    display: none;
+  }
+  #work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    margin: 0 !important;
+    flex: 0 0 82vw !important;
+    max-width: 440px !important;
+    height: 274px !important;
+    scroll-snap-align: center;
+    transform: scale(0.94) !important;
+    opacity: 0.72 !important;
+    transition: transform 0.26s ease, opacity 0.26s ease, filter 0.26s ease !important;
+  }
+  #work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge.is-center {
+    transform: scale(1.02) !important;
+    opacity: 1 !important;
+  }
+  .deck-key-hint {
+    display: none;
+  }
+  .work-deck-footer {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-cartridge-deck .project-list.deck-arc {
+    transform: none !important;
+  }
+}

@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="top-sections.css">
   <link rel="stylesheet" href="hero-pixel-workspace.css">
   <link rel="stylesheet" href="services-drafting-lab.css">
+  <link rel="stylesheet" href="work-cartridge-deck.css">
 </head>
 
 <body>
@@ -157,9 +158,15 @@
     </section>
 
     <section class="manifesto section-pad services-workbench" id="services" data-theme="light">
-      <div class="seam-shadow seam-shadow--top" aria-hidden="true"></div>
       <svg class="elevated-seam-svg elevated-seam-svg--top" data-seam-svg="top" shape-rendering="crispEdges" aria-hidden="true"></svg>
-      <canvas class="topo-field-canvas" data-topo-canvas aria-hidden="true"></canvas>
+      <canvas class="peg-dots-canvas" data-peg-dots-canvas aria-hidden="true"></canvas>
+      <div class="services-pixel-cursor" data-services-cursor aria-hidden="true">
+        <svg viewBox="0 0 18 18" shape-rendering="crispEdges">
+          <path d="M1 1h2v2h2v2h2v2h2v2h2v2h-4v3H7v-3H5v-2H3V9H1V1Z" fill="#F5F2EB" />
+          <path d="M2 2h1v2h2v2h2v2h2v2h2v1H7v3H6v-3H4V9H2V2Z" fill="#181614" />
+          <rect x="11" y="12" width="3" height="3" fill="#C86D1F" />
+        </svg>
+      </div>
       <div class="workbench-container">
         <!-- Left Column (5/12): Editorial Headline + Interactive Service Selector + Deliverable Spec -->
         <div class="workbench-left">
@@ -449,24 +456,27 @@
           </div>
         </div>
       </div>
-      <div class="seam-shadow seam-shadow--bottom" aria-hidden="true"></div>
       <svg class="elevated-seam-svg elevated-seam-svg--bottom" data-seam-svg="bottom" shape-rendering="crispEdges" aria-hidden="true"></svg>
     </section>
 
-    <section class="work-section section-pad" id="work" data-theme="dark">
-      <div class="work-heading">
-        <div>
-          <div class="section-kicker reveal"><span>03 / SELECTED WORK</span><span>A FEW THINGS I'VE MADE</span></div>
-          <h2 class="section-title work-title"><span>Selected</span><span><em>work.</em></span></h2>
-        </div><a class="text-link reveal" href="#contact">HAVE A PROJECT IN MIND? <b><svg
-              class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-              <path d="M4 12 12 4M5 4h7v7" />
-            </svg></b></a>
+    <section class="work-section section-pad work-cartridge-deck" id="work" data-theme="dark">
+      <div class="work-deck-header">
+        <div class="section-kicker reveal"><span>03 / SELECTED WORK</span><span class="kicker-sep">—</span><span>A FEW THINGS I'VE MADE</span></div>
+        <h2 class="section-title work-title"><span>Selected</span> <em>work.</em></h2>
       </div>
-      <div class="work-editorial-layout">
-        <div class="project-list">
-          <article class="project project-large reveal-project" data-project="01" data-slug="arga-tani-mandiri">
-            <a class="project-visual farm-project" href="#contact" aria-label="Discuss a company website project">
+
+      <div class="work-deck-stage" data-deck-stage tabindex="0" aria-label="Interactive 3D project cartridge deck. Use arrow keys or click cartridges to cycle, click center cartridge to inspect case study.">
+        <div class="deck-watermark" data-deck-watermark aria-hidden="true">ARGA TANI MANDIRI</div>
+        <div class="deck-inspect-cursor" data-deck-cursor aria-hidden="true">[ INSPECT CASE ↗ ]</div>
+
+        <div class="project-list deck-arc" data-deck-arc>
+          <article class="project deck-cartridge is-center" data-project="01" data-slug="arga-tani-mandiri" data-accent="emerald">
+            <div class="cartridge-rail" aria-hidden="true">
+              <span class="rail-idx">01 / 04</span>
+              <span class="rail-name">ARGA TANI MANDIRI</span>
+              <span class="rail-led"></span>
+            </div>
+            <a class="project-visual farm-project" href="#contact" aria-label="Inspect Arga Tani Mandiri case study">
               <div class="project-browser">
                 <div class="browser-top"><span><svg class="icon-mark" viewBox="0 0 16 16" aria-hidden="true"
                       focusable="false">
@@ -490,28 +500,24 @@
                 <div class="browser-bottom"><span>01 — COMPANY PROFILE</span><span>EDUCATION · AGRICULTURE ·
                     COMMUNITY</span></div>
               </div>
-              <div class="visual-sticker">WEB<br>EXPERIENCE <b><svg class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16"
-                    aria-hidden="true" focusable="false">
-                    <path d="M4 12 12 4M5 4h7v7" />
-                  </svg></b></div>
             </a>
-            <div class="project-info">
-              <div class="project-meta"><span>01 / 04</span><span>2026 · WEB DEVELOPMENT</span></div>
+            <div class="project-info sr-only">
+              <div class="project-meta"><span>01 / 04</span><span>2026 • WEB DEVELOPMENT</span></div>
               <div class="project-title-row">
                 <h3>Arga Tani Mandiri</h3><span class="project-type">Company profile</span>
               </div>
-              <p>A digital home for an agricultural brand — connecting company identity, educational content, and
-                product
-                discovery in one clear experience.</p>
-              <div class="tag-list"><span>Next.js</span><span>TypeScript</span><span>Tailwind CSS</span><span>SEO</span>
-              </div><a class="project-visit" href="#contact">EXPLORE PROJECT <b><svg class="icon-arrow icon-arrow-ne"
-                    viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <path d="M4 12 12 4M5 4h7v7" />
-                  </svg></b></a>
+              <p>A digital home for an agricultural brand — connecting company identity, educational content, and product discovery in one clear experience.</p>
+              <div class="tag-list"><span>Next.js</span><span>TypeScript</span><span>Tailwind CSS</span><span>SEO</span></div>
             </div>
           </article>
-          <article class="project project-reverse reveal-project" data-project="02" data-slug="aquatic-meet">
-            <a class="project-visual aquatic-project" href="#contact" aria-label="Discuss an event management platform">
+
+          <article class="project deck-cartridge" data-project="02" data-slug="aquatic-meet" data-accent="cyan">
+            <div class="cartridge-rail" aria-hidden="true">
+              <span class="rail-idx">02 / 04</span>
+              <span class="rail-name">AQUATIC MEET</span>
+              <span class="rail-led"></span>
+            </div>
+            <a class="project-visual aquatic-project" href="#contact" aria-label="Inspect Aquatic Meet case study">
               <div class="aquatic-shell">
                 <div class="aqua-top"><b><svg class="icon-mark" viewBox="0 0 16 16" aria-hidden="true"
                       focusable="false">
@@ -543,24 +549,25 @@
                   04</span><strong>00:48.26</strong>
                 <div class="phone-result">01&nbsp;&nbsp; A. Pratama<br>02&nbsp;&nbsp; R. Maulana<br>03&nbsp;&nbsp; D.
                   Nugroho</div>
-              </div><span class="visual-index">LIVE / 2026</span>
+              </div>
             </a>
-            <div class="project-info">
-              <div class="project-meta"><span>02 / 04</span><span>2026 · WEB PLATFORM</span></div>
+            <div class="project-info sr-only">
+              <div class="project-meta"><span>02 / 04</span><span>2026 • WEB PLATFORM</span></div>
               <div class="project-title-row">
                 <h3>Aquatic Meet</h3><span class="project-type">Event platform</span>
               </div>
-              <p>A competition management experience for swimming events — bringing schedules, participants, live races,
-                and results into one place.</p>
-              <div class="tag-list"><span>Next.js</span><span>PostgreSQL</span><span>Prisma</span><span>Tailwind
-                  CSS</span></div><a class="project-visit" href="#contact">EXPLORE PROJECT <b><svg
-                    class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <path d="M4 12 12 4M5 4h7v7" />
-                  </svg></b></a>
+              <p>A competition management experience for swimming events — bringing schedules, participants, live races, and results into one place.</p>
+              <div class="tag-list"><span>Next.js</span><span>PostgreSQL</span><span>Prisma</span><span>Tailwind CSS</span></div>
             </div>
           </article>
-          <article class="project reveal-project" data-project="03" data-slug="luarsekolah-lms">
-            <a class="project-visual lms-project" href="#contact" aria-label="Discuss a learning management system">
+
+          <article class="project deck-cartridge" data-project="03" data-slug="luarsekolah-lms" data-accent="amber">
+            <div class="cartridge-rail" aria-hidden="true">
+              <span class="rail-idx">03 / 04</span>
+              <span class="rail-name">LUARSEKOLAH LMS</span>
+              <span class="rail-led"></span>
+            </div>
+            <a class="project-visual lms-project" href="#contact" aria-label="Inspect Luarsekolah LMS case study">
               <div class="lms-shell">
                 <aside class="lms-side"><b><svg class="icon-ui" viewBox="0 0 16 16" aria-hidden="true"
                       focusable="false">
@@ -618,25 +625,23 @@
                 <div class="mobile-course three"></div>
               </div>
             </a>
-            <div class="project-info">
-              <div class="project-meta"><span>03 / 04</span><span>2025 · MOBILE APPLICATION</span></div>
+            <div class="project-info sr-only">
+              <div class="project-meta"><span>03 / 04</span><span>2025 • MOBILE APPLICATION</span></div>
               <div class="project-title-row">
                 <h3>Luarsekolah LMS</h3><span class="project-type">Learning platform</span>
               </div>
-              <p>A learning management platform designed to make course delivery, assignments, and student progress
-                easier
-                to manage.</p>
-              <div class="tag-list"><span>Flutter</span><span>Firebase</span><span>GetX</span><span>REST API</span>
-              </div>
-              <a class="project-visit" href="#contact">EXPLORE PROJECT <b><svg class="icon-arrow icon-arrow-ne"
-                    viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <path d="M4 12 12 4M5 4h7v7" />
-                  </svg></b></a>
+              <p>A learning management platform designed to make course delivery, assignments, and student progress easier to manage.</p>
+              <div class="tag-list"><span>Flutter</span><span>Firebase</span><span>GetX</span><span>REST API</span></div>
             </div>
           </article>
-          <article class="project project-reverse reveal-project" data-project="04" data-slug="myfinance">
-            <a class="project-visual finance-project" href="#contact"
-              aria-label="Discuss a personal finance application">
+
+          <article class="project deck-cartridge" data-project="04" data-slug="myfinance" data-accent="violet">
+            <div class="cartridge-rail" aria-hidden="true">
+              <span class="rail-idx">04 / 04</span>
+              <span class="rail-name">MYFINANCE</span>
+              <span class="rail-led"></span>
+            </div>
+            <a class="project-visual finance-project" href="#contact" aria-label="Inspect MyFinance case study">
               <div class="finance-shell">
                 <div class="finance-nav"><b>myfinance.</b><span>Overview&nbsp;&nbsp; Transactions&nbsp;&nbsp;
                     Budget&nbsp;&nbsp; Goals</span><i><svg class="icon-status" viewBox="0 0 16 16" aria-hidden="true"
@@ -665,33 +670,45 @@
                 <div class="mobile-chart"></div>
               </div>
             </a>
-            <div class="project-info">
-              <div class="project-meta"><span>04 / 04</span><span>2025 · PERSONAL PRODUCT</span></div>
+            <div class="project-info sr-only">
+              <div class="project-meta"><span>04 / 04</span><span>2025 • PERSONAL PRODUCT</span></div>
               <div class="project-title-row">
                 <h3>MyFinance</h3><span class="project-type">Finance PWA</span>
               </div>
-              <p>A mobile-first personal finance tool focused on local-first data, simple tracking, and a calm everyday
-                workflow.</p>
-              <div class="tag-list"><span>PWA</span><span>IndexedDB</span><span>Google OAuth</span><span>Next.js</span>
-              </div><a class="project-visit" href="#contact">EXPLORE PROJECT <b><svg class="icon-arrow icon-arrow-ne"
-                    viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <path d="M4 12 12 4M5 4h7v7" />
-                  </svg></b></a>
+              <p>A mobile-first personal finance tool focused on local-first data, simple tracking, and a calm everyday workflow.</p>
+              <div class="tag-list"><span>PWA</span><span>IndexedDB</span><span>Google OAuth</span><span>Next.js</span></div>
             </div>
           </article>
         </div>
-        <aside class="work-preview-stage" data-work-stage data-cursor="case" aria-label="Interactive project preview stage">
-          <div class="work-stage-bar"><span>PREVIEW STAGE // <b data-work-stage-index>01 / 04</b></span><span
-              class="work-stage-badge" data-work-stage-type>Company profile</span></div>
-          <div class="work-stage-viewport" data-work-stage-viewport></div>
-          <div class="work-stage-foot"><strong data-work-stage-title>Arga Tani Mandiri</strong><button type="button"
-              class="work-stage-open" data-work-stage-open>Open case ↗</button></div>
-        </aside>
       </div>
-      <div class="work-end reveal"><span>THAT'S A SMALL SELECTION.</span><a href="#contact">HAVE SOMETHING IN MIND?
-          <b><svg class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+
+      <!-- Frameless Bottom Active Project Spec Strip -->
+      <div class="deck-spec-strip" data-deck-spec>
+        <div class="deck-spec-meta">
+          <span class="spec-idx" data-spec-idx>01 / 04</span>
+          <span class="spec-sep" aria-hidden="true">·</span>
+          <span class="spec-cat" data-spec-cat>2026 • WEB DEVELOPMENT</span>
+        </div>
+        <h3 class="deck-spec-title" data-spec-title>Arga Tani Mandiri</h3>
+        <p class="deck-spec-summary" data-spec-summary>A digital home for an agricultural brand — connecting company identity, educational content, and product discovery in one clear experience.</p>
+        <div class="deck-spec-tags" data-spec-tags>
+          <span>Next.js</span><span>TypeScript</span><span>Tailwind CSS</span><span>SEO</span>
+        </div>
+        <div class="deck-nav-dots" role="tablist" aria-label="Select project cartridge">
+          <button type="button" class="deck-dot is-active" data-deck-dot="0" aria-label="Focus Arga Tani Mandiri"></button>
+          <button type="button" class="deck-dot" data-deck-dot="1" aria-label="Focus Aquatic Meet"></button>
+          <button type="button" class="deck-dot" data-deck-dot="2" aria-label="Focus Luarsekolah LMS"></button>
+          <button type="button" class="deck-dot" data-deck-dot="3" aria-label="Focus MyFinance"></button>
+        </div>
+      </div>
+
+      <div class="work-deck-footer">
+        <span class="deck-key-hint">CLICK SIDE CARTRIDGE OR USE ← / → KEYS</span>
+        <a class="text-link work-mind-link" href="#contact">HAVE A PROJECT IN MIND? <b><svg class="icon-arrow icon-arrow-ne"
+              viewBox="0 0 16 16" aria-hidden="true" focusable="false">
               <path d="M4 12 12 4M5 4h7v7" />
-            </svg></b></a></div>
+            </svg></b></a>
+      </div>
       <dialog class="case-panel" data-case-panel aria-labelledby="case-title">
         <button class="case-close" type="button" data-case-close aria-label="Close project details">×</button>
         <div class="case-panel-body">
@@ -1111,6 +1128,7 @@
   <script src="top-sections.js"></script>
   <script src="hero-pixel-workspace.js"></script>
   <script src="services-drafting-lab.js"></script>
+  <script src="work-cartridge-deck.js"></script>
 </body>
 
 </html>

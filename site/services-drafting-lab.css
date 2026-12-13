@@ -10,20 +10,22 @@
   z-index: 14;
   margin-top: 0 !important;
   margin-bottom: 0 !important;
+  min-height: 920px;
+  display: flex;
+  align-items: center;
   background-color: #BEB5A6 !important;
-  background-image:
-    radial-gradient(ellipse 72% 64% at 50% 44%, #C7BEB0 0%, #BEB5A6 54%, #B3A99A 100%) !important;
-  background-size: 100% 100% !important;
-  background-position: center center !important;
+  background-image: radial-gradient(rgba(24, 22, 20, 0.14) 1.25px, transparent 1.25px) !important;
+  background-size: 32px 32px !important;
+  background-position: 0 0 !important;
   color: #181614 !important;
-  padding-top: clamp(58px, 5.5vw, 86px) !important;
-  padding-bottom: clamp(58px, 5.5vw, 86px) !important;
+  padding-top: clamp(96px, 8vw, 144px) !important;
+  padding-bottom: clamp(96px, 8vw, 144px) !important;
   overflow-x: clip !important;
   overflow-y: visible !important;
 }
 
-/* Organic Topographic Contour Canvas (behind content, zero square grid) */
-.topo-field-canvas {
+/* Active 130px micro-dot proximity glow canvas (pauses completely when idle) */
+.peg-dots-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -38,39 +40,7 @@
   padding-top: clamp(92px, 8.5vw, 132px) !important;
 }
 
-/* Fine matte paper/hardware grain overlay (0.035 opacity, zero perf impact) */
-.manifesto#services.services-workbench::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0.035;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-
-/* 1. Seamless Single-Path SVG Pixel-Stepped Seams (Zero Filters, Zero Internal Lines) */
-.seam-shadow {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 24px;
-  pointer-events: none;
-  z-index: 14;
-}
-
-.seam-shadow--top {
-  top: -24px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
-}
-
-.seam-shadow--bottom {
-  bottom: -24px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.58), transparent);
-}
-
+/* 1. Seamless Single-Path SVG Pixel-Stepped Seams (Exact #BEB5A6 Match, Zero Shadow Shifts) */
 .elevated-seam-svg {
   position: absolute;
   left: 0;
@@ -89,20 +59,43 @@
   bottom: -48px;
 }
 
-/* 2. Adaptive Left Scroll Ruler & Custom Cursor (#181614 + #C86D1F) */
-body.is-services-light .cursor-layer .cursor-dot {
-  background: #181614 !important;
-  box-shadow: 0 0 0 1px rgba(255, 245, 232, 0.5) !important;
+/* 2. Crisp High-Contrast 16px Pixel Arrow Cursor Inside Section 02 (z-index > 9999) */
+.services-pixel-cursor {
+  display: none;
 }
 
-body.is-services-light .cursor-layer .cursor-ring {
-  border-color: rgba(200, 109, 31, 0.9) !important;
-}
-
-body.is-services-light .cursor-layer .cursor-ring.is-labeled {
-  background: #181614 !important;
-  color: #F2ECE2 !important;
-  border-color: #C86D1F !important;
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  body.is-services-cursor .cursor-layer,
+  body.is-services-cursor .cursor-trail {
+    opacity: 0 !important;
+  }
+  .services-workbench,
+  .services-workbench * {
+    cursor: none !important;
+  }
+  .services-pixel-cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 10025;
+    display: block;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-100px, -100px, 0);
+    transition: opacity 0.12s ease;
+    will-change: transform;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  }
+  .services-pixel-cursor.is-visible {
+    opacity: 1;
+  }
+  .services-pixel-cursor svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
 }
 
 body.is-services-light .orb-track {
@@ -272,7 +265,7 @@ body.is-services-light .orb-track:before {
   white-space: nowrap;
 }
 
-/* Interactive Tactile Service Selector */
+/* Fixed-Height Service Selector (104px locked rows, elastic string dividers, 0px layout shift) */
 .services-selector {
   display: flex;
   flex-direction: column;
@@ -290,15 +283,38 @@ body.is-services-light .orb-track:before {
 }
 
 .service-tab {
+  position: relative;
   width: 100%;
+  height: 104px;
   text-align: left;
   border: 0;
   background: transparent;
-  padding: 17px 4px;
+  padding: 0 8px 0 14px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: 5px;
   color: #181614;
+}
+
+/* Crisp Burnt Amber active indicator along left edge */
+.service-tab::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: #C86D1F;
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.service-tab.is-active::before {
+  transform: scaleY(1);
 }
 
 .service-tab:focus-visible,
@@ -325,8 +341,8 @@ body.is-services-light .orb-track:before {
 .service-tab-title {
   font: 600 clamp(20px, 1.8vw, 28px)/1.16 var(--display);
   letter-spacing: -0.025em;
-  color: rgba(24, 22, 20, 0.72);
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+  color: rgba(24, 22, 20, 0.68);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
   will-change: transform;
 }
 
@@ -338,15 +354,18 @@ body.is-services-light .orb-track:before {
   transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Always rendered in fixed 2-line slot (0px reflow), GPU-only opacity & transform */
 .service-tab-desc {
-  display: block;
-  padding-left: 62px;
-  max-height: 0;
-  opacity: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  font: 14px/1.55 var(--sans);
-  color: rgba(24, 22, 20, 0.78);
-  transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, margin-top 0.22s ease;
+  padding-left: 62px;
+  font: 14px/1.45 var(--sans);
+  color: #181614;
+  opacity: 0.48;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 .service-tab:hover .service-tab-title,
@@ -366,9 +385,8 @@ body.is-services-light .orb-track:before {
 }
 
 .service-tab.is-active .service-tab-desc {
-  max-height: 92px;
-  opacity: 1;
-  margin-top: 8px;
+  opacity: 0.9;
+  transform: translate3d(8px, 0, 0);
 }
 
 /* Live Deliverable Spec Readout & Hardware Inquiry Tag */
@@ -381,7 +399,11 @@ body.is-services-light .orb-track:before {
 
 .spec-tags {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: 36px;
+  height: 36px;
+  overflow: hidden;
   gap: 8px;
 }
 
@@ -393,6 +415,8 @@ body.is-services-light .orb-track:before {
   border-radius: 4px;
   background: rgba(24, 22, 20, 0.075);
   border: 1px solid rgba(24, 22, 20, 0.16);
+  white-space: nowrap;
+  flex: none;
 }
 
 .workbench-actions {
@@ -450,11 +474,16 @@ body.is-services-light .orb-track:before {
 .proto-stage {
   position: relative;
   width: 100%;
+  height: 540px;
   min-height: 540px;
+  max-height: 540px;
   padding: 28px 28px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transform: perspective(1100px) rotateX(var(--stage-rx, 0deg)) rotateY(var(--stage-ry, 0deg));
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 /* Corner registration crosshairs (+) & calibration perimeter rulers */
@@ -954,8 +983,11 @@ body.is-services-light .orb-track:before {
 
 /* Responsive < 1024px */
 @media (max-width: 1023px) {
+  .manifesto#services.services-workbench { min-height: 860px; }
   .workbench-container { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .proto-stage { min-height: 410px; padding: 22px 14px 18px; }
+  .service-tab { height: auto; min-height: 92px; padding-block: 14px; }
+  .spec-tags { height: auto; flex-wrap: wrap; overflow: visible; }
+  .proto-stage { height: auto; min-height: 410px; max-height: none; padding: 22px 14px 18px; transform: none !important; }
   .proto-watermark { font-size: 96px; right: 12px; bottom: 52px; }
   .mob3d-card--left { transform: translate3d(-86px, 8px, -45px) rotateY(-14deg); width: 126px; height: 214px; }
   .mob3d-card--right { transform: translate3d(86px, 8px, -45px) rotateY(14deg); width: 126px; height: 214px; }
