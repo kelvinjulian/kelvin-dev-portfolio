@@ -30,7 +30,7 @@
     section.querySelector('[data-card-note]').textContent = item.name === 'TypeScript' ? 'Typed foundations for dependable interfaces.' : notes[item.category];
     section.querySelector('[data-card-number]').textContent = String(entries.indexOf(item) + 1).padStart(2,'0');
     const matches = projects.filter(project => project.tags?.some(tag => tag.toLowerCase() === item.name.toLowerCase()));
-    section.querySelector('[data-card-projects]').textContent = matches.length ? matches.map(project => project.title).join(' / ') : 'No published project listed yet';
+    section.querySelector('[data-card-projects]').textContent = matches.length ? matches.map(project => project.title).join(' / ') : 'Core stack tool';
     const target = section.querySelector('[data-card-logo]'); target.classList.remove('has-logo'); logo(item, target);
   };
   const balls = selected.map(item => {
@@ -38,15 +38,31 @@
   });
   renderCard(current);
   fetch('data/projects.fallback.json').then(response => response.ok ? response.json() : null).then(data => { projects = data?.projects?.filter(project => project.is_published) || []; renderCard(current); }).catch(() => {});
-  const dispense = item => {
-    if (!item) return;
-    drop.style.setProperty('--drop-color', `#${(brands[item.name] || ['', '8bb79b'])[1]}`);
+  const control = section.querySelector('[data-dispense]');
+  const status = section.querySelector('[data-machine-status]');
+  const updateMachine = () => {
+    const pool = balls.filter(({item}) => !active || item.category === active);
+    section.querySelector('[data-capsule-count]').textContent = `${balls.length} / ${selected.length} IN DOME`;
+    section.querySelector('[data-chute-status]').textContent = balls.length ? 'YOUR TECH AWAITS' : 'DOME EMPTY — REFRESH TO REFILL';
+    control.disabled = !pool.length;
+    status.textContent = !balls.length ? 'Refresh to refill the machine.' : !pool.length ? 'No capsules left in this category. Choose another.' : '';
+  };
+  const dispense = entry => {
+    const index = balls.indexOf(entry);
+    if (index < 0 || (active && entry.item.category !== active)) return;
+    balls.splice(index, 1);
+    physics?.remove(entry);
+    entry.ball.remove();
+    if (!physics) layoutStatic();
+    updateMachine();
+    drop.style.setProperty('--drop-color', `#${(brands[entry.item.name] || ['', '8bb79b'])[1]}`);
     drop.classList.remove('is-dropping'); void drop.offsetWidth; if (!reduced) drop.classList.add('is-dropping');
-    renderCard(item);
-};
-  filters.forEach(button => button.addEventListener('click', () => { active = button.dataset.techFilter; filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button))); balls.forEach(({item,ball}) => ball.classList.toggle('is-dimmed', Boolean(active && item.category !== active))); }));
-  section.querySelector('[data-dispense]').addEventListener('click', () => { const pool = balls.filter(({item}) => !active || item.category === active); dispense(pool[Math.floor(Math.random() * pool.length)]?.item); });
-  balls.forEach(({item,ball}) => ball.addEventListener('click', () => { if (!ball.dataset.dragged) dispense(item); delete ball.dataset.dragged; }));
+    renderCard(entry.item);
+  };
+  filters.forEach(button => button.addEventListener('click', () => { active = button.dataset.techFilter; filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button))); balls.forEach(({item,ball}) => ball.classList.toggle('is-dimmed', Boolean(active && item.category !== active))); updateMachine(); }));
+  control.addEventListener('click', () => { const pool = balls.filter(({item}) => !active || item.category === active); if (pool.length) dispense(pool[Math.floor(Math.random() * pool.length)]); });
+  balls.forEach(entry => entry.ball.addEventListener('click', () => { if (!entry.ball.dataset.dragged) dispense(entry); delete entry.ball.dataset.dragged; }));
+  updateMachine();
   section.querySelector('[data-stir]').addEventListener('click', () => physics?.stir());
   const layoutStatic = () => {
     const width = field.clientWidth, height = field.clientHeight, size = Math.min(62, Math.max(35, (width - 24) / 7));
@@ -86,7 +102,7 @@
       balls.forEach(({body}) => { const distance = Math.hypot(body.position.x-x,body.position.y-y); if(distance < radius*2.5) Body.setVelocity(body,{x:clamp(body.velocity.x+dx*.4,-12,12),y:clamp(body.velocity.y+dy*.4,-12,12)}); });
       pointer.x=event.clientX; pointer.y=event.clientY;
     });
-    const finish = event => { if(pointer?.id === event.pointerId) { const target=pointer.target.closest('.capsule-ball'); const dragged=target?.dataset.dragged; if(target && dragged) setTimeout(()=>delete target.dataset.dragged,0); pointer=null; } };
+    const finish = event => { if(pointer?.id === event.pointerId) { const target=pointer.target.closest('.capsule-ball'); const dragged=target?.dataset.dragged; if(target && !dragged && event.type==='pointerup') dispense(balls.find(entry=>entry.ball===target)); if(target && dragged) setTimeout(()=>delete target.dataset.dragged,0); pointer=null; } };
     field.addEventListener('pointerup',finish); field.addEventListener('pointercancel',finish);
     const frame = now => {
       if (!visible || document.hidden) { raf=0; return; }
@@ -102,7 +118,7 @@
       raf=requestAnimationFrame(frame);
     };
     const start = () => {if(visible && !document.hidden && !raf){last=performance.now();raf=requestAnimationFrame(frame);}};
-    physics = {start,stir:()=>balls.forEach(({body}) => {Body.setVelocity(body,{x:(Math.random()-.5)*12,y:-6-Math.random()*8});Body.setAngularVelocity(body,(Math.random()-.5)*.1);})};
+    physics = {start,remove:entry=>{if(entry.body){Composite.remove(engine.world,entry.body);entry.body=null;}},stir:()=>balls.forEach(({body}) => {Body.setVelocity(body,{x:(Math.random()-.5)*12,y:-6-Math.random()*8});Body.setAngularVelocity(body,(Math.random()-.5)*.1);})};
     new ResizeObserver(bounds).observe(field); document.addEventListener('visibilitychange',start); start();
   };
   new ResizeObserver(() => { if (!physics) layoutStatic(); }).observe(field);
