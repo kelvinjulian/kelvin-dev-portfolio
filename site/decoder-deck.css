@@ -15,7 +15,7 @@
 .editorial-stamp{display:inline-block;padding:7px 10px;border:1px solid #a3c5ad80;color:#d9eddd;transform:rotate(-4deg)}
 .editorial-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 18px;border-bottom:1px solid #a4c0ac70}
 .editorial-mask{overflow:hidden;min-width:0}.editorial-mask:last-child{flex:none;padding:12px;margin:-12px}
-.tech-stack .editorial-heading h3{margin:0;color:#f2f5ed;font:700 clamp(2.75rem,4.5vw,4.25rem)/1 var(--display);letter-spacing:-.065em;overflow-wrap:anywhere}
+.tech-stack .editorial-heading h3{margin:0;padding-bottom:.14em;color:#f2f5ed;font:700 clamp(2.75rem,4.5vw,4.25rem)/1.2 var(--display);letter-spacing:-.065em;overflow-wrap:anywhere}
 .editorial-emblem{display:grid;place-items:center;width:68px;height:68px;border:1px solid #d8efdc77;border-radius:50%;background:#142119;color:#e9fff0;box-shadow:0 0 22px color-mix(in srgb,var(--tech-color) 65%,transparent),inset 0 1px #ffffff38}
 .editorial-emblem img{width:38px;height:38px;object-fit:contain}.editorial-emblem .ball-fallback{font:800 16px var(--mono)}.editorial-emblem.has-logo .ball-fallback{display:none}
 .editorial-note{max-width:31ch;min-height:3em;margin:18px 0 12px;color:#c4d4c8;font-size:14px;line-height:1.55}
