@@ -10,12 +10,12 @@
 .tech-stack .capsule-filters button[aria-pressed=true]{background:transparent;color:#e5f4e6}
 .decoder-switch-indicator{position:absolute;left:0;bottom:0;height:2px;background:#a5e7b3;transition:transform .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .editorial-reveal{position:relative;isolation:isolate;min-width:0;padding:16px 0 0}
-.editorial-outline{position:absolute;z-index:-1;top:3px;left:-3px;max-width:100%;overflow:hidden;color:transparent;-webkit-text-stroke:1px #b8d7c32c;font:800 clamp(48px,6vw,90px)/1 var(--display);letter-spacing:-.07em;white-space:nowrap;pointer-events:none}
+.editorial-outline{display:block;position:absolute;z-index:-1;top:3px;left:-3px;max-width:100%;padding-block:.2em;margin-block:-.2em;overflow:hidden;color:transparent;-webkit-text-stroke:1px #b8d7c32c;font:800 clamp(48px,6vw,90px)/1.25 var(--display);letter-spacing:-.07em;white-space:nowrap;pointer-events:none}
 .editorial-meta{display:flex;align-items:center;justify-content:space-between;min-height:54px;color:#a1b9a7;font:700 9px var(--mono);letter-spacing:.12em}
 .editorial-stamp{display:inline-block;padding:7px 10px;border:1px solid #a3c5ad80;color:#d9eddd;transform:rotate(-4deg)}
 .editorial-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 18px;border-bottom:1px solid #a4c0ac70}
-.editorial-mask{overflow:hidden;min-width:0}.editorial-mask:last-child{flex:none;padding:12px;margin:-12px}
-.tech-stack .editorial-heading h3{margin:0;padding-bottom:.14em;color:#f2f5ed;font:700 clamp(2.75rem,4.5vw,4.25rem)/1.2 var(--display);letter-spacing:-.065em;overflow-wrap:anywhere}
+.editorial-mask{overflow:hidden;min-width:0}.editorial-mask:first-child{padding-block:14px;margin-block:-14px}.editorial-mask:last-child{flex:none;padding:12px;margin:-12px}
+.tech-stack .editorial-heading h3{margin:0;padding-block:.2em;color:#f2f5ed;font:700 clamp(2.75rem,4.5vw,4.25rem)/1.25 var(--display);letter-spacing:-.065em;overflow-wrap:anywhere}
 .editorial-emblem{display:grid;place-items:center;width:68px;height:68px;border:1px solid #d8efdc77;border-radius:50%;background:#142119;color:#e9fff0;box-shadow:0 0 22px color-mix(in srgb,var(--tech-color) 65%,transparent),inset 0 1px #ffffff38}
 .editorial-emblem img{width:38px;height:38px;object-fit:contain}.editorial-emblem .ball-fallback{font:800 16px var(--mono)}.editorial-emblem.has-logo .ball-fallback{display:none}
 .editorial-note{max-width:31ch;min-height:3em;margin:18px 0 12px;color:#c4d4c8;font-size:14px;line-height:1.55}
