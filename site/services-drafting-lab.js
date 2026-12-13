@@ -19,11 +19,12 @@
   const buildSeamSvg = (svg, isTop) => {
     if (!svg) return;
     const w = Math.max(320, Math.ceil(section.clientWidth || window.innerWidth));
-    const h = 54;
+    const h = 66;
     const colW = 24;
     const cols = Math.ceil(w / colW);
     const profile = isTop ? TOP_STEPS : BOT_STEPS;
-    const baseLineY = isTop ? 48 : 6;
+    const baseLineY = isTop ? 60 : 6;
+    const bridgeStep = 12;
 
     const ys = new Array(cols);
     for (let i = 0; i < cols; i++) {
@@ -47,14 +48,15 @@
     const closeSlab = (contour) =>
       isTop ? `${contour} L ${w} ${h} L 0 ${h} Z` : `${contour} L ${w} 0 L 0 0 Z`;
 
-    // Single-source-of-truth flat #BEB5A6 slab + subtle 1px #D6CEC0 top rim highlight only
+    // 2-Tone unified paths: 12px #5A574E Muted Taupe-Olive bridge + #BEB5A6 Putty slab + 1px #DED6C8 catchlight
+    const bridgeD = closeSlab(buildContour(isTop ? -bridgeStep : bridgeStep));
     const slabD = closeSlab(buildContour(0));
     const rimD = buildContour(0.5);
 
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.innerHTML = isTop
-      ? `<path d="${slabD}" fill="#BEB5A6" /><path d="${rimD}" fill="none" stroke="#D6CEC0" stroke-width="1" />`
-      : `<path d="${slabD}" fill="#BEB5A6" />`;
+      ? `<path d="${bridgeD}" fill="#5A574E" /><path d="${slabD}" fill="#BEB5A6" /><path d="${rimD}" fill="none" stroke="#DED6C8" stroke-width="1" />`
+      : `<path d="${bridgeD}" fill="#5A574E" /><path d="${slabD}" fill="#BEB5A6" />`;
   };
 
   const renderAllSeams = () => {

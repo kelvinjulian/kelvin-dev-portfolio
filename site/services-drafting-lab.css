@@ -29,23 +29,23 @@
   padding-top: clamp(92px, 8.5vw, 132px) !important;
 }
 
-/* 1. Seamless Single-Path SVG Pixel-Stepped Seams (Exact #BEB5A6 Match, Zero Shadow Shifts) */
+/* 1. Seamless 2-Tone Single-Path SVG Pixel-Stepped Seams (#5A574E Bridge + #BEB5A6 Slab) */
 .elevated-seam-svg {
   position: absolute;
   left: 0;
   width: 100%;
-  height: 54px;
+  height: 66px;
   pointer-events: none;
   z-index: 15;
   display: block;
 }
 
 .elevated-seam-svg--top {
-  top: -48px;
+  top: -60px;
 }
 
 .elevated-seam-svg--bottom {
-  bottom: -48px;
+  bottom: -60px;
 }
 
 /* 2. Crisp High-Contrast 16px Pixel Arrow Cursor Inside Section 02 (z-index > 9999) */
@@ -85,6 +85,11 @@
     height: 100%;
     display: block;
   }
+}
+
+.orb-track,
+.orb-track:before {
+  transition: background 0.35s ease, box-shadow 0.35s ease;
 }
 
 body.is-services-light .orb-track {

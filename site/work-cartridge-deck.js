@@ -6,8 +6,16 @@
   const arc = section.querySelector('[data-deck-arc]');
   const cards = [...section.querySelectorAll('.deck-cartridge')];
   const watermark = section.querySelector('[data-deck-watermark]');
+  const ambientGlow = section.querySelector('[data-deck-glow]');
   const inspectCursor = section.querySelector('[data-deck-cursor]');
   const dots = [...section.querySelectorAll('[data-deck-dot]')];
+
+  const SPOTLIGHT_COLORS = [
+    '#2E6F40', // 01 // Arga Tani Mandiri — Organic Emerald
+    '#0E7490', // 02 // Aquatic Meet — Aquatic Cyan
+    '#B45309', // 03 // Luarsekolah LMS — Warm Amber
+    '#7E22CE', // 04 // MyFinance — Muted Coral-Violet
+  ];
 
   const specIdx = section.querySelector('[data-spec-idx]');
   const specCat = section.querySelector('[data-spec-cat]');
@@ -144,8 +152,20 @@
   let wmTimer = 0;
   const syncSpecUI = () => {
     const data = projectData[activeIndex];
-    cards.forEach((c, i) => c.classList.toggle('is-center', i === activeIndex));
+    cards.forEach((c, i) => {
+      c.classList.toggle('is-center', i === activeIndex);
+      let rel = i - activeIndex;
+      if (rel > 2) rel -= N;
+      if (rel < -2) rel += N;
+      if (rel === 2 && activeIndex >= 2) rel = -2;
+      if (rel < 0) c.setAttribute('data-flank', 'prev');
+      else if (rel > 0) c.setAttribute('data-flank', 'next');
+      else c.removeAttribute('data-flank');
+    });
     dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIndex));
+    if (ambientGlow) {
+      ambientGlow.style.backgroundColor = SPOTLIGHT_COLORS[activeIndex] || SPOTLIGHT_COLORS[0];
+    }
 
     if (specIdx) specIdx.textContent = data.idx;
     if (specCat) specCat.textContent = data.cat;

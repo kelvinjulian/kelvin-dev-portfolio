@@ -3,13 +3,32 @@
    Breaks 2-column repetition with a wide 3D perspective arc of 4 hardware plates
    ============================================================================ */
 
-.work-section#work.work-cartridge-deck {
+#work.work-section.work-cartridge-deck {
   position: relative;
   z-index: 10;
+  background-color: #121614 !important;
+  background-image: none !important;
   padding-top: clamp(96px, 8.5vw, 136px) !important;
   padding-bottom: clamp(64px, 6vw, 96px) !important;
   overflow-x: clip !important;
   overflow-y: visible !important;
+}
+
+/* Ultra-subtle matte gallery grain (opacity 0.03, no Hero 24px square grid) */
+#work.work-section.work-cartridge-deck::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+#work.work-section.work-cartridge-deck > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* 1. Centered Exhibition Header */
@@ -74,6 +93,38 @@
 .work-deck-stage:focus-visible {
   outline: 1.5px dashed rgba(229, 169, 60, 0.55);
   outline-offset: 8px;
+}
+
+/* Architectural gallery registration ticks (+) */
+.deck-reg {
+  position: absolute;
+  font: 600 13px/1 var(--mono);
+  color: rgba(242, 244, 243, 0.22);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+.deck-reg--tl { top: 4px; left: 4px; }
+.deck-reg--tr { top: 4px; right: 4px; }
+.deck-reg--bl { bottom: 4px; left: 4px; }
+.deck-reg--br { bottom: 4px; right: 4px; }
+
+/* Project-Reactive Ambient Gallery Spotlight */
+.deck-ambient-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 680px;
+  height: 680px;
+  border-radius: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  background-color: #2E6F40;
+  filter: blur(110px);
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 0;
+  transition: background-color 500ms ease;
+  will-change: background-color;
 }
 
 .deck-watermark {
@@ -151,6 +202,46 @@
   border-color: rgba(255, 255, 255, 0.28) !important;
 }
 
+/* Flanking Cartridge Navigation Micro-Pill Affordance (← PREV / NEXT →) */
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge[data-flank]:hover {
+  filter: brightness(0.86) saturate(0.96);
+  border-color: rgba(229, 169, 60, 0.36) !important;
+}
+
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge[data-flank]::before {
+  position: absolute;
+  top: 40px;
+  z-index: 40;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(18, 22, 20, 0.94);
+  border: 1px solid rgba(229, 169, 60, 0.55);
+  color: #E5A93C;
+  font: 700 9.5px/1 var(--mono);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.58);
+}
+
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge[data-flank="prev"]::before {
+  content: "← PREV";
+  left: 16px;
+}
+
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge[data-flank="next"]::before {
+  content: "NEXT →";
+  right: 16px;
+}
+
+#work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge[data-flank]:hover::before {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 /* Tailored Per-Project Ambient Glow on Active Center Cartridge */
 #work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge.is-center[data-accent="emerald"] {
   border-color: rgba(74, 222, 128, 0.45) !important;
@@ -207,6 +298,7 @@
 /* Fit existing project UI previews cleanly inside the cartridge slab */
 #work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge > .project-visual {
   position: relative !important;
+  z-index: 1 !important;
   inset: auto !important;
   flex: 1 1 auto !important;
   display: flex !important;
