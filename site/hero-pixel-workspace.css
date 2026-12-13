@@ -1,0 +1,389 @@
+/* ============================================================================
+   Hero Living Kinetic Pixel Art Installation (Plain CSS)
+   Palette:
+     Canvas: #0B0D0C | Amber: #E5A93C | Emerald: #4ADE80
+     Cyan: #00E5FF | Coral: #FF5E5B | Violet: #9D4EDD
+   ============================================================================ */
+
+.hero.hero--pixel-workspace {
+  position: relative;
+  min-height: calc(100svh - 68px);
+  display: grid !important;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(24px, 3.8vw, 58px);
+  padding-top: clamp(14px, 2vh, 28px) !important;
+  padding-bottom: 68px !important;
+  background: #0B0D0C !important;
+  overflow: hidden !important;
+}
+
+/* Soft seamless ambient glow (zero hard-edged boxes behind text) */
+.hero--pixel-workspace:before {
+  background:
+    radial-gradient(ellipse 42% 44% at 72% 48%, rgba(229, 169, 60, 0.08) 0%, rgba(0, 229, 255, 0.04) 38%, rgba(11, 13, 12, 0) 70%) !important;
+}
+
+/* 1. Subtle 24px Chromatic Background Grid Canvas */
+.hero-pixel-grid-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
+}
+
+/* 2. Left Editorial Column (Clean Crisp White Headline + Chromatic "use.") */
+.hero--pixel-workspace .hero-copy {
+  position: relative;
+  z-index: 4;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  padding-block: clamp(14px, 2vh, 28px);
+}
+
+.hero--pixel-workspace .hero-bottom {
+  margin-top: clamp(20px, 2.8vh, 32px);
+  max-width: 42ch;
+  display: block;
+}
+
+.hero--pixel-workspace .hero-bottom p {
+  margin: 0;
+  color: rgba(242, 244, 243, 0.72);
+  font-size: clamp(15px, 1.12vw, 18px);
+  line-height: 1.6;
+}
+
+.hero--pixel-workspace .pixel-word-line {
+  display: block;
+  overflow: visible !important;
+}
+
+.hero--pixel-workspace .pixel-word-host {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+.hero--pixel-workspace .pixel-word-fallback {
+  color: #E5A93C !important;
+  font-style: italic;
+}
+
+.hero--pixel-workspace.has-pixel-word .pixel-word-fallback {
+  opacity: 0 !important;
+  color: transparent !important;
+  -webkit-text-stroke: 0 transparent !important;
+}
+
+.pixel-word-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  pointer-events: none;
+  display: block;
+}
+
+/* 3. Right-Side Centerpiece: Always-On Kinetic Pixel Art Stage */
+.hero-kinetic-zone {
+  position: relative;
+  z-index: 5;
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-self: center;
+}
+
+.kinetic-stage {
+  position: relative;
+  width: 100%;
+  height: min(520px, 62svh);
+  min-height: 390px;
+  padding: 18px;
+  user-select: none;
+  touch-action: none;
+}
+
+.kinetic-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Technical Corner Registration Marks (+) matching the left scroll ruler */
+.reg-mark {
+  position: absolute;
+  font: 600 12px/1 var(--mono);
+  color: rgba(229, 169, 60, 0.48);
+  pointer-events: none;
+  user-select: none;
+  z-index: 3;
+}
+
+.reg-tl { top: 0; left: 0; }
+.reg-tr { top: 0; right: 0; }
+.reg-bl { bottom: 0; left: 0; }
+.reg-br { bottom: 0; right: 0; }
+
+/* Minimal Frameless Hardware Scene Switcher & Primary CTA */
+.kinetic-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 4px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.kinetic-scenes {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(12px, 1.8vw, 24px);
+  flex-wrap: wrap;
+}
+
+.kinetic-scene-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px 8px;
+  border: 0;
+  background: transparent;
+  color: rgba(242, 244, 243, 0.5);
+  font: 600 11px/1 var(--mono);
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.kinetic-scene-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: #E5A93C;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kinetic-scene-btn:hover {
+  color: rgba(242, 244, 243, 0.88);
+}
+
+.kinetic-scene-btn.is-active {
+  color: #F2F4F3;
+}
+
+.kinetic-scene-btn.is-active::after {
+  transform: scaleX(1);
+}
+
+.scene-led {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.2);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kinetic-scene-btn.is-active .scene-led {
+  background: #E5A93C;
+  box-shadow: 0 0 8px rgba(229, 169, 60, 0.85);
+}
+
+.kinetic-scene-btn[data-scene="1"].is-active .scene-led {
+  background: #00E5FF;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.85);
+}
+
+.kinetic-scene-btn[data-scene="1"].is-active::after {
+  background: #00E5FF;
+}
+
+.kinetic-scene-btn[data-scene="2"].is-active .scene-led {
+  background: #4ADE80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
+}
+
+.kinetic-scene-btn[data-scene="2"].is-active::after {
+  background: #4ADE80;
+}
+
+.kinetic-scene-btn:focus-visible,
+.kinetic-explore-cta:focus-visible {
+  outline: 2px solid #E5A93C;
+  outline-offset: 4px;
+}
+
+/* Primary High-Contrast CTA Tag */
+.kinetic-explore-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  background: #E5A93C;
+  color: #0B0D0C;
+  font: 800 11px/1 var(--mono);
+  letter-spacing: 0.11em;
+  box-shadow: 0 8px 24px rgba(229, 169, 60, 0.24);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+
+.kinetic-explore-cta:hover {
+  background: #F4C25B;
+  box-shadow: 0 10px 28px rgba(229, 169, 60, 0.38);
+}
+
+.explore-cta-arrow {
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* 4. Custom Context-Aware Pixel Cursor (Desktop >= 1024px) */
+.hero-pixel-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  body.is-hero-pixel-cursor .cursor-layer,
+  body.is-hero-pixel-cursor .cursor-trail {
+    opacity: 0 !important;
+  }
+  .hero--pixel-workspace,
+  .hero--pixel-workspace * {
+    cursor: none !important;
+  }
+  .hero-pixel-cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 10010;
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-100px, -100px, 0);
+    transition: opacity 0.14s ease;
+    will-change: transform;
+  }
+  .hero-pixel-cursor.is-visible {
+    opacity: 1;
+  }
+  .px-cursor-svg {
+    display: none;
+    width: 18px;
+    height: 18px;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+  }
+  .hero-pixel-cursor[data-mode="arrow"] .px-cursor--arrow,
+  .hero-pixel-cursor[data-mode="cross"] .px-cursor--cross,
+  .hero-pixel-cursor[data-mode="brush"] .px-cursor--brush,
+  .hero-pixel-cursor[data-mode="click"] .px-cursor--click {
+    display: block;
+  }
+  .px-cursor-tag {
+    margin-top: 12px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: rgba(11, 13, 12, 0.9);
+    border: 1px solid rgba(229, 169, 60, 0.45);
+    color: #E5A93C;
+    font: 700 9px/1.2 var(--mono);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .hero-pixel-cursor[data-mode="brush"] .px-cursor-tag {
+    border-color: rgba(0, 229, 255, 0.52);
+    color: #00E5FF;
+  }
+  .hero-pixel-cursor[data-mode="cross"] .px-cursor-tag {
+    border-color: rgba(184, 255, 59, 0.52);
+    color: #B8FF3B;
+  }
+}
+
+/* 5. Bottom Metadata Row */
+.hero--pixel-workspace .hero-footer {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  position: relative;
+  z-index: 4;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Responsive < 1024px: Always-On Kinetic Pixel Stage below headline */
+@media (max-width: 1023px) {
+  .hero.hero--pixel-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    min-height: auto;
+    padding-top: clamp(24px, 5vw, 44px) !important;
+  }
+  .hero--pixel-workspace .hero-copy {
+    grid-column: 1;
+    grid-row: 1;
+    padding-block: 12px 18px;
+  }
+  .hero-kinetic-zone {
+    grid-column: 1;
+    grid-row: 2;
+    padding-bottom: 24px;
+  }
+  .kinetic-stage {
+    height: 300px;
+    min-height: 250px;
+    padding: 14px;
+  }
+  .hero--pixel-workspace .hero-footer {
+    grid-row: 3;
+  }
+}
+
+@media (max-width: 560px) {
+  .kinetic-stage {
+    height: 248px;
+    min-height: 220px;
+  }
+  .kinetic-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .kinetic-scenes {
+    justify-content: space-between;
+  }
+  .kinetic-explore-cta {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero--pixel-workspace.has-pixel-word .pixel-word-fallback {
+    opacity: 1 !important;
+    color: #E5A93C !important;
+  }
+  .pixel-word-canvas {
+    display: none !important;
+  }
+}

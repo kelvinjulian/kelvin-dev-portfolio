@@ -21,6 +21,8 @@
   <link rel="stylesheet" href="fluid-layout.css">
   <link rel="stylesheet" href="decoder-deck.css">
   <link rel="stylesheet" href="top-sections.css">
+  <link rel="stylesheet" href="hero-pixel-workspace.css">
+  <link rel="stylesheet" href="services-drafting-lab.css">
 </head>
 
 <body>
@@ -77,152 +79,67 @@
     <div class="traveling-orb" data-traveling-orb></div>
   </div>
   <main id="top">
-    <section class="hero" aria-labelledby="hero-title" data-theme="dark">
-      <div class="hero-rail"><span>01</span><b></b><span>04</span><small>SCROLL TO EXPLORE</small></div>
+    <section class="hero hero--pixel-workspace" aria-labelledby="hero-title" data-theme="dark">
+      <canvas class="hero-pixel-grid-canvas" data-pixel-grid aria-hidden="true"></canvas>
+      <div class="hero-pixel-cursor" data-pixel-cursor aria-hidden="true">
+        <svg class="px-cursor-svg px-cursor--arrow" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <path d="M1 1h2v2h2v2h2v2h2v2h2v2H7v2H5v-3H3v-2H1V1Z" fill="#0B0D0C" />
+          <path d="M2 2h1v2h2v2h2v2h2v2H6v2H5v-2H3V8H2V2Z" fill="#B8FF3B" />
+        </svg>
+        <svg class="px-cursor-svg px-cursor--cross" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <path d="M7 1h2v5h5v2H9v5H7V8H2V6h5V1Z" fill="#0B0D0C" />
+          <path d="M7.5 2h1v4.5H13v1H8.5V12h-1V7.5H3v-1h4.5V2Z" fill="#00E5FF" />
+        </svg>
+        <svg class="px-cursor-svg px-cursor--brush" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <path d="M10 1h5v5h-2v2h-2v2H9v2H7v2H2v-2h2v-2h2V8h2V6h2V1Z" fill="#0B0D0C" />
+          <path d="M11 2h3v3h-2v2h-2v2H8v2H6v1H4v-1h2V9h2V7h2V5h1V2Z" fill="#00E5FF" />
+          <rect x="2" y="11" width="3" height="3" fill="#FF5E5B" />
+          <rect x="11" y="2" width="2" height="2" fill="#B8FF3B" />
+        </svg>
+        <svg class="px-cursor-svg px-cursor--click" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <path d="M5 1h3v6h2V5h2v2h2v4l-2 4H5l-3-5V7h2v1h1V1Z" fill="#0B0D0C" />
+          <path d="M6 2h1v6h2V6h1v2h2v3l-1.5 3H6L3.5 10V8H5v1h1V2Z" fill="#B8FF3B" />
+        </svg>
+        <span class="px-cursor-tag" data-pixel-cursor-tag>000,000</span>
+      </div>
       <div class="hero-copy">
         <p class="eyebrow reveal"><span class="eyebrow-line"></span> SOFTWARE DEVELOPER <span>/</span> INDONESIA</p>
         <h1 id="hero-title" class="hero-title"><span class="line-mask"><span>I build</span></span><span
             class="line-mask"><span>digital products</span></span><span class="line-mask"><span>people
-              actually</span></span><span class="line-mask"><span class="italic-green">use.</span></span></h1>
+              actually</span></span><span class="line-mask pixel-word-line"><span class="pixel-word-host"
+              data-pixel-word="use."><span class="italic-green pixel-word-fallback">use.</span></span></span></h1>
         <div class="hero-bottom reveal">
           <p>From web platforms to mobile apps and systems that help businesses run better and grow faster.</p>
-          <a class="round-link magnetic" href="#work"><span>SEE<br>MY WORK</span><b><svg
-                class="icon-arrow icon-arrow-se" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M4 4 12 12M5 12h7V5" />
-              </svg></b></a>
         </div>
       </div>
-      <div class="hero-backdrop" aria-hidden="true"></div>
-      <div class="hero-stage" aria-label="A composition of digital products created by Kelvin">
-        <div class="hero-fluted" aria-hidden="true"></div>
-        <div class="hero-stone" aria-hidden="true"></div><svg class="stage-lines" viewBox="0 0 500 500"
-          aria-hidden="true">
-          <circle cx="250" cy="250" r="188" />
-          <path d="M250 0v155M250 345v155M0 250h155M345 250h155" />
-          <circle cx="250" cy="250" r="4" />
-        </svg>
-        <div class="stage-index"><span>SELECTED DIGITAL WORK</span><span>2024 — 2026</span></div>
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="orbit-dot dot-a"></div>
-        <div class="orbit-dot dot-b"></div>
-        <div class="stage-note note-top">DESIGNED TO BE USEFUL<br><b>BUILT TO LAST.</b></div>
-        <div class="mock-window farm-window float-one hero-project" data-hero-project="arga-tani-mandiri"
-          aria-hidden="true">
-          <div class="window-bar">
-            <div class="traffic"><i></i><i></i><i></i></div><span>argatani.id</span><span class="window-action"><svg
-                class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M4 12 12 4M5 4h7v7" />
-              </svg></span>
-          </div>
-          <div class="farm-ui">
-            <div class="farm-nav"><b><span class="leaf-mark"><svg class="icon-mark" viewBox="0 0 16 16"
-                    aria-hidden="true" focusable="false">
-                    <path d="M8 1v14M1 8h14M3 3l10 10M13 3 3 13" />
-                  </svg></span> arga tani</b><span>Beranda&nbsp;&nbsp; Profil&nbsp;&nbsp; Produk&nbsp;&nbsp;
-                Edukasi</span><button tabindex="-1">Hubungi kami <svg class="icon-arrow icon-arrow-ne"
-                  viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                  <path d="M4 12 12 4M5 4h7v7" />
-                </svg></button></div>
-            <div class="farm-content">
-              <div><small>PERTANIAN BERKELANJUTAN</small>
-                <h3>Mendidik,<br>Menginspirasi,<br><em>Mewujudkan.</em></h3>
-                <p>Kami membantu petani dan komunitas belajar, bertumbuh, dan membangun pertanian yang lebih baik dari
-                  hulu ke hilir.</p><button tabindex="-1">Jelajahi produk <svg class="icon-arrow icon-arrow-ne"
-                    viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <path d="M4 12 12 4M5 4h7v7" />
-                  </svg></button>
-              </div>
-              <div class="leaf-art"><span></span><i></i></div>
-            </div>
-          </div>
+      <div class="hero-kinetic-zone" data-kinetic-zone aria-label="Interactive kinetic pixel art installation">
+        <div class="kinetic-stage" data-kinetic-stage>
+          <span class="reg-mark reg-tl" aria-hidden="true">+</span>
+          <span class="reg-mark reg-tr" aria-hidden="true">+</span>
+          <span class="reg-mark reg-bl" aria-hidden="true">+</span>
+          <span class="reg-mark reg-br" aria-hidden="true">+</span>
+          <canvas class="kinetic-canvas" data-kinetic-canvas
+            aria-label="Living LED pixel art matrix. Move cursor to ripple or click to morph scenes."></canvas>
         </div>
-        <div class="mock-phone learning-phone float-two hero-project" data-hero-project="luarsekolah-lms"
-          aria-hidden="true">
-          <div class="phone-notch"></div>
-          <div class="phone-status"><span>9:41</span><span class="phone-signal"><svg viewBox="0 0 24 12"
-                aria-hidden="true">
-                <circle cx="4" cy="8" r="2" />
-                <circle cx="10" cy="8" r="2" />
-                <circle cx="16" cy="8" r="2" />
-                <path d="M21 2v7" />
-              </svg></span></div>
-          <div class="phone-brand">luarsekolah <b><svg class="icon-status" viewBox="0 0 16 16" aria-hidden="true"
-                focusable="false">
-                <path d="M8 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z" />
-              </svg></b></div>
-          <p class="phone-greeting">Hi, Selamat belajar!<small>Lanjutkan belajar hari ini</small></p>
-          <div class="learning-banner"><small>LANJUTKAN BELAJAR</small><b>Pemrograman Dart<br>Dasar</b>
-            <div class="progress"><i></i></div><small>70% selesai</small>
+        <div class="kinetic-bar">
+          <div class="kinetic-scenes" role="tablist" aria-label="Pixel art display scenes">
+            <button type="button" class="kinetic-scene-btn is-active" data-scene="0" role="tab" aria-selected="true">
+              <span class="scene-led" aria-hidden="true"></span>
+              <span>01 // CRAFT</span>
+            </button>
+            <button type="button" class="kinetic-scene-btn" data-scene="1" role="tab" aria-selected="false">
+              <span class="scene-led" aria-hidden="true"></span>
+              <span>02 // CODE</span>
+            </button>
+            <button type="button" class="kinetic-scene-btn" data-scene="2" role="tab" aria-selected="false">
+              <span class="scene-led" aria-hidden="true"></span>
+              <span>03 // PULSE</span>
+            </button>
           </div>
-          <small class="phone-label">KELAS SAYA</small>
-          <div class="course-row"><i><svg class="icon-ui" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M8 1 14 8 8 15 2 8 8 1Zm0 4-3 3 3 3 3-3-3-3Z" />
-              </svg></i><span>Flutter Fundamental<small>70% selesai</small></span><b><svg class="icon-chevron"
-                viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M5 3l5 5-5 5" />
-              </svg></b></div>
-          <div class="course-row"><i><svg class="icon-ui" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path
-                  d="M4 4a2 2 0 1 1 4 0v8a2 2 0 1 1-4 0V4Zm4 4h4a2 2 0 1 1 0 4H4a2 2 0 1 1 0-4h4Zm4-4a2 2 0 1 1 0 4H4a2 2 0 1 1 0-4h8Z" />
-              </svg></i><span>Struktur Data &amp; Algoritma Core<small>32% selesai</small></span><b><svg
-                class="icon-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M5 3l5 5-5 5" />
-              </svg></b></div>
-          <div class="phone-tabs"><span><svg class="icon-ui" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M1 7 8 1l7 6M3 6v8h10V6M6 14V9h4v5" />
-              </svg></span><span><svg class="icon-ui" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M2 2h12v12H2zM5 5h6M5 8h6M5 11h4" />
-              </svg></span><span><svg class="icon-ui" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M8 14S1.5 10 1.5 5.5a3 3 0 0 1 5.2-2L8 5l1.3-1.5a3 3 0 0 1 5.2 2C14.5 10 8 14 8 14Z" />
-              </svg></span><span><svg class="icon-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M8 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
-              </svg></span></div>
-        </div>
-        <div class="mock-tablet finance-tablet float-three hero-project" data-hero-project="myfinance"
-          aria-hidden="true">
-          <div class="tablet-top"><b>myfinance.</b><span>Overview&nbsp;&nbsp; Transactions&nbsp;&nbsp;
-              Budgets</span><i><svg class="icon-status" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M8 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z" />
-              </svg></i></div><small class="muted-label">YOUR FINANCIAL OVERVIEW</small>
-          <h4>Good morning, Kelvin.</h4>
-          <div class="finance-stats">
-            <div><small>TOTAL BALANCE</small><b>Rp 24.560.000</b></div>
-            <div><small>INCOME</small><b>Rp 15.850.000</b></div>
-            <div><small>EXPENSES</small><b>Rp 8.920.000</b></div>
-          </div>
-          <div class="finance-chart">
-            <div class="chart-label">Cash flow <small>Last 6 months</small></div>
-            <div class="bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:44%"></i><i
-                style="height:78%"></i><i style="height:60%"></i><i style="height:92%"></i><i style="height:69%"></i><i
-                style="height:82%"></i></div>
-            <div class="chart-months">JAN&nbsp;&nbsp; FEB&nbsp;&nbsp; MAR&nbsp;&nbsp; APR&nbsp;&nbsp; MAY&nbsp;&nbsp;
-              JUN&nbsp;&nbsp; JUL&nbsp;&nbsp; AUG</div>
-          </div>
-        </div>
-        <div class="hero-screen aquatic-mini float-four hero-project" data-hero-project="aquatic-meet"
-          aria-hidden="true">
-          <div class="aqua-mini-top"><b>&#9673; AQUATIC MEET</b><span>EVENTS &middot; RESULTS</span></div>
-          <small>CHAMPIONSHIP MANAGEMENT</small>
-          <h3>National Swimming<br>Championship 2024</h3>
-          <p>Gelora Aquatic Center &middot; 20&#8211;24 July</p>
-          <div class="aqua-mini-content">
-            <div><small>UPCOMING EVENTS</small><b>100m Freestyle</b><b>200m Butterfly</b><b>50m Backstroke</b></div>
-            <div><small>LIVE RACE</small><strong>00:48.26</strong><span>Men &middot; 100m Freestyle</span><small
-                class="aqua-results">Pratama / Maulana / Nugroho</small></div>
-          </div>
-        </div>
-        <div class="hero-project-links" aria-label="Explore featured projects"><a class="hero-project-link hero-link-1"
-            href="#work" data-hero-link="arga-tani-mandiri"
-            aria-label="Explore Arga Tani Mandiri in selected work"></a><a class="hero-project-link hero-link-2"
-            href="#work" data-hero-link="luarsekolah-lms" aria-label="Explore Luarsekolah LMS in selected work"></a><a
-            class="hero-project-link hero-link-3" href="#work" data-hero-link="myfinance"
-            aria-label="Explore MyFinance in selected work"></a><a class="hero-project-link hero-link-4" href="#work"
-            data-hero-link="aquatic-meet" aria-label="Explore Aquatic Meet in selected work"></a></div>
-        <div class="stage-caption"><span>01 / 04</span><span>PRODUCTS THAT SOLVE REAL PROBLEMS</span><span><svg
-              class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-              <path d="M4 12 12 4M5 4h7v7" />
-            </svg></span>
+          <a class="kinetic-explore-cta" href="#work" data-explore-work>
+            <span>EXPLORE WORK</span>
+            <span class="explore-cta-arrow" aria-hidden="true">↘</span>
+          </a>
         </div>
       </div>
       <div class="hero-footer">
@@ -239,88 +156,300 @@
       </div>
     </section>
 
-    <section class="manifesto section-pad" id="services" data-theme="dark">
-      <div class="section-kicker reveal"><span>02 / WHAT I DO</span><span>THOUGHTFUL DIGITAL CRAFT</span></div>
-      <div class="manifesto-wrap">
-        <h2 class="manifesto-title services-title"><span>Good software</span><span>should make</span><span
-            class="manifesto-last"><i>life</i> <b>simpler.</b><svg class="services-underline" viewBox="0 0 280 20"
-              aria-hidden="true">
-              <path pathLength="1" d="M4 14C68 4 190 20 274 7" />
-            </svg></span></h2>
-        <div class="manifesto-aside reveal"><span class="asterisk"><svg class="icon-mark" viewBox="0 0 16 16"
-              aria-hidden="true" focusable="false">
-              <path d="M8 1v14M1 8h14M3 3l10 10M13 3 3 13" />
-            </svg></span>
-          <p>I work across design and engineering to turn complex needs into clear, reliable digital experiences.</p><a
-            class="text-link" href="#work">A LOOK AT MY WORK <b><svg class="icon-arrow icon-arrow-se"
-                viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M4 4 12 12M5 12h7V5" />
-              </svg></b></a>
+    <section class="manifesto section-pad services-workbench" id="services" data-theme="light">
+      <div class="seam-shadow seam-shadow--top" aria-hidden="true"></div>
+      <svg class="elevated-seam-svg elevated-seam-svg--top" data-seam-svg="top" shape-rendering="crispEdges" aria-hidden="true"></svg>
+      <div class="workbench-container">
+        <!-- Left Column (5/12): Editorial Headline + Interactive Service Selector + Deliverable Spec -->
+        <div class="workbench-left">
+          <div class="section-kicker reveal"><span>02 / WHAT I DO</span><span>FULL-STACK PRODUCT STUDIO</span></div>
+          <div class="xray-headline-wrap" data-xray-wrap>
+            <div class="xray-lens" data-xray-lens aria-hidden="true">
+              <span class="xray-baseline xray-baseline--top">CAP</span>
+              <span class="xray-baseline xray-baseline--bot">BASE</span>
+              <span class="xray-coord" data-xray-coord>X:000 Y:000</span>
+            </div>
+            <h2 class="manifesto-title services-title"><span>Good software</span><span>should make</span><span
+                class="manifesto-last"><i>life</i> <b>simpler.</b><svg class="services-underline" viewBox="0 0 280 20"
+                  aria-hidden="true">
+                  <path pathLength="1" d="M4 14C68 4 190 20 274 7" />
+                </svg></span></h2>
+          </div>
+
+          <div class="services-selector" role="tablist" aria-label="Capabilities">
+            <canvas class="elastic-divider" data-elastic-divider aria-hidden="true"></canvas>
+
+            <button type="button" class="service-tab is-active" role="tab" aria-selected="true" data-service-tab="0">
+              <span class="service-tab-head">
+                <span class="service-tab-index">01 //</span>
+                <span class="service-tab-title">Web development</span>
+                <span class="service-tab-arrow" aria-hidden="true">→</span>
+              </span>
+              <span class="service-tab-desc">Company profiles, landing pages, and web platforms built to be fast, responsive, and easy to use.</span>
+            </button>
+
+            <canvas class="elastic-divider" data-elastic-divider aria-hidden="true"></canvas>
+
+            <button type="button" class="service-tab" role="tab" aria-selected="false" data-service-tab="1">
+              <span class="service-tab-head">
+                <span class="service-tab-index">02 //</span>
+                <span class="service-tab-title">Mobile applications</span>
+                <span class="service-tab-arrow" aria-hidden="true">→</span>
+              </span>
+              <span class="service-tab-desc">Thoughtful mobile experiences that make everyday tasks feel simple and intuitive.</span>
+            </button>
+
+            <canvas class="elastic-divider" data-elastic-divider aria-hidden="true"></canvas>
+
+            <button type="button" class="service-tab" role="tab" aria-selected="false" data-service-tab="2">
+              <span class="service-tab-head">
+                <span class="service-tab-index">03 //</span>
+                <span class="service-tab-title">Business systems</span>
+                <span class="service-tab-arrow" aria-hidden="true">→</span>
+              </span>
+              <span class="service-tab-desc">Dashboards, internal tools, and connected systems that help teams work smarter.</span>
+            </button>
+
+            <canvas class="elastic-divider" data-elastic-divider aria-hidden="true"></canvas>
+
+            <button type="button" class="service-tab" role="tab" aria-selected="false" data-service-tab="3">
+              <span class="service-tab-head">
+                <span class="service-tab-index">04 //</span>
+                <span class="service-tab-title">Interface implementation</span>
+                <span class="service-tab-arrow" aria-hidden="true">→</span>
+              </span>
+              <span class="service-tab-desc">Turning a considered design into a polished, accessible, responsive product.</span>
+            </button>
+
+            <canvas class="elastic-divider" data-elastic-divider aria-hidden="true"></canvas>
+          </div>
+
+          <!-- Live Deliverable Spec Readout (morphs with active service) -->
+          <div class="deliverable-spec" data-deliverable-spec>
+            <div class="spec-tags" data-spec-tags>
+              <span>STACK: NEXT.JS / REACT</span>
+              <span>TARGET: &lt;1.2S LCP</span>
+              <span>RESPONSIVE 320PX–4K</span>
+            </div>
+            <div class="workbench-actions">
+              <a class="inquiry-hw-tag" href="#contact">LAUNCH PROJECT INQUIRY <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="#work">A LOOK AT MY WORK <b><svg class="icon-arrow icon-arrow-se"
+                    viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M4 4 12 12M5 12h7V5" />
+                  </svg></b></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (7/12): Full-Scale Frameless Live Interactive Prototype Stage -->
+        <div class="workbench-right">
+          <div class="proto-stage" data-proto-stage>
+            <span class="proto-reg proto-reg--tl" aria-hidden="true">+</span>
+            <span class="proto-reg proto-reg--tr" aria-hidden="true">+</span>
+            <span class="proto-reg proto-reg--bl" aria-hidden="true">+</span>
+            <span class="proto-reg proto-reg--br" aria-hidden="true">+</span>
+            <span class="proto-ruler proto-ruler--top" aria-hidden="true"></span>
+            <span class="proto-ruler proto-ruler--bottom" aria-hidden="true"></span>
+            <span class="proto-watermark" data-proto-watermark aria-hidden="true">01</span>
+
+            <div class="proto-stage-head">
+              <div class="proto-head-left">
+                <span class="proto-kicker">THOUGHTFUL DIGITAL CRAFT</span>
+                <span class="proto-active-tag" data-proto-tag>01 // RESPONSIVE RIG</span>
+              </div>
+              <button type="button" class="auto-demo-switch" data-auto-demo aria-pressed="false">
+                <span class="demo-led" aria-hidden="true"></span>
+                <span>AUTO-DEMO</span>
+              </button>
+            </div>
+
+            <!-- Panel 0: 01 // Web development — Interactive Responsive Rig -->
+            <div class="proto-panel is-active" data-proto-panel="0" role="tabpanel">
+              <div class="rig-workspace" data-vp-stage>
+                <div class="rig-browser" data-vp-frame style="width: 520px;">
+                  <div class="rig-chrome">
+                    <span class="rig-dots"><i></i><i></i><i></i></span>
+                    <span class="rig-url">kelvin.dev / app</span>
+                    <span class="rig-bp-pill" data-vp-readout>DESKTOP · 1440px</span>
+                  </div>
+                  <div class="rig-body">
+                    <aside class="rig-sidebar">
+                      <span class="rig-nav-item is-on"></span>
+                      <span class="rig-nav-item"></span>
+                      <span class="rig-nav-item"></span>
+                      <span class="rig-nav-item short"></span>
+                    </aside>
+                    <div class="rig-main">
+                      <div class="rig-hero-block">
+                        <span class="rig-hero-tag"></span>
+                        <span class="rig-hero-title"></span>
+                        <span class="rig-hero-sub"></span>
+                      </div>
+                      <div class="rig-grid">
+                        <div class="rig-card rig-card--cobalt">
+                          <span class="rig-card-dot"></span>
+                          <span class="rig-card-bar"></span>
+                        </div>
+                        <div class="rig-card rig-card--coral">
+                          <span class="rig-card-dot"></span>
+                          <span class="rig-card-bar"></span>
+                        </div>
+                        <div class="rig-card rig-card--mustard">
+                          <span class="rig-card-dot"></span>
+                          <span class="rig-card-bar"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="rig-handle" data-vp-handle aria-label="Drag handle horizontally to test responsive breakpoints">
+                    <span></span>
+                    <span></span>
+                  </button>
+                </div>
+              </div>
+              <div class="proto-telemetry-bar">
+                <span class="proto-telemetry-live" data-rig-telemetry>W: 1440PX // RATIO 16:9 // DESKTOP</span>
+                <span class="proto-caption">DRAG EDGE HANDLE OR TOGGLE AUTO-DEMO</span>
+              </div>
+            </div>
+
+            <!-- Panel 1: 02 // Mobile applications — 3D Kinetic Screen Stack -->
+            <div class="proto-panel" data-proto-panel="1" role="tabpanel">
+              <div class="mob3d-stage" data-mob-stack>
+                <div class="mob3d-card mob3d-card--left" aria-hidden="true">
+                  <span class="mob3d-notch"></span>
+                  <span class="mob3d-header-pill mob3d-header-pill--cobalt">ANALYTICS</span>
+                  <div class="mob3d-chart">
+                    <i style="height: 38%"></i><i style="height: 68%"></i><i style="height: 52%"></i><i style="height: 88%"></i><i style="height: 62%"></i>
+                  </div>
+                  <span class="mob3d-line"></span>
+                  <span class="mob3d-line short"></span>
+                </div>
+
+                <div class="mob3d-card mob3d-card--center">
+                  <span class="mob3d-notch"></span>
+                  <div class="mob3d-hero">
+                    <small>MOBILE OS</small>
+                    <strong>Native Flow</strong>
+                  </div>
+                  <div class="mob3d-controls">
+                    <button type="button" class="mob3d-toggle" data-mob-toggle="sync" aria-pressed="true">
+                      <span>OFFLINE SYNC</span>
+                      <span class="mob3d-switch"><i></i></span>
+                    </button>
+                    <button type="button" class="mob3d-toggle" data-mob-toggle="haptics" aria-pressed="false">
+                      <span>HAPTIC ENGINE</span>
+                      <span class="mob3d-switch"><i></i></span>
+                    </button>
+                  </div>
+                  <div class="mob3d-seg">
+                    <button type="button" class="mob3d-seg-btn is-on" data-mob-seg="iOS">iOS</button>
+                    <button type="button" class="mob3d-seg-btn" data-mob-seg="Android">Android</button>
+                  </div>
+                </div>
+
+                <div class="mob3d-card mob3d-card--right" aria-hidden="true">
+                  <span class="mob3d-notch"></span>
+                  <span class="mob3d-header-pill mob3d-header-pill--coral">ACTIVITY</span>
+                  <span class="mob3d-row"><i></i><b></b></span>
+                  <span class="mob3d-row"><i></i><b></b></span>
+                  <span class="mob3d-row"><i></i><b></b></span>
+                </div>
+              </div>
+              <div class="proto-telemetry-bar">
+                <span class="proto-telemetry-live" data-mob-telemetry>TILT: -8.0° / +4.0° // OS: IOS</span>
+                <span class="proto-caption">MOVE CURSOR TO TILT · CLICK TOGGLES INSIDE SCREEN</span>
+              </div>
+            </div>
+
+            <!-- Panel 2: 03 // Business systems — Live Node Pipeline -->
+            <div class="proto-panel" data-proto-panel="2" role="tabpanel">
+              <div class="pipe-lab">
+                <svg class="pipe-lab-svg" viewBox="0 0 460 220" data-pipe-svg>
+                  <path class="pipe-wire" data-pipe-path="upper" d="M 102 110 C 148 110, 152 54, 186 54 L 274 54 C 308 54, 312 110, 358 110" />
+                  <path class="pipe-wire" data-pipe-path="lower" d="M 102 110 C 148 110, 152 166, 186 166 L 274 166 C 308 166, 312 110, 358 110" />
+                  <path class="pipe-wire pipe-wire--mid" data-pipe-path="mid" d="M 102 110 L 358 110" />
+                  <circle class="pipe-pkt pipe-pkt--cobalt" data-pipe-packet="0" r="5" cx="102" cy="110" />
+                  <circle class="pipe-pkt pipe-pkt--coral" data-pipe-packet="1" r="4.5" cx="102" cy="110" />
+                  <circle class="pipe-pkt pipe-pkt--mustard" data-pipe-packet="2" r="4" cx="102" cy="110" />
+                  <g class="pipe-node pipe-node--end" data-pipe-node="mid" tabindex="0" role="button" aria-label="Direct Database stream">
+                    <rect x="14" y="84" width="88" height="52" rx="8" />
+                    <text class="node-kicker" x="58" y="104">SOURCE</text>
+                    <text class="node-title" x="58" y="122">Database</text>
+                  </g>
+                  <g class="pipe-node is-active" data-pipe-node="upper" tabindex="0" role="button" aria-label="Route via API Engine">
+                    <rect x="180" y="28" width="100" height="52" rx="8" />
+                    <text class="node-kicker" x="230" y="48">REST / RPC</text>
+                    <text class="node-title" x="230" y="66">API Engine</text>
+                  </g>
+                  <g class="pipe-node" data-pipe-node="lower" tabindex="0" role="button" aria-label="Route via Async Queue">
+                    <rect x="180" y="140" width="100" height="52" rx="8" />
+                    <text class="node-kicker" x="230" y="160">ASYNC JOBS</text>
+                    <text class="node-title" x="230" y="178">Worker Sync</text>
+                  </g>
+                  <g class="pipe-node pipe-node--end" data-pipe-node="upper" tabindex="0" role="button" aria-label="Analytics UI target">
+                    <rect x="358" y="84" width="88" height="52" rx="8" />
+                    <text class="node-kicker" x="402" y="104">CLIENT</text>
+                    <text class="node-title" x="402" y="122">Analytics UI</text>
+                  </g>
+                </svg>
+                <div class="pipe-metrics">
+                  <div><small>ACTIVE ROUTE</small><strong data-pipe-route-label>DB → API → UI</strong></div>
+                  <div><small>THROUGHPUT</small><strong data-pipe-rps>1,420 req/s</strong></div>
+                  <div><small>P99 LATENCY</small><strong data-pipe-lat>18 ms</strong></div>
+                </div>
+              </div>
+              <div class="proto-telemetry-bar">
+                <span class="proto-telemetry-live">STATUS: HEALTHY // 99.98% SLA</span>
+                <span class="proto-caption">CLICK OR HOVER ANY NODE TO REROUTE TRAFFIC</span>
+              </div>
+            </div>
+
+            <!-- Panel 3: 04 // Interface implementation — Playable Bezier & Spring Studio -->
+            <div class="proto-panel" data-proto-panel="3" role="tabpanel">
+              <div class="bez-studio">
+                <svg class="bez-studio-svg" viewBox="0 0 440 210" data-bez-svg>
+                  <line class="bez-axis" x1="36" y1="176" x2="404" y2="176" />
+                  <line class="bez-axis" x1="36" y1="28" x2="36" y2="176" />
+                  <line class="bez-axis-diag" x1="36" y1="176" x2="404" y2="28" />
+                  <line class="bez-tether" data-bez-tether="1" x1="36" y1="176" x2="148" y2="34" />
+                  <line class="bez-tether" data-bez-tether="2" x1="404" y1="28" x2="292" y2="170" />
+                  <path class="bez-curve" data-bez-curve d="M 36 176 C 148 34, 292 170, 404 28" />
+                  <circle class="bez-anchor" cx="36" cy="176" r="5" />
+                  <circle class="bez-anchor" cx="404" cy="28" r="5" />
+                  <circle class="bez-runner" data-bez-runner cx="36" cy="176" r="6.5" />
+                  <g class="bez-handle" data-bez-handle="1" transform="translate(148, 34)">
+                    <circle class="bez-handle-halo" r="18" />
+                    <circle class="bez-handle-core" r="8" />
+                    <text y="-14">P1</text>
+                  </g>
+                  <g class="bez-handle" data-bez-handle="2" transform="translate(292, 170)">
+                    <circle class="bez-handle-halo" r="18" />
+                    <circle class="bez-handle-core" r="8" />
+                    <text y="22">P2</text>
+                  </g>
+                </svg>
+
+                <div class="bez-track-wrap">
+                  <div class="bez-track-label">
+                    <span>MOTION PREVIEW</span>
+                    <code data-bez-readout>cubic-bezier(0.30, 0.96, 0.70, 0.04)</code>
+                  </div>
+                  <div class="bez-track">
+                    <span class="bez-token" data-bez-token></span>
+                  </div>
+                </div>
+              </div>
+              <div class="proto-telemetry-bar">
+                <span class="proto-telemetry-live">CURVE: SPRING-DAMPED // 60FPS</span>
+                <span class="proto-caption">DRAG P1 / P2 HANDLES TO RESHAPE EASING</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="services-index" role="list">
-        <article class="service-row reveal" role="listitem" tabindex="0">
-          <span class="service-row-index">01 //</span>
-          <div class="service-row-body">
-            <h3>Web development</h3>
-            <p>Company profiles, landing pages, and web platforms built to be fast, responsive, and easy to use.</p>
-          </div>
-          <div class="service-schematic" aria-hidden="true">
-            <svg viewBox="0 0 180 64">
-              <rect x="4" y="6" width="172" height="52" rx="4" />
-              <path d="M4 18h172M48 18v40M58 28h50M58 38h72M58 48h34" />
-              <rect x="138" y="26" width="28" height="24" rx="2" class="schematic-accent" />
-            </svg>
-          </div>
-        </article>
-        <article class="service-row reveal" role="listitem" tabindex="0">
-          <span class="service-row-index">02 //</span>
-          <div class="service-row-body">
-            <h3>Mobile applications</h3>
-            <p>Thoughtful mobile experiences that make everyday tasks feel simple and intuitive.</p>
-          </div>
-          <div class="service-schematic" aria-hidden="true">
-            <svg viewBox="0 0 180 64">
-              <rect x="26" y="10" width="38" height="46" rx="5" />
-              <rect x="71" y="6" width="40" height="52" rx="5" class="schematic-accent" />
-              <rect x="118" y="10" width="38" height="46" rx="5" />
-              <path d="M84 12h14M79 24h24M79 33h18M79 44h24" />
-            </svg>
-          </div>
-        </article>
-        <article class="service-row reveal" role="listitem" tabindex="0">
-          <span class="service-row-index">03 //</span>
-          <div class="service-row-body">
-            <h3>Business systems</h3>
-            <p>Dashboards, internal tools, and connected systems that help teams work smarter.</p>
-          </div>
-          <div class="service-schematic" aria-hidden="true">
-            <svg viewBox="0 0 180 64">
-              <rect x="8" y="20" width="36" height="24" rx="3" />
-              <rect x="72" y="8" width="36" height="20" rx="3" class="schematic-accent" />
-              <rect x="72" y="36" width="36" height="20" rx="3" />
-              <rect x="136" y="20" width="36" height="24" rx="3" />
-              <path d="M44 32h14l14-14M44 32h14l14 14M108 18h14l14 14M108 46h14l14-14" class="schematic-flow" />
-            </svg>
-          </div>
-        </article>
-        <article class="service-row reveal" role="listitem" tabindex="0">
-          <span class="service-row-index">04 //</span>
-          <div class="service-row-body">
-            <h3>Interface implementation</h3>
-            <p>Turning a considered design into a polished, accessible, responsive product.</p>
-          </div>
-          <div class="service-schematic" aria-hidden="true">
-            <svg viewBox="0 0 180 64">
-              <path d="M10 50C44 50 54 14 90 14s46 36 80 36" class="schematic-flow" />
-              <circle cx="10" cy="50" r="3.5" class="schematic-accent" />
-              <circle cx="90" cy="14" r="4" class="schematic-accent" />
-              <circle cx="170" cy="50" r="3.5" class="schematic-accent" />
-              <path d="M54 14h72M10 58h160" />
-            </svg>
-          </div>
-        </article>
-      </div>
+      <div class="seam-shadow seam-shadow--bottom" aria-hidden="true"></div>
+      <svg class="elevated-seam-svg elevated-seam-svg--bottom" data-seam-svg="bottom" shape-rendering="crispEdges" aria-hidden="true"></svg>
     </section>
 
     <section class="work-section section-pad" id="work" data-theme="dark">
@@ -979,6 +1108,8 @@
   <script src="hero.js"></script>
   <script src="about-lanyard.js"></script>
   <script src="top-sections.js"></script>
+  <script src="hero-pixel-workspace.js"></script>
+  <script src="services-drafting-lab.js"></script>
 </body>
 
 </html>
