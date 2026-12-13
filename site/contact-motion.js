@@ -6,18 +6,7 @@
   const formatter = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Jakarta', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
   const updateClock = () => { clock.textContent = formatter.format(new Date()); };
   updateClock();
-  if (!reduced) setInterval(() => { if (!document.hidden) updateClock(); }, 1000);
-  const depthFill = footer.querySelector('[data-depth-fill]'), depthValue = footer.querySelector('[data-depth-value]');
-  let scrollFrame = 0;
-  const updateDepth = () => {
-    scrollFrame = 0;
-    const range = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    const depth = Math.max(0, Math.min(1, scrollY / range));
-    depthFill.style.setProperty('--depth', depth);
-    depthValue.textContent = `${String(Math.round(depth * 100)).padStart(3, '0')}%`;
-  };
-  addEventListener('scroll', () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateDepth); }, {passive:true});
-  addEventListener('resize', updateDepth, {passive:true}); updateDepth();
+  setInterval(() => { if (!document.hidden) updateClock(); }, 1000);
   const terminal = footer.querySelector('[data-terminal-state]');
   let feedbackTimer;
   footer.addEventListener('contact-feedback', event => {
