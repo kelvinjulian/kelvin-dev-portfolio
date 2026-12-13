@@ -174,7 +174,7 @@
   let heatSourceCounts = null;
   let heatInitialized = false;
   let heatPointer = null;
-  let heatCellSize = 0;
+  let heatCellSize = 0, heatStepX = 0, heatStepY = 0, heatOffsetX = 0;
   const heatPalette = ['#161D19', '#17402F', '#1F6A47', '#2F9A68', '#5FD49A'];
   const paintHeatmap = () => {
     if (!heatContext || !heatGrid || !heatCells.length) return;
@@ -188,9 +188,12 @@
     heatContext.clearRect(0, 0, width, height);
     const columns = heatWeekCount;
     const gap = width < 620 ? 2 : 3;
-    heatCellSize = Math.max(1, Math.min(14, (width - gap * (columns - 1)) / columns, (height - gap * 6) / 7));
+    heatStepX = width / columns;
+    heatCellSize = Math.max(1, Math.min(14, heatStepX - Math.min(gap, heatStepX * .2), (height - gap * 6) / 7));
+    heatStepY = heatCellSize + gap;
+    heatOffsetX = (heatStepX - heatCellSize) / 2;
     for (const cell of heatCells) {
-      const x = cell.week * (heatCellSize + gap), y = cell.day * (heatCellSize + gap);
+      const x = cell.week * heatStepX + heatOffsetX, y = cell.day * heatStepY;
       let glow = 0;
       if (heatPointer) {
         const distance = Math.hypot(x + heatCellSize / 2 - heatPointer.x, y + heatCellSize / 2 - heatPointer.y);
@@ -217,8 +220,7 @@
   const renderHeatmap = (providedCounts = heatSourceCounts) => {
     if (!heatGrid || !heatMonths) return;
     if (providedCounts) heatSourceCounts = providedCounts;
-    const width = heatGrid.clientWidth || heatGrid.parentElement.clientWidth;
-    const weeks = Math.max(20, Math.min(108, Math.floor((width + 3) / 15)));
+    const weeks = 52;
     heatWeekCount = weeks;
     heatGrid.style.setProperty('--heat-weeks', weeks);
     heatMonths.style.setProperty('--heat-weeks', weeks);
@@ -266,9 +268,9 @@
     heatGrid.tabIndex = 0;
     heatGrid.addEventListener('pointermove', event => {
       const rect = heatGrid.getBoundingClientRect(); heatPointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-      const gap = innerWidth < 620 ? 2 : 3, col = Math.floor(heatPointer.x / (heatCellSize + gap)), row = Math.floor(heatPointer.y / (heatCellSize + gap));
+      const col = Math.floor(heatPointer.x / heatStepX), row = Math.floor(heatPointer.y / heatStepY);
       const cell = heatCells.find(entry => entry.week === col && entry.day === row);
-      if (cell) { const bounds = heatGrid.getBoundingClientRect(); const label=`${cell.count} contributions on ${prettyDate(cell.date)}`; heatGrid.setAttribute('aria-valuetext',label); showHeatTooltip({dataset:{date:cell.dateKey,count:String(cell.count)},rect:{left:bounds.left+col*(heatCellSize+gap),top:bounds.top+row*(heatCellSize+gap)}} ,event.clientX,event.clientY); }
+      if (cell) { const bounds = heatGrid.getBoundingClientRect(); const label=`${cell.count} contributions on ${prettyDate(cell.date)}`; heatGrid.setAttribute('aria-valuetext',label); showHeatTooltip({dataset:{date:cell.dateKey,count:String(cell.count)},rect:{left:bounds.left+col*heatStepX+heatOffsetX,top:bounds.top+row*heatStepY}} ,event.clientX,event.clientY); }
       paintHeatmap();
     }, {passive:true});
     heatGrid.addEventListener('pointerleave', () => { heatPointer = null; if (heatTooltip) heatTooltip.hidden = true; paintHeatmap(); });
@@ -279,7 +281,7 @@
       event.preventDefault();
       const current=heatCells.findIndex(cell=>`${cell.count} contributions on ${prettyDate(cell.date)}`===heatGrid.getAttribute('aria-valuetext'));
       const index=current<0?0:current, delta=event.key==='ArrowLeft'?-7:event.key==='ArrowRight'?7:event.key==='ArrowUp'?-1:event.key==='ArrowDown'?1:0, next=event.key==='Home'?0:event.key==='End'?heatCells.length-1:Math.max(0,Math.min(heatCells.length-1,index+delta));
-      const cell=heatCells[next]; heatGrid.setAttribute('aria-valuetext',`${cell.count} contributions on ${prettyDate(cell.date)}`); showHeatTooltip({dataset:{date:cell.dateKey,count:String(cell.count)},rect:{left:heatGrid.getBoundingClientRect().left+cell.week*(heatCellSize+3),top:heatGrid.getBoundingClientRect().top+cell.day*(heatCellSize+3)}});
+      const cell=heatCells[next]; heatGrid.setAttribute('aria-valuetext',`${cell.count} contributions on ${prettyDate(cell.date)}`); showHeatTooltip({dataset:{date:cell.dateKey,count:String(cell.count)},rect:{left:heatGrid.getBoundingClientRect().left+cell.week*heatStepX+heatOffsetX,top:heatGrid.getBoundingClientRect().top+cell.day*heatStepY}});
     });
     // The heatmap is static until it needs a pointer or resize redraw; do not repaint
     // hundreds of cells on every page scroll frame.

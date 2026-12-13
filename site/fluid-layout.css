@@ -1,0 +1,16 @@
+/* Shared fluid section gutters. Text and individual decorative objects may keep
+   their own readable sizes; section-level layout containers must not cap width. */
+:root{--section-gutter:clamp(24px,5.5vw,96px)}
+.hero,.manifesto,.work-section,.approach,.about-section,.tech-stack{width:100%;max-width:none;padding-inline:var(--section-gutter)}
+.manifesto-wrap,.services-grid,.work-heading,.project-list,.process-list,.about-content,.about-matrix-layout,.contribution-wrap{width:100%;max-width:none}
+.tech-stack .capsule-layout{width:100%;max-width:none;margin-inline:0}
+.site-footer{width:100%;max-width:none;padding-inline:0}
+.site-footer .footer-main{width:100%;max-width:none;margin-inline:0;padding-inline:var(--section-gutter)}
+.site-footer .contact-layout,.site-footer .contact-side,.site-footer .contact-cards,.site-footer .contact-idea,.site-footer .contact-idea .idea-panel{width:100%;max-width:none}
+.contribution-months{column-gap:0}
+@media(min-width:900px){
+  .tech-stack .capsule-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,5vw,100px)}
+  .tech-stack .capsule-machine{width:calc(100% - 100px);max-width:none}
+  .site-footer .contact-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+}
+@media(max-width:899px){.tech-stack .capsule-machine{max-width:none}.site-footer .contact-layout{grid-template-columns:minmax(0,1fr)}}
