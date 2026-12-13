@@ -408,6 +408,14 @@ section{background:transparent!important;border-block:0}
 @media(min-width:900px){.lanyard-focus{right:0;top:55px}.lanyard-telemetry{top:260px}}
 @media(max-width:899px){.lanyard-stage{min-height:1070px}.lanyard-principle{transform:translateX(-50%) rotate(-5deg)}.lanyard-focus{left:50%;top:700px;width:min(280px,90%);transform:translateX(-50%) rotate(4deg)}.lanyard-telemetry{top:880px}.about-section .about-facts{gap:10px}}
 
+/* About / kinetic lanyard surroundings. */
+.lanyard-watermark{position:absolute;z-index:0;left:-80px;top:310px;width:min(500px,90vw);overflow:hidden;white-space:nowrap;pointer-events:none;color:transparent;-webkit-text-stroke:1px #b8d8c821;opacity:.65;font:800 clamp(90px,12vw,190px)/1 var(--display);letter-spacing:-.08em}
+.lanyard-orbit{position:absolute;z-index:0;left:65px;top:195px;width:490px;height:490px;overflow:visible;pointer-events:none;color:#a9cbbb;opacity:.38}.lanyard-orbit circle{fill:none;stroke:currentColor;stroke-width:.45}.lanyard-orbit text{fill:currentColor;font:600 10px var(--mono);letter-spacing:2.3px}
+.lanyard-charm{position:absolute;z-index:5;left:23px;top:8px;display:grid;place-items:center;width:38px;height:47px;padding-top:5px;border:1px solid #a8cdb5;border-radius:10px 10px 14px 14px;background:linear-gradient(145deg,#4d8765,#123c28 70%);color:#e6f6e9;box-shadow:inset 0 1px #fff8,0 4px 8px #0009;font:700 11px var(--mono);transform-origin:5px 1px;pointer-events:none}.lanyard-charm:before{content:'';position:absolute;top:-7px;left:0;width:9px;height:12px;border:2px solid #bfcfc4;border-radius:50%;box-shadow:0 1px 2px #0008}
+@media(min-width:900px){.lanyard-hinge{padding-top:230px}.lanyard-stage{min-height:730px}}
+@media(max-width:899px){.lanyard-hinge{padding-top:115px}.lanyard-stage{min-height:620px}.lanyard-watermark{left:-10px;top:260px;font-size:clamp(72px,20vw,150px)}.lanyard-orbit{left:50%;top:135px;width:min(360px,100vw);height:auto;aspect-ratio:1}}
+@media(prefers-reduced-motion:reduce){.lanyard-watermark{transform:none!important}.lanyard-orbit{transform:translateX(-50%)!important}.lanyard-charm{transform:none!important}}
+
 /* Contact stage framing and telemetry. */
 .site-footer .footer-main{width:min(1320px,calc(100% - 2 * clamp(24px,5vw,80px)));max-width:1320px;padding:55px 0 25px}
 .contact-frame,.contact-radar,.contact-telemetry{display:none}.contact-badge .contact-badge-sparkle{inset:50% auto auto 50%;width:27px;height:27px;transform:translate(-50%,-50%);fill:#f4b63f;animation:none}
