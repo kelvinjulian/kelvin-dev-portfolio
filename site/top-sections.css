@@ -1446,3 +1446,123 @@ body {
 .site-footer#contact .footer-headline {
   max-width: 15ch;
 }
+
+
+/* 11. Enriched Marquee Motifs & Retro-Arcade Studio Atmosphere (#about -> #tools). */
+.marquee-band .marquee-ribbon:before,
+.marquee-band .marquee-ribbon:after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  left: 0;
+  right: 0;
+  height: 5px;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(232, 226, 213, 0.34) 0 1px, transparent 1px 14px);
+  opacity: 0.7;
+}
+.marquee-band .marquee-ribbon:before { top: 4px; }
+.marquee-band .marquee-ribbon:after { bottom: 4px; }
+
+.mq-px {
+  display: inline-grid !important;
+  grid-template-columns: repeat(3, 4px);
+  grid-template-rows: repeat(3, 4px);
+  gap: 2px;
+  vertical-align: middle;
+}
+.mq-px b {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: transparent;
+}
+.mq-px b:nth-child(1),
+.mq-px b:nth-child(5),
+.mq-px b:nth-child(9) { background: #F4B63F; }
+.mq-px b:nth-child(3),
+.mq-px b:nth-child(7) { background: #E8E2D5; opacity: 0.85; }
+.mq-glyph {
+  display: inline-block;
+  font: 700 0.38em/1 var(--mono) !important;
+  color: #F4B63F !important;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+.mq-arrow {
+  color: #E8E2D5 !important;
+}
+
+/* Smooth feathered fade from line-grid into matte-grain studio & dot-matrix arcade zone */
+.about-section:after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  top: 120px !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background: linear-gradient(180deg, rgba(16, 21, 19, 0) 0%, rgba(16, 21, 19, 0.72) 320px, rgba(14, 17, 16, 0.92) 100%) !important;
+}
+.tech-stack:after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: -140px !important;
+  bottom: -140px !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background-color: rgba(14, 17, 16, 0.88) !important;
+  background-image: radial-gradient(circle, rgba(143, 168, 155, 0.16) 1px, transparent 1px) !important;
+  background-size: 26px 26px !important;
+  -webkit-mask-image: radial-gradient(ellipse 84% 72% at 58% 50%, #000 35%, transparent 98%);
+  mask-image: radial-gradient(ellipse 84% 72% at 58% 50%, #000 35%, transparent 98%);
+}
+.tech-stack:before {
+  background:
+    radial-gradient(ellipse 46% 42% at 72% 48%, rgba(95, 212, 154, 0.18) 0%, rgba(14, 17, 16, 0) 68%),
+    radial-gradient(ellipse 36% 34% at 76% 60%, rgba(244, 182, 63, 0.13) 0%, rgba(14, 17, 16, 0) 64%) !important;
+}
+
+.arcade-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 5px 11px;
+  border: 1px solid rgba(244, 182, 63, 0.35);
+  border-radius: 99px;
+  background: rgba(16, 22, 19, 0.86);
+  color: #F4B63F;
+  font: 700 9px/1 var(--mono);
+  letter-spacing: 0.1em;
+}
+.arcade-status-badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5FD49A;
+  box-shadow: 0 0 8px #5FD49A;
+  animation: arcadePulse 1.8s ease-in-out infinite;
+}
+@keyframes arcadePulse {
+  50% { opacity: 0.4; box-shadow: 0 0 2px #5FD49A; }
+}
+.arcade-floor-glow {
+  position: relative;
+  width: 86%;
+  height: 36px;
+  margin: 6px auto -24px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(244, 182, 63, 0.18) 0%, rgba(95, 212, 154, 0.12) 45%, transparent 75%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arcade-status-badge i {
+    animation: none !important;
+  }
+}
