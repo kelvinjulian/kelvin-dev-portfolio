@@ -312,6 +312,7 @@
     try {
       await navigator.clipboard.writeText(email);
       button.textContent = 'Copied';
+      button.dispatchEvent(new CustomEvent('contact-feedback', { bubbles: true, detail: { state: 'COPIED ✓', button } }));
       window.setTimeout(() => { button.textContent = 'Copy email'; }, 1800);
     } catch {
       button.textContent = email;
