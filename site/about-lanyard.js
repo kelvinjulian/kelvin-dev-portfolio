@@ -4,7 +4,7 @@
   // Length and vertical offset are in pixels; positive offset moves the card down.
   const lanyardConfig = {
     desktopAnchorInset: '21vw', // 21vw puts the card near 70.5% at 1536px.
-    strapLength: 240,          // Resting strap length adjustment, in pixels.
+    strapLength: 120,          // Resting strap length adjustment, in pixels.
     verticalOffset: 0          // Additional resting card offset, in pixels.
   };
   const stage = document.querySelector('[data-lanyard-stage]');
@@ -47,10 +47,10 @@
   const charm = stage.querySelector('[data-lanyard-charm]');
   let geometry = null, clipOffset=0, orbitAngle=0, orbitSpeed=0, charmAngle=0, charmVelocity=0;
   const measure = () => {
-    if (!ribbon) return;
-    const sr = stage.getBoundingClientRect(), box = ribbon.getBoundingClientRect(), matrix = new DOMMatrixReadOnly(getComputedStyle(ribbon).transform);
+    if (!clip) return;
+    const sr = stage.getBoundingClientRect();
     const anchorX = sr.left + hinge.offsetLeft + hinge.offsetWidth / 2;
-    const anchorY = box.top + box.height / 2 + ribbon.offsetHeight / (2 * matrix.a) + (anchorX - box.left - box.width / 2) * matrix.b / matrix.a;
+    const anchorY = sr.top + 28;
     const clipX = sr.left + hinge.offsetLeft + hinge.offsetWidth / 2;
     const clipY = sr.top + hinge.offsetTop + clip.offsetTop + clip.offsetHeight / 2;
     geometry = {anchorX:anchorX-sr.left, anchorY:anchorY-sr.top, clipX:clipX-sr.left, clipY:clipY-sr.top};
@@ -67,16 +67,19 @@
     };
   };
   const updateStrap = () => {
-    if (!geometry) measure();
-    if (!geometry) return;
-    const radians=rotation*Math.PI/180, offset=clipOffset;
-    const dx=geometry.clipX+x-Math.sin(radians)*offset-geometry.anchorX;
-    const dy=geometry.clipY+y+(Math.cos(radians)-1)*offset-geometry.anchorY;
-    const length=Math.hypot(dx,dy), angle=-Math.atan2(dx,dy)*180/Math.PI;
-    strap.style.transform=`rotate(${angle}deg) scaleY(${length/lanyardConfig.strapLength})`;
-    watermark.style.transform=`translate3d(${(-x*.04).toFixed(2)}px,${(-y*.04).toFixed(2)}px,0)`;
-    orbit.style.transform=`translateX(-50%) rotate(${orbitAngle.toFixed(2)}deg)`;
-    charm.style.transform=`rotate(${charmAngle.toFixed(2)}deg)`;
+    if (strap && clip) {
+      if (!geometry) measure();
+      if (geometry) {
+        const radians=rotation*Math.PI/180, offset=clipOffset;
+        const dx=geometry.clipX+x-Math.sin(radians)*offset-geometry.anchorX;
+        const dy=geometry.clipY+y+(Math.cos(radians)-1)*offset-geometry.anchorY;
+        const length=Math.hypot(dx,dy), angle=-Math.atan2(dx,dy)*180/Math.PI;
+        strap.style.transform=`rotate(${angle}deg) scaleY(${length/lanyardConfig.strapLength})`;
+      }
+    }
+    if (watermark) watermark.style.transform=`translate3d(${(-x*.04).toFixed(2)}px,${(-y*.04).toFixed(2)}px,0)`;
+    if (orbit) orbit.style.transform=`translateX(-50%) rotate(${orbitAngle.toFixed(2)}deg)`;
+    if (charm) charm.style.transform=`rotate(${charmAngle.toFixed(2)}deg)`;
   };
   const render = () => {
     hinge.style.setProperty('--drag-x', `${x.toFixed(2)}px`);

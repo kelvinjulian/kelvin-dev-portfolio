@@ -51,17 +51,10 @@
 /* 2. Hero (#hero) — #0D1210 architectural grid + emerald ambient glow + interactive 3D stack. */
 .hero {
   position: relative;
-  background-color: var(--top-bg) !important;
-  background-image:
-    radial-gradient(circle at 72% 42%, rgba(31, 77, 58, 0.34), transparent 56%),
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) !important;
-  background-size: auto, 40px 40px, 40px 40px !important;
   color: var(--top-ink) !important;
 }
 .hero .hero-backdrop {
-  background: radial-gradient(ellipse at 65% 40%, rgba(95, 212, 154, 0.1), transparent 60%) !important;
-  opacity: 0.75;
+  display: none !important;
 }
 .hero .eyebrow,
 .hero .hero-rail,
@@ -136,9 +129,9 @@
 
 /* 3. Services (#services) — Borderless Interactive Capability Index. */
 .manifesto#services {
-  background: var(--top-bg) !important;
+  background: transparent !important;
   color: var(--top-ink) !important;
-  border-top: 1px solid var(--top-hairline);
+  border-top: 0 !important;
 }
 #services .section-kicker,
 #services .manifesto-aside p {
@@ -243,9 +236,9 @@
 
 /* 4. Selected Work (#work) — Dark Editorial Index + Elevated 3D Preview Stage. */
 .work-section#work {
-  background: var(--top-bg) !important;
+  background: transparent !important;
   color: var(--top-ink) !important;
-  border-top: 1px solid var(--top-hairline);
+  border-top: 0 !important;
 }
 #work .section-kicker,
 #work .work-end span {
@@ -679,32 +672,96 @@ body {
 }
 .hero,
 .manifesto#services,
-.work-section#work {
+.work-section#work,
+.marquee-band,
+.about-section,
+.tech-stack,
+.site-footer {
+  position: relative;
+  background: transparent !important;
   background-color: transparent !important;
+  background-image: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
 }
+
+/* Global single-layer film grain & grid; disable per-section noise overlays. */
+.grain {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  background-image: var(--film-grain, none) !important;
+  background-size: auto !important;
+  opacity: 0.055 !important;
+}
+.about-section:after,
+.site-footer:after,
+.marquee-band:after,
+.hero-backdrop:after {
+  display: none !important;
+}
+
+/* Bleeding, feathered ambient aura layers (zero bounding-box clipping). */
+.hero:before,
+.about-section:before,
+.tech-stack:before,
+.site-footer:before {
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: -180px !important;
+  bottom: -180px !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  opacity: 1 !important;
+}
+.hero-copy,
+.hero-stage,
+.hero-footer,
+.about-content,
+.capsule-layout,
+.footer-main {
+  position: relative;
+  z-index: 2;
+}
+.hero:before {
+  background: radial-gradient(ellipse 52% 48% at 72% 46%, rgba(31, 77, 58, 0.34) 0%, rgba(13, 18, 16, 0) 70%) !important;
+}
+.about-section:before {
+  background:
+    radial-gradient(ellipse 46% 42% at 78% 42%, rgba(95, 212, 154, 0.14) 0%, rgba(13, 18, 16, 0) 68%),
+    radial-gradient(ellipse 38% 36% at 18% 28%, rgba(244, 182, 63, 0.08) 0%, rgba(13, 18, 16, 0) 66%) !important;
+}
+.tech-stack:before {
+  background: radial-gradient(ellipse 48% 44% at 68% 52%, rgba(31, 77, 58, 0.24) 0%, rgba(13, 18, 16, 0) 68%) !important;
+}
+.site-footer:before {
+  background:
+    radial-gradient(ellipse 46% 42% at 76% 26%, rgba(224, 103, 74, 0.11) 0%, rgba(13, 18, 16, 0) 66%),
+    radial-gradient(ellipse 40% 38% at 14% 78%, rgba(244, 182, 63, 0.07) 0%, rgba(13, 18, 16, 0) 66%) !important;
+}
+
 .manifesto#services,
 .work-section#work {
   padding-top: clamp(54px, 6.5vw, 92px) !important;
   padding-bottom: clamp(54px, 6.5vw, 92px) !important;
 }
 .marquee-band {
-  position: relative;
   z-index: 25 !important;
-  background: transparent !important;
-  border: 0 !important;
 }
 .marquee-ribbon {
   position: relative;
   z-index: 26 !important;
 }
 .about-section {
-  position: relative;
   z-index: 10 !important;
-  background-color: transparent !important;
-  background-image:
-    radial-gradient(ellipse at 86% 78%, rgba(224, 103, 74, .12), transparent 38%),
-    radial-gradient(ellipse at 18% 16%, rgba(244, 182, 63, .08), transparent 31%) !important;
-  padding-top: calc(clamp(68px, 8vw, 130px) + var(--marquee-overlap)) !important;
+  margin-top: 0 !important;
+  padding-top: clamp(96px, 11vw, 140px) !important;
   padding-bottom: clamp(44px, 5.5vw, 78px) !important;
 }
 
@@ -1036,5 +1093,187 @@ body {
   [data-orb-eyebrow] {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+
+/* 8. Seamless infinite marquee ribbon (zero clipping) + About hanging lanyard ID card + 700+ Contributions. */
+.marquee-band {
+  height: auto !important;
+  min-height: clamp(230px, 22vw, 310px) !important;
+  padding: 40px 0 !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+.marquee-band .marquee-ribbon {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 16px 0 !important;
+  overflow: hidden !important;
+}
+.marquee-band .marquee-track {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  padding: 4px 0;
+  animation-duration: 38s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.marquee-band .marquee-run {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-width: auto;
+  white-space: nowrap;
+  line-height: 1.15 !important;
+}
+@keyframes ribbonLeft {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes ribbonRight {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+#about .lanyard-stage {
+  position: relative;
+  display: flex !important;
+  align-items: flex-start;
+  justify-content: center !important;
+  min-height: 620px !important;
+  margin-top: 0 !important;
+  padding-left: 0 !important;
+}
+#about .lanyard-anchor {
+  left: var(--anchor-x, 50%) !important;
+  top: var(--anchor-y, 28px) !important;
+  width: 58px !important;
+  height: 24px !important;
+  transform: translate(-50%, -50%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #262F2B 0%, #151B18 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 6px 14px rgba(0, 0, 0, 0.65) !important;
+  z-index: 4 !important;
+}
+#about .lanyard-anchor:after {
+  display: none !important;
+}
+#about .bracket-screw {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #55635C, #121714 75%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+#about .bracket-screw:after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 50%;
+  height: 1px;
+  margin-top: -0.5px;
+  background: rgba(0, 0, 0, 0.75);
+  transform: rotate(-28deg);
+}
+#about .bracket-screw--l { left: 7px; }
+#about .bracket-screw--r { right: 7px; transform: rotate(42deg); }
+#about .bracket-hook {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 5px 5px 9px 9px;
+  border: 2.5px solid #96A89E;
+  background: linear-gradient(180deg, rgba(16, 22, 19, 0.9), rgba(38, 47, 43, 0.4));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 3px 6px rgba(0, 0, 0, 0.55);
+  z-index: 5;
+}
+#about .lanyard-strap {
+  left: var(--anchor-x, 50%) !important;
+  top: var(--anchor-y, 28px) !important;
+  height: var(--lanyard-length, 120px) !important;
+  transform-origin: 50% 0 !important;
+  border-radius: 6px 6px 0 0;
+  z-index: 3 !important;
+}
+#about .lanyard-strap:before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 10px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+}
+#about .lanyard-hinge {
+  position: relative;
+  margin-left: 0 !important;
+  padding-top: 136px !important;
+  z-index: 3;
+}
+#about .lanyard-orbit {
+  left: 50% !important;
+  top: 136px !important;
+  width: 440px;
+  height: 440px;
+}
+#about .lanyard-charm {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  color: var(--top-marigold);
+}
+
+.about-section .contribution-wrap {
+  margin-top: 44px !important;
+}
+.contribution-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+.contribution-telemetry b {
+  color: var(--top-ink);
+}
+.contribution-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--top-ink);
+  font-weight: 700;
+}
+.contribution-count i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--top-emerald);
+  box-shadow: 0 0 9px var(--top-emerald);
+}
+.contribution-count small {
+  color: var(--top-sage);
+  font-weight: 400;
+}
+@media (max-width: 899px) {
+  #about .lanyard-stage {
+    min-height: 540px !important;
+  }
+  #about .lanyard-hinge {
+    padding-top: 112px !important;
+  }
+  #about .lanyard-orbit {
+    top: 90px !important;
+    width: 330px;
+    height: 330px;
   }
 }
