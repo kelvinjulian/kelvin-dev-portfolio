@@ -243,7 +243,7 @@
   const measureCheckpoints = () => {
     if (ceilingRail) {
       const cr = ceilingRail.getBoundingClientRect();
-      railEndY = cr.top + window.scrollY;
+      railEndY = cr.top + window.scrollY + cr.height * 0.5;
     } else if (toolsSection) {
       railEndY = toolsSection.getBoundingClientRect().top + window.scrollY - 28;
     }

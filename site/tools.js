@@ -209,13 +209,16 @@
   const updateArcadeAtmosphere = () => {
     if (reduced) {
       section.style.setProperty("--arcade-progress", "1");
+      section.style.setProperty("--shutter-open", "0.35");
       return;
     }
     const rect = section.getBoundingClientRect();
     const vh = window.innerHeight || 900;
     const raw = (vh - rect.top) / (vh * 0.72);
     const progress = Math.max(0.15, Math.min(1, raw));
+    const shutterOpen = Math.max(0, Math.min(1, (vh * 0.88 - rect.top) / (vh * 0.65)));
     section.style.setProperty("--arcade-progress", progress.toFixed(3));
+    section.style.setProperty("--shutter-open", shutterOpen.toFixed(3));
     if (aboutSection) {
       aboutSection.classList.toggle("is-arcade-dimmed", rect.top < vh * 0.42 && rect.bottom > vh * 0.25);
     }
