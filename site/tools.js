@@ -38,21 +38,16 @@
     section.querySelector('[data-card-note]').textContent = item.name === 'TypeScript' ? 'Typed foundations for dependable interfaces.' : notes[item.category];
     section.querySelector('[data-card-number]').textContent = String(entries.indexOf(item) + 1).padStart(2,'0');
     const matches = projects.filter(project => project.tags?.some(tag => tag.toLowerCase() === item.name.toLowerCase()));
-    section.querySelector('[data-card-projects]').textContent = matches.length ? matches.map(project => project.title).join(' / ') : 'Core stack tool';
+    section.querySelector('[data-card-projects]').textContent = matches.length ? matches.map(project => project.title).join(' / ') : 'Core stack';
     const target = section.querySelector('[data-card-logo]'); target.classList.remove('has-logo'); logo(item, target);
   };
   const moveIndicator = () => {
     const button = filters.find(filter => filter.getAttribute('aria-pressed') === 'true');
     if (!button) return;
     indicator.style.width = `${button.offsetWidth}px`;
-    indicator.style.height = `${button.offsetHeight}px`;
-    indicator.style.transform = `translate(${button.offsetLeft}px, ${button.offsetTop}px)`;
+    indicator.style.transform = `translateX(${button.offsetLeft}px)`;
   };
   const updateFilters = () => {
-    filters.forEach(button => {
-      const count = balls.filter(({item}) => !button.dataset.techFilter || item.category === button.dataset.techFilter).length;
-      button.querySelector('[data-filter-count]').textContent = `· ${String(count).padStart(2,'0')}`;
-    });
     moveIndicator();
   };
   const inspect = (item, opened = false) => {
@@ -64,7 +59,7 @@
     void deck.offsetWidth;
     deck.classList.add(opened ? 'is-opening' : 'is-inspecting');
     if (opened) ruler.classList.add('is-pulsing');
-    const nodes = [section.querySelector('[data-card-name]'), section.querySelector('[data-card-note]')];
+    const nodes = [section.querySelector('[data-card-name]')];
     const texts = nodes.map(node => node.textContent);
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     const start = performance.now() + (opened ? 220 : 0);
@@ -77,26 +72,19 @@
   };
   const collect = item => {
     collected.push(item);
-    section.querySelector('[data-collected-count]').textContent = `COLLECTED: ${String(collected.length).padStart(2,'0')} / ${selected.length}`;
+    section.querySelector('[data-collected-count]').textContent = `COLLECTED // ${String(collected.length).padStart(2,'0')} OF ${selected.length}`;
     tray.replaceChildren();
-    collected.slice(-8).forEach((entry, index, recent) => {
+    collected.forEach((entry, index) => {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'collector-token';
       button.setAttribute('aria-label', `Inspect ${entry.name}`);
       button.style.setProperty('--token-color', `#${(brands[entry.name] || ['', '8bb79b'])[1]}`);
       logo(entry, button);
       button.addEventListener('click', () => inspect(entry));
-      if (index === recent.length - 1) button.classList.add('is-new');
+      button.style.setProperty('--pin-rotation', `${[-8, 5, -3, 8, -6, 3, -4, 7, -2][index % 9]}deg`);
+      if (index === collected.length - 1) button.classList.add('is-new');
       tray.append(button);
     });
   };
-  if (!reduced && matchMedia('(pointer:fine)').matches) {
-    deck.addEventListener('pointermove', event => {
-      const rect = deck.getBoundingClientRect(), x = (event.clientX - rect.left) / rect.width, y = (event.clientY - rect.top) / rect.height;
-      deck.style.setProperty('--tilt-x', `${(0.5-y)*8}deg`); deck.style.setProperty('--tilt-y', `${(x-0.5)*10}deg`);
-      deck.style.setProperty('--foil-x', `${(x-0.5)*60}%`); deck.style.setProperty('--foil-y', `${(y-0.5)*60}%`);
-    }, {passive:true});
-    deck.addEventListener('pointerleave', () => ['--tilt-x','--tilt-y','--foil-x','--foil-y'].forEach(prop => deck.style.removeProperty(prop)));
-  }
   new ResizeObserver(moveIndicator).observe(section.querySelector('.capsule-filters'));
   const capsuleColors = ['#347ed1','#d64a42','#e3b938','#8661b9','#3c9a69','#e27c39','#e3e7e1'];
   const balls = selected.map((item,index) => {
