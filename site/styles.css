@@ -295,3 +295,15 @@ section[data-theme],footer[data-theme]{scroll-margin-top:78px}
 
 
 
+
+/* Heading readability and small hero labels. */
+.site-header .wordmark,.footer-bottom .wordmark{gap:0}
+.site-header .wordmark .mark-square,.footer-bottom .wordmark .mark-square{margin-left:10px}
+.idea-terminal-body h3{letter-spacing:-.02em;word-spacing:.08em}
+.work-title{font:600 clamp(58px,8.5vw,125px)/.94 var(--display);letter-spacing:-.09em}
+.work-title em{font-family:Georgia,serif;font-weight:400;color:#1F4D3A}
+.about-heading.poster-title:before{-webkit-text-stroke:1.4px #d6e2d3;opacity:1}
+.hero-footer small,.hero-footer b,.hero-footer .footer-scroll{color:#1b3023;font-size:11px}
+.stage-index,.stage-note,.stage-note b,.stage-caption,.stage-caption span:last-child{color:#0F1412;font-size:11px;text-shadow:0 0 2px #F9F7F4,0 0 5px #F9F7F4}
+.footer-socials a[hidden]{display:none}
+@media(max-width:760px){.work-title{font-size:clamp(53px,12vw,86px)}.hero-footer small,.hero-footer b{font-size:10px}}
