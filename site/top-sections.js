@@ -172,23 +172,34 @@
   const ceilingRail = toolsSection?.querySelector('.arcade-ceiling-rail');
   const pendantLamp = toolsSection?.querySelector('.pendant-lamp');
 
-  // Create architectural dark-steel SVG power conduit connecting left rail elbow -> ceiling -> lamp cord
+  // Create architectural dark-steel SVG power conduit connecting left rail elbow -> ceiling -> lamp collar
   const svgNS = 'http://www.w3.org/2000/svg';
   const conduitSvg = document.createElementNS(svgNS, 'svg');
   conduitSvg.setAttribute('class', 'orb-lamp-conduit');
   conduitSvg.setAttribute('aria-hidden', 'true');
+  const conduitOuterRim = document.createElementNS(svgNS, 'path');
+  conduitOuterRim.setAttribute('class', 'conduit-outer-rim');
   const conduitHousing = document.createElementNS(svgNS, 'path');
   conduitHousing.setAttribute('class', 'conduit-housing');
   const conduitChannel = document.createElementNS(svgNS, 'path');
   conduitChannel.setAttribute('class', 'conduit-channel');
   const conduitTrace = document.createElementNS(svgNS, 'path');
   conduitTrace.setAttribute('class', 'conduit-trace');
+  const conduitCurrentPulse = document.createElementNS(svgNS, 'path');
+  conduitCurrentPulse.setAttribute('class', 'conduit-current-pulse');
+  const conduitClamps = document.createElementNS(svgNS, 'g');
+  conduitClamps.setAttribute('class', 'conduit-clamps');
+  const seamClamp = document.createElementNS(svgNS, 'rect');
+  seamClamp.setAttribute('class', 'conduit-clamp');
+  seamClamp.setAttribute('width', '13');
+  seamClamp.setAttribute('height', '4');
+  seamClamp.setAttribute('rx', '1');
   const dropJunction = document.createElementNS(svgNS, 'rect');
   dropJunction.setAttribute('class', 'conduit-drop-mount');
   dropJunction.setAttribute('width', '14');
-  dropJunction.setAttribute('height', '8');
-  dropJunction.setAttribute('rx', '2');
-  conduitSvg.append(conduitHousing, conduitChannel, conduitTrace, dropJunction);
+  dropJunction.setAttribute('height', '14');
+  dropJunction.setAttribute('rx', '3');
+  conduitSvg.append(conduitOuterRim, conduitHousing, conduitChannel, conduitTrace, conduitCurrentPulse, conduitClamps, seamClamp, dropJunction);
   railLayer.appendChild(conduitSvg);
 
   const items = anchors.map((a, idx) => {
@@ -235,12 +246,17 @@
 
   let railEndY = 2000;
   let curveStartY = 1980;
+  let railX = 29;
   let conduitLen = 400;
   let conduitState = 'rail'; // 'rail' | 'traveling' | 'lit'
   let conduitStartTime = 0;
   let conduitRaf = 0;
 
   const measureCheckpoints = () => {
+    if (trackEl) {
+      const tr = trackEl.getBoundingClientRect();
+      if (tr.width > 0) railX = tr.left + tr.width * 0.5;
+    }
     if (ceilingRail) {
       const cr = ceilingRail.getBoundingClientRect();
       railEndY = cr.top + window.scrollY + cr.height * 0.5;
@@ -257,16 +273,34 @@
     if (pendantLamp && ceilingRail) {
       const lr = pendantLamp.getBoundingClientRect();
       const lampX = lr.left + lr.width * 0.5;
-      const cordDropY = railEndY + 52;
-      const d = `M 29 ${curveStartY.toFixed(1)} Q 29 ${railEndY.toFixed(1)} ${(29 + r).toFixed(1)} ${railEndY.toFixed(1)} L ${lampX.toFixed(1)} ${railEndY.toFixed(1)} L ${lampX.toFixed(1)} ${cordDropY.toFixed(1)}`;
+      const cordDropY = railEndY + 60;
+      const d = `M ${railX.toFixed(1)} ${curveStartY.toFixed(1)} Q ${railX.toFixed(1)} ${railEndY.toFixed(1)} ${(railX + r).toFixed(1)} ${railEndY.toFixed(1)} L ${lampX.toFixed(1)} ${railEndY.toFixed(1)} L ${lampX.toFixed(1)} ${cordDropY.toFixed(1)}`;
       conduitSvg.setAttribute('width', String(Math.ceil(lampX + 24)));
       conduitSvg.setAttribute('height', String(Math.ceil(cordDropY + 24)));
+      conduitOuterRim.setAttribute('d', d);
       conduitHousing.setAttribute('d', d);
       conduitChannel.setAttribute('d', d);
       conduitTrace.setAttribute('d', d);
+      conduitCurrentPulse.setAttribute('d', d);
+      seamClamp.setAttribute('x', (railX - 6.5).toFixed(1));
+      seamClamp.setAttribute('y', (curveStartY - 2).toFixed(1));
       dropJunction.setAttribute('x', (lampX - 7).toFixed(1));
-      dropJunction.setAttribute('y', (railEndY - 4).toFixed(1));
-      conduitLen = conduitTrace.getTotalLength?.() || Math.max(100, lampX + 52);
+      dropJunction.setAttribute('y', (railEndY - 7).toFixed(1));
+
+      // Space horizontal pipe-clamp brackets evenly every 72px matching the vertical rail
+      conduitClamps.replaceChildren();
+      for (let cx = railX + r + 48; cx < lampX - 32; cx += 72) {
+        const clamp = document.createElementNS(svgNS, 'rect');
+        clamp.setAttribute('class', 'conduit-clamp');
+        clamp.setAttribute('x', (cx - 2).toFixed(1));
+        clamp.setAttribute('y', (railEndY - 6.5).toFixed(1));
+        clamp.setAttribute('width', '4');
+        clamp.setAttribute('height', '13');
+        clamp.setAttribute('rx', '1');
+        conduitClamps.appendChild(clamp);
+      }
+
+      conduitLen = conduitTrace.getTotalLength?.() || Math.max(100, lampX + 60);
       conduitTrace.style.strokeDasharray = `${conduitLen.toFixed(1)}`;
       if (conduitState === 'rail') {
         conduitTrace.style.strokeDashoffset = `${conduitLen.toFixed(1)}`;
@@ -279,7 +313,7 @@
       if (item.noRailCheckpoint || item.isToolsTerminus) return;
       const rect = item.heading.getBoundingClientRect();
       item.y = rect.top + window.scrollY + rect.height * 0.5;
-      item.beamW = Math.max(24, rect.left - 29 - 12);
+      item.beamW = Math.max(24, rect.left - railX - 12);
       item.cp.style.transform = `translate3d(0, ${item.y.toFixed(1)}px, 0)`;
       item.beam.style.transform = '';
       item.beam.style.top = `${item.y.toFixed(1)}px`;

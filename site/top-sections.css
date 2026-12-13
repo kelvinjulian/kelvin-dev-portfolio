@@ -761,7 +761,7 @@ body {
 .about-section {
   z-index: 10 !important;
   margin-top: 0 !important;
-  padding-top: clamp(96px, 11vw, 140px) !important;
+  padding-top: clamp(32px, 3.8vw, 56px) !important;
   padding-bottom: clamp(44px, 5.5vw, 78px) !important;
 }
 
@@ -1619,7 +1619,8 @@ body {
 /* High-contrast inner badge backing inside glossy Gashapon capsules (dead-centered at 0,0) */
 .capsule-ball .capsule-inner-badge,
 .collector-token .capsule-inner-badge,
-.capsule-drop .capsule-inner-badge {
+.capsule-drop .capsule-inner-badge,
+.rolling-capsule .capsule-inner-badge {
   position: absolute !important;
   left: 50% !important;
   top: 50% !important;
@@ -1640,7 +1641,8 @@ body {
 }
 .capsule-ball .capsule-inner-badge img,
 .collector-token .capsule-inner-badge img,
-.capsule-drop .capsule-inner-badge img {
+.capsule-drop .capsule-inner-badge img,
+.rolling-capsule .capsule-inner-badge img {
   position: static !important;
   left: auto !important;
   top: auto !important;
@@ -1652,12 +1654,14 @@ body {
 }
 .capsule-ball .capsule-inner-badge.has-logo .ball-fallback,
 .collector-token .capsule-inner-badge.has-logo .ball-fallback,
-.capsule-drop .capsule-inner-badge.has-logo .ball-fallback {
+.capsule-drop .capsule-inner-badge.has-logo .ball-fallback,
+.rolling-capsule .capsule-inner-badge.has-logo .ball-fallback {
   display: none !important;
 }
 .capsule-ball .capsule-inner-badge .ball-fallback,
 .collector-token .capsule-inner-badge .ball-fallback,
-.capsule-drop .capsule-inner-badge .ball-fallback {
+.capsule-drop .capsule-inner-badge .ball-fallback,
+.rolling-capsule .capsule-inner-badge .ball-fallback {
   position: static !important;
   left: auto !important;
   top: auto !important;
@@ -1677,7 +1681,68 @@ body {
   font-size: 9px !important;
 }
 
-/* Match collected capsule tokens & dispensed capsule to the two-tone Gashapon dome capsules */
+/* Match collected capsule tokens & billiard-rolling capsule to the two-tone Gashapon dome capsules */
+.tech-stack .capsule-drop {
+  display: none !important;
+}
+.rolling-capsule {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 9000;
+  border: 1px solid rgba(239, 255, 252, 0.66);
+  background:
+    radial-gradient(ellipse at 32% 15%, #ffffff 0%, rgba(255, 255, 255, 0.8) 3%, transparent 14%),
+    linear-gradient(
+      to bottom,
+      rgba(239, 255, 249, 0.85) 0%,
+      rgba(180, 210, 202, 0.56) 46%,
+      rgba(41, 65, 59, 0.66) 49%,
+      var(--token-color, #2B6CB0) 52%,
+      var(--token-color, #2B6CB0) 100%
+    );
+  box-shadow: inset 4px 4px 7px rgba(255, 255, 255, 0.55), inset -6px -8px 10px rgba(0, 0, 0, 0.45), 0 10px 18px rgba(0, 0, 0, 0.62);
+  will-change: transform;
+}
+.rolling-capsule .capsule-inner-badge {
+  transform: translate(-50%, -50%) rotate(var(--badge-counter-rot, 0deg)) !important;
+}
+.rolling-capsule:before {
+  content: '';
+  position: absolute;
+  top: 9%;
+  left: 17%;
+  width: 36%;
+  height: 11%;
+  background: #ffffff;
+  opacity: 0.85;
+  filter: blur(0.6px);
+  border-radius: 50%;
+  transform: rotate(-25deg);
+}
+.rolling-capsule:after {
+  content: '';
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 49%;
+  height: 2px;
+  background: rgba(41, 60, 56, 0.55);
+  box-shadow: 0 1px rgba(255, 255, 255, 0.4);
+}
+.tech-stack .collector-token.is-nudged {
+  animation: billiardNudge 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes billiardNudge {
+  0% { transform: translateX(0) rotate(var(--pin-rotation)); }
+  40% { transform: translateX(-3px) rotate(calc(var(--pin-rotation) - 4deg)); }
+  100% { transform: translateX(0) rotate(var(--pin-rotation)); }
+}
 .tech-stack .collector-token {
   padding: 0 !important;
   overflow: hidden;
@@ -2009,17 +2074,24 @@ body:has(.cursor-layer.is-text-input) .cursor-trail {
   pointer-events: none;
   overflow: visible;
 }
+.orb-lamp-conduit .conduit-outer-rim {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .orb-lamp-conduit .conduit-housing {
   fill: none;
-  stroke: #141A17;
-  stroke-width: 4.5;
+  stroke: #141816;
+  stroke-width: 5.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .orb-lamp-conduit .conduit-channel {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.14);
-  stroke-width: 1.5;
+  stroke: #0B0E0D;
+  stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -2031,6 +2103,30 @@ body:has(.cursor-layer.is-text-input) .cursor-trail {
   stroke-linejoin: round;
   filter: drop-shadow(0 0 6px rgba(244, 182, 63, 0.85));
 }
+.orb-lamp-conduit .conduit-current-pulse {
+  fill: none;
+  stroke: rgba(255, 247, 220, 0.92);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 12 40;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 247, 220, 0.85));
+  transition: opacity 0.45s ease;
+}
+.orb-lamp-conduit.is-powered .conduit-current-pulse {
+  opacity: 1;
+  animation: svgConduitCurrent 1.4s linear infinite;
+}
+@keyframes svgConduitCurrent {
+  0% { stroke-dashoffset: 52; }
+  100% { stroke-dashoffset: 0; }
+}
+.orb-lamp-conduit .conduit-clamp {
+  fill: #1A201D;
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 1;
+}
 .orb-lamp-conduit .conduit-drop-mount {
   fill: #1C2320;
   stroke: rgba(255, 255, 255, 0.24);
@@ -2038,7 +2134,12 @@ body:has(.cursor-layer.is-text-input) .cursor-trail {
   transition: stroke 0.3s ease;
 }
 .orb-lamp-conduit.is-powered .conduit-drop-mount {
-  stroke: rgba(244, 182, 63, 0.7);
+  stroke: rgba(244, 182, 63, 0.78);
+}
+@media (min-width: 900px) {
+  .pendant-lamp .lamp-cord {
+    opacity: 0;
+  }
 }
 .tech-stack .capsule-machine {
   filter: drop-shadow(10px 18px 26px rgba(0, 0, 0, 0.26)) !important;

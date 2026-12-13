@@ -320,6 +320,93 @@
         ? "No capsules left in this category. Choose another."
         : "";
   };
+  const nudgeLastToken = () => {
+    const prev = tray.querySelector(".collector-token:last-child");
+    if (!prev) return;
+    prev.classList.remove("is-nudged");
+    void prev.offsetWidth;
+    prev.classList.add("is-nudged");
+    setTimeout(() => prev.classList.remove("is-nudged"), 240);
+  };
+  const rollToTray = (item, colorHex) => {
+    if (reduced) {
+      collect(item);
+      return;
+    }
+    const chute = section.querySelector(".capsule-chute");
+    const base = section.querySelector(".capsule-machine-base");
+    const chuteRect = chute?.getBoundingClientRect();
+    const trayRect = tray.getBoundingClientRect();
+    if (!chuteRect || !trayRect) {
+      collect(item);
+      return;
+    }
+    const startX = chuteRect.left + chuteRect.width * 0.5;
+    const startY = chuteRect.top + chuteRect.height * 0.45;
+    const tokens = tray.querySelectorAll(".collector-token");
+    let endX = trayRect.left + 28;
+    let endY = trayRect.top + 32;
+    if (tokens.length > 0) {
+      const lastRect = tokens[tokens.length - 1].getBoundingClientRect();
+      endX = lastRect.right + 18;
+      endY = lastRect.top + lastRect.height * 0.5;
+      if (endX > trayRect.right - 24) {
+        endX = trayRect.left + 28;
+        endY = lastRect.bottom + 26;
+      }
+    }
+    const stackedMobile = trayRect.bottom < chuteRect.top || window.innerWidth < 900;
+    const floorY = stackedMobile
+      ? startY + 28
+      : Math.max(startY + 46, (base?.getBoundingClientRect().bottom || startY + 70) + 12);
+
+    const roller = document.createElement("div");
+    roller.className = "rolling-capsule";
+    roller.setAttribute("aria-hidden", "true");
+    roller.style.setProperty("--token-color", colorHex);
+    logo(item, roller);
+    document.body.append(roller);
+    const badge = roller.querySelector(".capsule-inner-badge");
+
+    const dropMs = 280;
+    const rollMs = 720;
+    const t0 = performance.now();
+    let settled = false;
+
+    const frame = (now) => {
+      const elapsed = now - t0;
+      if (elapsed <= dropMs) {
+        const p = Math.min(1, elapsed / dropMs);
+        const eased = p * p;
+        const x = startX;
+        const y = startY + (floorY - startY) * eased;
+        roller.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        requestAnimationFrame(frame);
+        return;
+      }
+      if (elapsed <= dropMs + rollMs) {
+        const p = Math.min(1, (elapsed - dropMs) / rollMs);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const x = startX + (endX - startX) * eased;
+        const arcLift = Math.sin(p * Math.PI) * (stackedMobile ? -18 : -8);
+        const y = floorY + (endY - floorY) * eased + arcLift;
+        const angleDeg = ((x - startX) / 24) * (180 / Math.PI);
+        roller.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg)`;
+        if (badge) {
+          badge.style.setProperty("--badge-counter-rot", `${(-angleDeg).toFixed(1)}deg`);
+        }
+        requestAnimationFrame(frame);
+        return;
+      }
+      if (!settled) {
+        settled = true;
+        roller.remove();
+        nudgeLastToken();
+        collect(item);
+      }
+    };
+    requestAnimationFrame(frame);
+  };
   const dispense = (entry) => {
     const index = balls.indexOf(entry);
     if (index < 0 || (active && entry.item.category !== active)) return;
@@ -328,15 +415,7 @@
     entry.ball.remove();
     if (!physics) layoutStatic();
     updateMachine();
-    drop.style.setProperty(
-      "--drop-color",
-      entry.ball.style.getPropertyValue("--ball-color"),
-    );
-    drop.querySelector(".capsule-inner-badge")?.remove();
-    logo(entry.item, drop);
-    drop.classList.remove("is-dropping");
-    void drop.offsetWidth;
-    if (!reduced) drop.classList.add("is-dropping");
+    const ballColor = entry.ball.style.getPropertyValue("--ball-color");
     const machine = section.querySelector(".capsule-machine");
     if (machine && !reduced) {
       machine.classList.remove("is-dispensing");
@@ -344,8 +423,8 @@
       machine.classList.add("is-dispensing");
       setTimeout(() => machine.classList.remove("is-dispensing"), 750);
     }
-    collect(entry.item);
-    inspect(entry.item, true);
+    inspect(entry.item, false);
+    rollToTray(entry.item, ballColor);
     updateFilters();
   };
   filters.forEach((button) =>
