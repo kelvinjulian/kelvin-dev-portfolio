@@ -1,10 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node scripts/build-config.mjs",
   "outputDirectory": "site",
   "cleanUrls": true,
   "rewrites": [
     { "source": "/admin/login", "destination": "/admin/index.html" },
+    { "source": "/admin/", "destination": "/admin/index.html" },
     { "source": "/admin", "destination": "/admin/index.html" }
   ],
   "headers": [

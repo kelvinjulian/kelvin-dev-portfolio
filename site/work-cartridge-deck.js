@@ -31,17 +31,21 @@
   let activeIndex = 0;
   let inView = false;
 
-  // Read metadata once from each cartridge's sr-only .project-info
-  const projectData = cards.map((card, i) => {
-    const info = card.querySelector('.project-info');
-    return {
-      idx: info?.querySelector('.project-meta span:first-child')?.textContent?.trim() || `0${i + 1} / 0${N}`,
-      cat: info?.querySelector('.project-meta span:last-child')?.textContent?.trim() || '',
-      title: info?.querySelector('.project-title-row h3')?.textContent?.trim() || `Project ${i + 1}`,
-      summary: info?.querySelector('p')?.textContent?.trim() || '',
-      tags: [...(info?.querySelectorAll('.tag-list span') || [])].map((s) => s.textContent.trim()),
-    };
-  });
+  // Read metadata from each cartridge's sr-only .project-info (re-runs on CMS hydration)
+  const readProjectData = () => {
+    const currentCards = [...section.querySelectorAll('.deck-cartridge')];
+    return currentCards.map((card, i) => {
+      const info = card.querySelector('.project-info');
+      return {
+        idx: info?.querySelector('.project-meta span:first-child')?.textContent?.trim() || `0${i + 1} / 0${currentCards.length}`,
+        cat: info?.querySelector('.project-meta span:last-child')?.textContent?.trim() || '',
+        title: info?.querySelector('.project-title-row h3')?.textContent?.trim() || `Project ${i + 1}`,
+        summary: info?.querySelector('p')?.textContent?.trim() || '',
+        tags: [...(info?.querySelectorAll('.tag-list span') || [])].map((s) => s.textContent.trim()),
+      };
+    });
+  };
+  let projectData = readProjectData();
 
   // Per-card spring state (stiffness: 180, damping: 22)
   const springs = cards.map(() => ({
@@ -151,7 +155,8 @@
 
   let wmTimer = 0;
   const syncSpecUI = () => {
-    const data = projectData[activeIndex];
+    const data = projectData[activeIndex] || projectData[0];
+    if (!data) return;
     cards.forEach((c, i) => {
       c.classList.toggle('is-center', i === activeIndex);
       let rel = i - activeIndex;
@@ -315,6 +320,12 @@
 
   syncSpecUI();
   snapDeckImmediate();
+
+  document.addEventListener('portfolio:projects-rendered', () => {
+    projectData = readProjectData();
+    if (activeIndex >= projectData.length) activeIndex = 0;
+    syncSpecUI();
+  });
 
   // Listen for Navbar Telemetry Pill project controls
   document.addEventListener('portfolio:work-step', (e) => {

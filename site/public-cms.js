@@ -242,10 +242,17 @@
       });
     }
 
+    // 03 Work Section labels
+    const workSec = getSec('work_section');
+    const workKicker = document.querySelector('#work .section-kicker > span:first-child');
+    if (workKicker && workSec.eyebrow) text(workKicker, workSec.eyebrow);
+
     // 04 About + Active 3D ID Card Photo
     const about = getSec('about');
     const aboutKicker = document.querySelector('#about .section-kicker span');
     if (aboutKicker && about.eyebrow) text(aboutKicker, about.eyebrow);
+    const aboutLead = document.querySelector('#about .about-lead');
+    if (aboutLead && contentMap?.about?.bio_lead) text(aboutLead, about.bio_lead);
     const cardName = document.querySelector('#about .id-name');
     if (cardName && about.card_name) text(cardName, about.card_name);
     const cardRole = document.querySelector('#about .id-role');
@@ -256,11 +263,16 @@
     const activePhoto = (Array.isArray(aboutPhotos) ? aboutPhotos : []).find((p) => p && p.is_active)
       || (Array.isArray(aboutPhotos) ? aboutPhotos[0] : null);
     const avatarImg = document.querySelector('img[data-id-avatar]');
+    const avatarFallback = document.querySelector('.id-avatar-fallback');
     if (avatarImg && activePhoto?.image_url) {
       const safeSrc = safeMediaUrl(activePhoto.image_url);
-      if (safeSrc && avatarImg.getAttribute('src') !== safeSrc) {
-        avatarImg.setAttribute('src', safeSrc);
+      if (safeSrc) {
+        avatarImg.loading = 'eager';
+        if (avatarImg.getAttribute('src') !== safeSrc) {
+          avatarImg.setAttribute('src', safeSrc);
+        }
         avatarImg.hidden = false;
+        if (avatarFallback) avatarFallback.hidden = true;
       }
     }
 
@@ -335,32 +347,48 @@
   if (cached) render(cached);
 
   loadFallback().then(async fallback => {
-    if (!configured) { if (fallback) render(fallback); return; }
+    if (!configured) {
+      console.warn('[public-cms] Supabase not configured; rendering bundled fallback defaults.');
+      if (fallback) render(fallback);
+      return;
+    }
     try {
       const client = window.supabase.createClient(url, anonKey);
       const [projectResult, settingsResult, contentResult, photoResult] = await Promise.all([
         client.from('projects').select('*').eq('is_published', true).order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
         client.from('settings').select('*').eq('id', 1).maybeSingle(),
         client.from('site_content').select('section_key, content'),
-        client.from('about_photos').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
+        client.from('about_photos').select('*').order('is_active', { ascending: false }).order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
       ]);
-      if (projectResult.error) throw projectResult.error;
-      if (settingsResult.error) throw settingsResult.error;
+
+      if (projectResult.error) console.warn('[public-cms] projects query failed:', projectResult.error.message);
+      if (settingsResult.error) console.warn('[public-cms] settings query failed:', settingsResult.error.message);
+      if (contentResult.error) console.warn('[public-cms] site_content query failed:', contentResult.error.message);
+      if (photoResult.error) console.warn('[public-cms] about_photos query failed:', photoResult.error.message);
+
       const siteContent = {};
       if (!contentResult.error && Array.isArray(contentResult.data)) {
         contentResult.data.forEach((row) => {
           if (row?.section_key) siteContent[row.section_key] = row.content || {};
         });
       }
+
       const payload = {
-        projects: projectResult.data || [],
-        settings: settingsResult.data || fallback?.settings || null,
+        projects: (!projectResult.error && Array.isArray(projectResult.data) && projectResult.data.length)
+          ? projectResult.data
+          : (fallback?.projects || []),
+        settings: (!settingsResult.error && settingsResult.data)
+          ? settingsResult.data
+          : (fallback?.settings || null),
         siteContent: Object.keys(siteContent).length ? siteContent : (fallback?.siteContent || {}),
-        aboutPhotos: (!photoResult.error && photoResult.data?.length) ? photoResult.data : (fallback?.aboutPhotos || []),
+        aboutPhotos: (!photoResult.error && Array.isArray(photoResult.data) && photoResult.data.length)
+          ? photoResult.data
+          : (fallback?.aboutPhotos || []),
       };
       render(payload);
       saveCache(payload);
-    } catch {
+    } catch (err) {
+      console.warn('[public-cms] Unexpected Supabase fetch error; falling back to defaults:', err);
       if (fallback) render(fallback);
     }
   });

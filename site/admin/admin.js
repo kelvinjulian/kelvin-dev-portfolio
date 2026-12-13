@@ -631,7 +631,7 @@
       const card = make('article', `photo-card${photo.is_active ? ' is-active' : ''}`);
       const frame = make('div', 'photo-card-frame');
       const img = document.createElement('img');
-      img.src = safeUrl(photo.image_url) || '../assets/profile/kelvin.jpeg';
+      img.src = safeUrl(photo.image_url) || '/assets/profile/kelvin.jpeg';
       img.alt = photo.caption || 'ID card portrait';
       img.loading = 'lazy';
       frame.append(img);
