@@ -5,10 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0D1210">
-  <link rel="icon" href="data:," />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="description"
-    content="Kelvin Julian — software developer building useful digital products, web platforms and mobile applications." />
-  <title>Kelvin Julian — Digital Products, Thoughtfully Built</title>
+    content="Kelvin Julian - software developer building useful digital products, web platforms and mobile applications." />
+  <title>Kelvin Julian - Digital Products, Thoughtfully Built</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,100..900&display=swap"
@@ -42,52 +43,85 @@
           d="M7 12V8a1.5 1.5 0 0 1 3 0v3-5a1.5 1.5 0 0 1 3 0v5-4a1.5 1.5 0 0 1 3 0v4-2a1.5 1.5 0 0 1 3 0v5c0 4.2-2.4 7-6.5 7h-.8c-2 0-3.5-.8-4.5-2.5L4 14a1.7 1.7 0 0 1 2.6-2.1L9 14" />
       </svg><span class="cursor-pull-badge">Pull</span></div>
   </div>
-  <header class="site-header nav-console" id="site-nav" data-zone="amber">
-    <span class="nav-reg nav-reg--tl" aria-hidden="true">+</span>
-    <span class="nav-reg nav-reg--tr" aria-hidden="true">+</span>
+  <header class="site-header nav-arch-bar" id="site-nav" data-zone="amber">
     <span class="nav-reg nav-reg--bl" aria-hidden="true">+</span>
     <span class="nav-reg nav-reg--br" aria-hidden="true">+</span>
 
-    <a class="wordmark nav-brand-key" href="#top" data-nav-top aria-label="Kelvin Julian — back to top">
-      <span class="brand-text">KELVIN<span class="wordmark-dot">.</span>DEV</span>
-      <span class="mark-square" aria-hidden="true"></span>
-    </a>
+    <!-- Zone A (Left): Brand Stamp -->
+    <div class="nav-zone nav-zone--left">
+      <a class="nav-brand wordmark" href="#hero" data-nav-top aria-label="Kelvin Julian — back to top">
+        <span class="nav-brand-text">KELVIN<span class="wordmark-dot">.</span>DEV</span>
+        <span class="nav-brand-led" data-brand-led aria-hidden="true"></span>
+      </a>
+    </div>
 
-    <nav class="main-nav" aria-label="Main navigation">
-      <a class="nav-item" href="#services" data-nav-section="services"><i class="nav-led" aria-hidden="true"></i><small>01</small><span>SERVICES</span></a>
-      <a class="nav-item" href="#work" data-nav-section="work"><i class="nav-led" aria-hidden="true"></i><small>02</small><span>WORK</span></a>
-      <a class="nav-item" href="#about" data-nav-section="about"><i class="nav-led" aria-hidden="true"></i><small>03</small><span>ABOUT</span></a>
-      <a class="nav-item" href="#contact" data-nav-section="contact"><i class="nav-led" aria-hidden="true"></i><small>04</small><span>CONTACT</span></a>
+    <!-- Zone B (Center): 4 Full-Label Split-Flap Links + Sliding Stepped-Pixel Notch -->
+    <nav class="main-nav nav-zone nav-zone--center" aria-label="Main navigation">
+      <a class="nav-flap-link" href="#services" data-nav-section="services" aria-label="01 Services">
+        <span class="flap-slot" aria-hidden="true">
+          <span class="flap-face flap-face--default"><small>01</small><span>SERVICES</span></span>
+          <span class="flap-face flap-face--accent"><small>01</small><span>SERVICES</span></span>
+        </span>
+      </a>
+      <a class="nav-flap-link" href="#work" data-nav-section="work" aria-label="02 Work">
+        <span class="flap-slot" aria-hidden="true">
+          <span class="flap-face flap-face--default"><small>02</small><span>WORK</span></span>
+          <span class="flap-face flap-face--accent"><small>02</small><span>WORK</span></span>
+        </span>
+      </a>
+      <a class="nav-flap-link" href="#about" data-nav-section="about" aria-label="03 About">
+        <span class="flap-slot" aria-hidden="true">
+          <span class="flap-face flap-face--default"><small>03</small><span>ABOUT</span></span>
+          <span class="flap-face flap-face--accent"><small>03</small><span>ABOUT</span></span>
+        </span>
+      </a>
+      <a class="nav-flap-link" href="#contact" data-nav-section="contact" aria-label="04 Contact">
+        <span class="flap-slot" aria-hidden="true">
+          <span class="flap-face flap-face--default"><small>04</small><span>CONTACT</span></span>
+          <span class="flap-face flap-face--accent"><small>04</small><span>CONTACT</span></span>
+        </span>
+      </a>
+      <span class="nav-pixel-notch" data-nav-notch aria-hidden="true">
+        <svg viewBox="0 0 28 6" width="28" height="6" shape-rendering="crispEdges" focusable="false">
+          <rect x="0" y="4" width="28" height="2" fill="currentColor" />
+          <rect x="5" y="2" width="18" height="2" fill="currentColor" />
+          <rect x="10" y="0" width="8" height="2" fill="currentColor" />
+        </svg>
+      </span>
     </nav>
 
-    <a class="availability nav-telemetry-pill" href="#contact" data-site-availability>
-      <i class="status-led" aria-hidden="true"></i>
-      <span class="nav-bdg-time" data-nav-clock>BDG • --:-- WIB</span>
-      <span class="nav-pill-sep" aria-hidden="true">/</span>
-      <span class="nav-pill-state">OPEN FOR WORK</span>
-    </a>
+    <!-- Zone C (Right): Magnetic Availability & Live Clock Pill + Mobile Menu Trigger -->
+    <div class="nav-zone nav-zone--right">
+      <a class="nav-status-pill availability" href="#contact" data-magnetic-pill aria-label="Available for projects — go to contact">
+        <i class="status-led" aria-hidden="true"></i>
+        <span class="status-flap-slot">
+          <span class="status-face status-face--default">AVAILABLE FOR PROJECTS <b aria-hidden="true">↗</b></span>
+          <span class="status-face status-face--clock" data-nav-clock aria-hidden="true">BDG • --:-- WIB</span>
+        </span>
+      </a>
 
-    <button class="menu-toggle nav-mobile-btn" type="button" aria-label="Open menu" aria-expanded="false"
-      aria-controls="full-menu">
-      <span class="mob-btn-open">[ MENU // ≡ ]</span>
-      <span class="mob-btn-close">[ CLOSE // × ]</span>
-    </button>
+      <button class="nav-mobile-trigger menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"
+        aria-controls="full-menu">
+        <span class="mob-btn-open">[ MENU ≡ ]</span>
+        <span class="mob-btn-close">[ CLOSE × ]</span>
+      </button>
+    </div>
   </header>
   <div class="menu-overlay nav-drawer" id="full-menu" aria-hidden="true" inert>
     <nav class="menu-overlay-links" aria-label="Full screen navigation">
-      <a href="#services" data-menu-index="0"><small>01</small><span>Services</span><b><svg
+      <a href="#services" data-menu-index="0" aria-label="01 Services"><small>01</small><span class="drawer-flap-slot"><span class="drawer-flap-face drawer-flap-face--default">SERVICES</span><span class="drawer-flap-face drawer-flap-face--accent" aria-hidden="true">SERVICES</span></span><b><svg
             class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path d="M4 12 12 4M5 4h7v7" />
           </svg></b></a>
-      <a href="#work" data-menu-index="1"><small>02</small><span>Selected work</span><b><svg
+      <a href="#work" data-menu-index="1" aria-label="02 Work"><small>02</small><span class="drawer-flap-slot"><span class="drawer-flap-face drawer-flap-face--default">WORK</span><span class="drawer-flap-face drawer-flap-face--accent" aria-hidden="true">WORK</span></span><b><svg
             class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path d="M4 12 12 4M5 4h7v7" />
           </svg></b></a>
-      <a href="#about" data-menu-index="2"><small>03</small><span>About Kelvin</span><b><svg
+      <a href="#about" data-menu-index="2" aria-label="03 About"><small>03</small><span class="drawer-flap-slot"><span class="drawer-flap-face drawer-flap-face--default">ABOUT</span><span class="drawer-flap-face drawer-flap-face--accent" aria-hidden="true">ABOUT</span></span><b><svg
             class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path d="M4 12 12 4M5 4h7v7" />
           </svg></b></a>
-      <a href="#contact" data-menu-index="3"><small>04</small><span>Contact</span><b><svg
+      <a href="#contact" data-menu-index="3" aria-label="04 Contact"><small>04</small><span class="drawer-flap-slot"><span class="drawer-flap-face drawer-flap-face--default">CONTACT</span><span class="drawer-flap-face drawer-flap-face--accent" aria-hidden="true">CONTACT</span></span><b><svg
             class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path d="M4 12 12 4M5 4h7v7" />
           </svg></b></a>
@@ -106,7 +140,7 @@
     <div class="traveling-orb" data-traveling-orb></div>
   </div>
   <main id="top">
-    <section class="hero hero--pixel-workspace" aria-labelledby="hero-title" data-theme="dark">
+    <section class="hero hero--pixel-workspace" id="hero" aria-labelledby="hero-title" data-theme="dark">
       <canvas class="hero-pixel-grid-canvas" data-pixel-grid aria-hidden="true"></canvas>
       <div class="hero-pixel-cursor" data-pixel-cursor aria-hidden="true">
         <svg class="px-cursor-svg px-cursor--arrow" viewBox="0 0 16 16" shape-rendering="crispEdges">
@@ -152,15 +186,19 @@
           <div class="kinetic-scenes" role="tablist" aria-label="Pixel art display scenes">
             <button type="button" class="kinetic-scene-btn is-active" data-scene="0" role="tab" aria-selected="true">
               <span class="scene-led" aria-hidden="true"></span>
-              <span>01 // CRAFT</span>
+              <span>01 // IDENTITY</span>
             </button>
             <button type="button" class="kinetic-scene-btn" data-scene="1" role="tab" aria-selected="false">
               <span class="scene-led" aria-hidden="true"></span>
-              <span>02 // CODE</span>
+              <span>02 // CRAFT</span>
             </button>
             <button type="button" class="kinetic-scene-btn" data-scene="2" role="tab" aria-selected="false">
               <span class="scene-led" aria-hidden="true"></span>
-              <span>03 // PULSE</span>
+              <span>03 // CODE</span>
+            </button>
+            <button type="button" class="kinetic-scene-btn" data-scene="3" role="tab" aria-selected="false">
+              <span class="scene-led" aria-hidden="true"></span>
+              <span>04 // PULSE</span>
             </button>
           </div>
           <a class="kinetic-explore-cta" href="#work" data-explore-work>
@@ -183,20 +221,21 @@
       </div>
     </section>
 
-    <section class="manifesto section-pad services-workbench" id="services" data-theme="dark">
+    <section class="manifesto section-pad services-workbench" id="services" data-theme="dark" data-service-theme="amber">
       <svg class="elevated-seam-svg elevated-seam-svg--top" data-seam-svg="top" shape-rendering="crispEdges" aria-hidden="true"></svg>
       <div class="services-pixel-cursor" data-services-cursor aria-hidden="true">
         <svg viewBox="0 0 18 18" shape-rendering="crispEdges">
           <path d="M1 1h2v2h2v2h2v2h2v2h2v2h-4v3H7v-3H5v-2H3V9H1V1Z" fill="#181512" />
           <path d="M2 2h1v2h2v2h2v2h2v2h2v1H7v3H6v-3H4V9H2V2Z" fill="#F3EFE6" />
-          <rect x="11" y="12" width="3" height="3" fill="#E59838" />
+          <rect class="cursor-accent-px" x="11" y="12" width="3" height="3" fill="#E59838" />
         </svg>
       </div>
-      <div class="console-shell">
-        <!-- Tier 1: Full-Width Split Header Row -->
-        <header class="console-header">
-          <div class="console-header-left">
-            <div class="section-kicker reveal"><span>02 / WHAT I DO</span><span>HARDWARE CONSOLE // STUDIO</span></div>
+
+      <div class="bp-shell">
+        <!-- 1. Left-Aligned Editorial Header (Connects Directly to Left Scroll Ruler Trace) -->
+        <header class="bp-header">
+          <div class="bp-header-left">
+            <div class="section-kicker reveal"><span>02 / WHAT I DO</span></div>
             <div class="xray-headline-wrap" data-xray-wrap>
               <div class="xray-lens" data-xray-lens aria-hidden="true">
                 <span class="xray-baseline xray-baseline--top">CAP</span>
@@ -211,264 +250,212 @@
             </div>
           </div>
 
-          <div class="console-header-right">
-            <p class="console-statement">Thoughtful web, mobile, and internal systems engineered for clarity, speed, and everyday usability.</p>
-            <div class="workbench-actions">
-              <a class="inquiry-hw-tag" href="#contact">[ LAUNCH PROJECT INQUIRY <span aria-hidden="true">↗</span> ]</a>
-            </div>
+          <div class="bp-header-right">
+            <p class="bp-statement">Thoughtful web, mobile, and internal systems engineered for clarity, speed, and everyday usability.</p>
+            <a class="bp-inline-link" href="#contact">Start a conversation <span aria-hidden="true">↗</span></a>
           </div>
         </header>
 
-        <!-- Tier 2: Wide Center Interactive Console Stage (Locked 460px Fixed Height) -->
-        <div class="proto-stage" data-proto-stage>
-          <span class="proto-reg proto-reg--tl" aria-hidden="true">+</span>
-          <span class="proto-reg proto-reg--tr" aria-hidden="true">+</span>
-          <span class="proto-reg proto-reg--bl" aria-hidden="true">+</span>
-          <span class="proto-reg proto-reg--br" aria-hidden="true">+</span>
-          <span class="proto-ruler proto-ruler--top" aria-hidden="true"></span>
-          <span class="proto-ruler proto-ruler--bottom" aria-hidden="true"></span>
-          <span class="proto-watermark" data-proto-watermark aria-hidden="true">01</span>
+        <!-- 2. Frameless 4-Service Circuit Selector (Zero Boxed Cards) -->
+        <div class="bp-selector" role="tablist" aria-label="Capabilities" data-bp-selector>
+          <button type="button" class="bp-col is-active" role="tab" aria-selected="true" data-service-tab="0" data-theme-key="amber">
+            <span class="bp-col-head">
+              <i class="bp-led" aria-hidden="true"></i>
+              <span class="bp-idx">01 //</span>
+            </span>
+            <span class="bp-col-title">Web development</span>
+            <span class="bp-col-desc">Fast, responsive platforms and web apps built to convert.</span>
+            <span class="bp-col-stack">Next.js • React • TypeScript</span>
+          </button>
 
-          <div class="proto-stage-head">
-            <div class="proto-head-left">
-              <span class="proto-kicker">THOUGHTFUL DIGITAL CRAFT // ACTIVE MODULE:</span>
-              <span class="proto-active-tag" data-proto-tag>01 // RESPONSIVE RIG</span>
-            </div>
-            <button type="button" class="auto-demo-switch" data-auto-demo aria-pressed="false">
-              <span class="demo-led" aria-hidden="true"></span>
-              <span>AUTO-DEMO</span>
-            </button>
-          </div>
+          <button type="button" class="bp-col" role="tab" aria-selected="false" data-service-tab="1" data-theme-key="emerald">
+            <span class="bp-col-head">
+              <i class="bp-led" aria-hidden="true"></i>
+              <span class="bp-idx">02 //</span>
+            </span>
+            <span class="bp-col-title">Mobile applications</span>
+            <span class="bp-col-desc">Fluid, offline-ready mobile apps for everyday tasks.</span>
+            <span class="bp-col-stack">Flutter • React Native • Swift</span>
+          </button>
 
-            <!-- Panel 0: 01 // Web development — Interactive Responsive Rig -->
-            <div class="proto-panel is-active" data-proto-panel="0" role="tabpanel">
-              <div class="rig-workspace" data-vp-stage>
-                <div class="rig-browser" data-vp-frame style="width: 520px;">
-                  <div class="rig-chrome">
-                    <span class="rig-dots"><i></i><i></i><i></i></span>
-                    <span class="rig-url">kelvin.dev / app</span>
-                    <span class="rig-bp-pill" data-vp-readout>DESKTOP · 1440px</span>
-                  </div>
-                  <div class="rig-body">
-                    <aside class="rig-sidebar">
-                      <span class="rig-nav-item is-on"></span>
-                      <span class="rig-nav-item"></span>
-                      <span class="rig-nav-item"></span>
-                      <span class="rig-nav-item short"></span>
-                    </aside>
-                    <div class="rig-main">
-                      <div class="rig-hero-block">
-                        <span class="rig-hero-tag"></span>
-                        <span class="rig-hero-title"></span>
-                        <span class="rig-hero-sub"></span>
-                      </div>
-                      <div class="rig-grid">
-                        <div class="rig-card rig-card--cobalt">
-                          <span class="rig-card-dot"></span>
-                          <span class="rig-card-bar"></span>
-                        </div>
-                        <div class="rig-card rig-card--coral">
-                          <span class="rig-card-dot"></span>
-                          <span class="rig-card-bar"></span>
-                        </div>
-                        <div class="rig-card rig-card--mustard">
-                          <span class="rig-card-dot"></span>
-                          <span class="rig-card-bar"></span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <button type="button" class="rig-handle" data-vp-handle aria-label="Drag handle horizontally to test responsive breakpoints">
-                    <span></span>
-                    <span></span>
-                  </button>
-                </div>
-              </div>
-              <div class="proto-telemetry-bar">
-                <span class="proto-telemetry-live" data-rig-telemetry>W: 1440PX // RATIO 16:9 // DESKTOP</span>
-                <span class="proto-caption">DRAG EDGE HANDLE OR TOGGLE AUTO-DEMO</span>
-              </div>
-            </div>
+          <button type="button" class="bp-col" role="tab" aria-selected="false" data-service-tab="2" data-theme-key="cyan">
+            <span class="bp-col-head">
+              <i class="bp-led" aria-hidden="true"></i>
+              <span class="bp-idx">03 //</span>
+            </span>
+            <span class="bp-col-title">Business systems</span>
+            <span class="bp-col-desc">Connected dashboards, APIs, and internal tooling at scale.</span>
+            <span class="bp-col-stack">Node.js • PostgreSQL • Redis</span>
+          </button>
 
-            <!-- Panel 1: 02 // Mobile applications — 3D Kinetic Screen Stack -->
-            <div class="proto-panel" data-proto-panel="1" role="tabpanel">
-              <div class="mob3d-stage" data-mob-stack>
-                <div class="mob3d-card mob3d-card--left" aria-hidden="true">
-                  <span class="mob3d-notch"></span>
-                  <span class="mob3d-header-pill mob3d-header-pill--cobalt">ANALYTICS</span>
-                  <div class="mob3d-chart">
-                    <i style="height: 38%"></i><i style="height: 68%"></i><i style="height: 52%"></i><i style="height: 88%"></i><i style="height: 62%"></i>
-                  </div>
-                  <span class="mob3d-line"></span>
-                  <span class="mob3d-line short"></span>
-                </div>
-
-                <div class="mob3d-card mob3d-card--center">
-                  <span class="mob3d-notch"></span>
-                  <div class="mob3d-hero">
-                    <small>MOBILE OS</small>
-                    <strong>Native Flow</strong>
-                  </div>
-                  <div class="mob3d-controls">
-                    <button type="button" class="mob3d-toggle" data-mob-toggle="sync" aria-pressed="true">
-                      <span>OFFLINE SYNC</span>
-                      <span class="mob3d-switch"><i></i></span>
-                    </button>
-                    <button type="button" class="mob3d-toggle" data-mob-toggle="haptics" aria-pressed="false">
-                      <span>HAPTIC ENGINE</span>
-                      <span class="mob3d-switch"><i></i></span>
-                    </button>
-                  </div>
-                  <div class="mob3d-seg">
-                    <button type="button" class="mob3d-seg-btn is-on" data-mob-seg="iOS">iOS</button>
-                    <button type="button" class="mob3d-seg-btn" data-mob-seg="Android">Android</button>
-                  </div>
-                </div>
-
-                <div class="mob3d-card mob3d-card--right" aria-hidden="true">
-                  <span class="mob3d-notch"></span>
-                  <span class="mob3d-header-pill mob3d-header-pill--coral">ACTIVITY</span>
-                  <span class="mob3d-row"><i></i><b></b></span>
-                  <span class="mob3d-row"><i></i><b></b></span>
-                  <span class="mob3d-row"><i></i><b></b></span>
-                </div>
-              </div>
-              <div class="proto-telemetry-bar">
-                <span class="proto-telemetry-live" data-mob-telemetry>TILT: -8.0° / +4.0° // OS: IOS</span>
-                <span class="proto-caption">MOVE CURSOR TO TILT · CLICK TOGGLES INSIDE SCREEN</span>
-              </div>
-            </div>
-
-            <!-- Panel 2: 03 // Business systems — Live Node Pipeline -->
-            <div class="proto-panel" data-proto-panel="2" role="tabpanel">
-              <div class="pipe-lab">
-                <svg class="pipe-lab-svg" viewBox="0 0 460 220" data-pipe-svg>
-                  <path class="pipe-wire" data-pipe-path="upper" d="M 102 110 C 148 110, 152 54, 186 54 L 274 54 C 308 54, 312 110, 358 110" />
-                  <path class="pipe-wire" data-pipe-path="lower" d="M 102 110 C 148 110, 152 166, 186 166 L 274 166 C 308 166, 312 110, 358 110" />
-                  <path class="pipe-wire pipe-wire--mid" data-pipe-path="mid" d="M 102 110 L 358 110" />
-                  <circle class="pipe-pkt pipe-pkt--cobalt" data-pipe-packet="0" r="5" cx="102" cy="110" />
-                  <circle class="pipe-pkt pipe-pkt--coral" data-pipe-packet="1" r="4.5" cx="102" cy="110" />
-                  <circle class="pipe-pkt pipe-pkt--mustard" data-pipe-packet="2" r="4" cx="102" cy="110" />
-                  <g class="pipe-node pipe-node--end" data-pipe-node="mid" tabindex="0" role="button" aria-label="Direct Database stream">
-                    <rect x="14" y="84" width="88" height="52" rx="8" />
-                    <text class="node-kicker" x="58" y="104">SOURCE</text>
-                    <text class="node-title" x="58" y="122">Database</text>
-                  </g>
-                  <g class="pipe-node is-active" data-pipe-node="upper" tabindex="0" role="button" aria-label="Route via API Engine">
-                    <rect x="180" y="28" width="100" height="52" rx="8" />
-                    <text class="node-kicker" x="230" y="48">REST / RPC</text>
-                    <text class="node-title" x="230" y="66">API Engine</text>
-                  </g>
-                  <g class="pipe-node" data-pipe-node="lower" tabindex="0" role="button" aria-label="Route via Async Queue">
-                    <rect x="180" y="140" width="100" height="52" rx="8" />
-                    <text class="node-kicker" x="230" y="160">ASYNC JOBS</text>
-                    <text class="node-title" x="230" y="178">Worker Sync</text>
-                  </g>
-                  <g class="pipe-node pipe-node--end" data-pipe-node="upper" tabindex="0" role="button" aria-label="Analytics UI target">
-                    <rect x="358" y="84" width="88" height="52" rx="8" />
-                    <text class="node-kicker" x="402" y="104">CLIENT</text>
-                    <text class="node-title" x="402" y="122">Analytics UI</text>
-                  </g>
-                </svg>
-                <div class="pipe-metrics">
-                  <div><small>ACTIVE ROUTE</small><strong data-pipe-route-label>DB → API → UI</strong></div>
-                  <div><small>THROUGHPUT</small><strong data-pipe-rps>1,420 req/s</strong></div>
-                  <div><small>P99 LATENCY</small><strong data-pipe-lat>18 ms</strong></div>
-                </div>
-              </div>
-              <div class="proto-telemetry-bar">
-                <span class="proto-telemetry-live">STATUS: HEALTHY // 99.98% SLA</span>
-                <span class="proto-caption">CLICK OR HOVER ANY NODE TO REROUTE TRAFFIC</span>
-              </div>
-            </div>
-
-            <!-- Panel 3: 04 // Interface implementation — Playable Bezier & Spring Studio -->
-            <div class="proto-panel" data-proto-panel="3" role="tabpanel">
-              <div class="bez-studio">
-                <svg class="bez-studio-svg" viewBox="0 0 440 210" data-bez-svg>
-                  <line class="bez-axis" x1="36" y1="176" x2="404" y2="176" />
-                  <line class="bez-axis" x1="36" y1="28" x2="36" y2="176" />
-                  <line class="bez-axis-diag" x1="36" y1="176" x2="404" y2="28" />
-                  <line class="bez-tether" data-bez-tether="1" x1="36" y1="176" x2="148" y2="34" />
-                  <line class="bez-tether" data-bez-tether="2" x1="404" y1="28" x2="292" y2="170" />
-                  <path class="bez-curve" data-bez-curve d="M 36 176 C 148 34, 292 170, 404 28" />
-                  <circle class="bez-anchor" cx="36" cy="176" r="5" />
-                  <circle class="bez-anchor" cx="404" cy="28" r="5" />
-                  <circle class="bez-runner" data-bez-runner cx="36" cy="176" r="6.5" />
-                  <g class="bez-handle" data-bez-handle="1" transform="translate(148, 34)">
-                    <circle class="bez-handle-halo" r="18" />
-                    <circle class="bez-handle-core" r="8" />
-                    <text y="-14">P1</text>
-                  </g>
-                  <g class="bez-handle" data-bez-handle="2" transform="translate(292, 170)">
-                    <circle class="bez-handle-halo" r="18" />
-                    <circle class="bez-handle-core" r="8" />
-                    <text y="22">P2</text>
-                  </g>
-                </svg>
-
-                <div class="bez-track-wrap">
-                  <div class="bez-track-label">
-                    <span>MOTION PREVIEW</span>
-                    <code data-bez-readout>cubic-bezier(0.30, 0.96, 0.70, 0.04)</code>
-                  </div>
-                  <div class="bez-track">
-                    <span class="bez-token" data-bez-token></span>
-                  </div>
-                </div>
-              </div>
-              <div class="proto-telemetry-bar">
-                <span class="proto-telemetry-live">CURVE: SPRING-DAMPED // 60FPS</span>
-                <span class="proto-caption">DRAG P1 / P2 HANDLES TO RESHAPE EASING</span>
-              </div>
-            </div>
+          <button type="button" class="bp-col" role="tab" aria-selected="false" data-service-tab="3" data-theme-key="coral">
+            <span class="bp-col-head">
+              <i class="bp-led" aria-hidden="true"></i>
+              <span class="bp-idx">04 //</span>
+            </span>
+            <span class="bp-col-title">Interface implementation</span>
+            <span class="bp-col-desc">Tactile motion, design systems, and accessible UI craft.</span>
+            <span class="bp-col-stack">CSS • Canvas • Spring Motion</span>
+          </button>
         </div>
 
-        <!-- Tier 3: 4-Column Horizontal Tactile Hardware Switch Dock -->
-        <div class="services-dock" role="tablist" aria-label="Capabilities">
-          <button type="button" class="dock-switch is-active" role="tab" aria-selected="true" data-service-tab="0">
-            <canvas class="dock-elastic-line" data-elastic-divider aria-hidden="true"></canvas>
-            <span class="dock-switch-top">
-              <span class="dock-index">01 //</span>
-              <span class="dock-led" aria-hidden="true"></span>
-            </span>
-            <span class="dock-title">Web development</span>
-            <span class="dock-desc">Company profiles, landing pages, and web platforms built to be fast, responsive, and easy to use.</span>
-            <span class="dock-stack">NEXT.JS / REACT</span>
-          </button>
+        <!-- Dynamic 1px PCB Circuit Branch Routing Active Service -> Open Stage -->
+        <svg class="bp-circuit-branch" data-circuit-branch aria-hidden="true">
+          <path class="branch-rail" data-branch-rail d="" />
+          <path class="branch-active" data-branch-active d="" />
+          <circle class="branch-via" data-branch-via="start" r="2.5" cx="0" cy="0" />
+          <circle class="branch-via" data-branch-via="bend1" r="2" cx="0" cy="0" />
+          <circle class="branch-via" data-branch-via="bend2" r="2" cx="0" cy="0" />
+          <circle class="branch-via" data-branch-via="end" r="2.5" cx="0" cy="0" />
+        </svg>
 
-          <button type="button" class="dock-switch" role="tab" aria-selected="false" data-service-tab="1">
-            <canvas class="dock-elastic-line" data-elastic-divider aria-hidden="true"></canvas>
-            <span class="dock-switch-top">
-              <span class="dock-index">02 //</span>
-              <span class="dock-led" aria-hidden="true"></span>
-            </span>
-            <span class="dock-title">Mobile applications</span>
-            <span class="dock-desc">Thoughtful mobile experiences that make everyday tasks feel simple and intuitive.</span>
-            <span class="dock-stack">FLUTTER / NATIVE</span>
-          </button>
+        <!-- 3. Frameless Open Simulation Stage (Locked 400px Height, 65-75% Proportional Schematics) -->
+        <div class="bp-stage" data-proto-stage>
+          <span class="bp-reg bp-reg--tl" aria-hidden="true">+</span>
+          <span class="bp-reg bp-reg--tr" aria-hidden="true">+</span>
+          <span class="bp-reg bp-reg--bl" aria-hidden="true">+</span>
+          <span class="bp-reg bp-reg--br" aria-hidden="true">+</span>
+          <div class="bp-stage-glow" aria-hidden="true"></div>
 
-          <button type="button" class="dock-switch" role="tab" aria-selected="false" data-service-tab="2">
-            <canvas class="dock-elastic-line" data-elastic-divider aria-hidden="true"></canvas>
-            <span class="dock-switch-top">
-              <span class="dock-index">03 //</span>
-              <span class="dock-led" aria-hidden="true"></span>
-            </span>
-            <span class="dock-title">Business systems</span>
-            <span class="dock-desc">Dashboards, internal tools, and connected systems that help teams work smarter.</span>
-            <span class="dock-stack">NODE / POSTGRES</span>
-          </button>
+          <!-- Panel 0: 01 // Web development — Cursor-Scrubbed Responsive Viewport Rig (Amber) -->
+          <div class="proto-panel is-active" data-proto-panel="0" role="tabpanel">
+            <div class="rig-open-stage" data-vp-stage>
+              <div class="rig-browser" data-vp-frame style="width: 100%;">
+                <div class="rig-chrome">
+                  <span class="rig-dots"><i></i><i></i><i></i></span>
+                  <span class="rig-url">kelvin.dev / responsive-rig</span>
+                  <span class="rig-bp-pill" data-vp-readout>DESKTOP · 1440px</span>
+                </div>
+                <div class="rig-body">
+                  <aside class="rig-sidebar">
+                    <span class="rig-nav-item is-on"></span>
+                    <span class="rig-nav-item"></span>
+                    <span class="rig-nav-item"></span>
+                    <span class="rig-nav-item short"></span>
+                  </aside>
+                  <div class="rig-main">
+                    <div class="rig-hero-block">
+                      <span class="rig-hero-tag"></span>
+                      <span class="rig-hero-title"></span>
+                      <span class="rig-hero-sub"></span>
+                    </div>
+                    <div class="rig-grid">
+                      <div class="rig-card rig-card--amber"><span class="rig-card-dot"></span><span class="rig-card-bar"></span></div>
+                      <div class="rig-card rig-card--emerald"><span class="rig-card-dot"></span><span class="rig-card-bar"></span></div>
+                      <div class="rig-card rig-card--cyan"><span class="rig-card-dot"></span><span class="rig-card-bar"></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="bp-stage-meta">
+              <span class="bp-meta-live" data-rig-telemetry>VIEWPORT: 1440PX // DESKTOP GRID</span>
+              <span class="bp-meta-hint">SCRUB CURSOR HORIZONTALLY ACROSS STAGE TO TEST BREAKPOINTS</span>
+            </div>
+          </div>
 
-          <button type="button" class="dock-switch" role="tab" aria-selected="false" data-service-tab="3">
-            <canvas class="dock-elastic-line" data-elastic-divider aria-hidden="true"></canvas>
-            <span class="dock-switch-top">
-              <span class="dock-index">04 //</span>
-              <span class="dock-led" aria-hidden="true"></span>
-            </span>
-            <span class="dock-title">Interface implementation</span>
-            <span class="dock-desc">Turning a considered design into a polished, accessible, responsive product.</span>
-            <span class="dock-stack">CSS / MOTION</span>
-          </button>
+          <!-- Panel 1: 02 // Mobile applications — Expanded 3D Layered Mobile Fan (Emerald) -->
+          <div class="proto-panel" data-proto-panel="1" role="tabpanel">
+            <div class="mob3d-stage" data-mob-stack>
+              <div class="mob3d-card mob3d-card--left" aria-hidden="true">
+                <span class="mob3d-notch"></span>
+                <span class="mob3d-header-pill mob3d-header-pill--emerald">ANALYTICS</span>
+                <div class="mob3d-chart">
+                  <i style="height: 42%"></i><i style="height: 74%"></i><i style="height: 58%"></i><i style="height: 92%"></i><i style="height: 66%"></i>
+                </div>
+                <span class="mob3d-line"></span>
+                <span class="mob3d-line short"></span>
+              </div>
+
+              <div class="mob3d-card mob3d-card--center">
+                <span class="mob3d-notch"></span>
+                <div class="mob3d-hero">
+                  <small>MOBILE OS</small>
+                  <strong>Native Flow</strong>
+                </div>
+                <div class="mob3d-controls">
+                  <button type="button" class="mob3d-toggle" data-mob-toggle="sync" aria-pressed="true">
+                    <span>OFFLINE SYNC</span>
+                    <span class="mob3d-switch"><i></i></span>
+                  </button>
+                  <button type="button" class="mob3d-toggle" data-mob-toggle="haptics" aria-pressed="false">
+                    <span>HAPTIC ENGINE</span>
+                    <span class="mob3d-switch"><i></i></span>
+                  </button>
+                </div>
+                <div class="mob3d-seg">
+                  <button type="button" class="mob3d-seg-btn is-on" data-mob-seg="iOS">iOS</button>
+                  <button type="button" class="mob3d-seg-btn" data-mob-seg="Android">Android</button>
+                </div>
+              </div>
+
+              <div class="mob3d-card mob3d-card--right" aria-hidden="true">
+                <span class="mob3d-notch"></span>
+                <span class="mob3d-header-pill mob3d-header-pill--cyan">LIVE QUEUE</span>
+                <span class="mob3d-row"><i></i><b></b></span>
+                <span class="mob3d-row"><i></i><b></b></span>
+                <span class="mob3d-row"><i></i><b></b></span>
+              </div>
+            </div>
+            <div class="bp-stage-meta">
+              <span class="bp-meta-live" data-mob-telemetry>TILT: -6.0° / +3.0° // OS: IOS</span>
+              <span class="bp-meta-hint">MOVE CURSOR TO FAN &amp; TILT 3D LAYERS · CLICK CONTROLS</span>
+            </div>
+          </div>
+
+          <!-- Panel 2: 03 // Business systems — Full-Span 4-Node Data Pipeline (Cyan) -->
+          <div class="proto-panel" data-proto-panel="2" role="tabpanel">
+            <div class="pipe-lab">
+              <svg class="pipe-lab-svg" viewBox="0 0 820 220" data-pipe-svg>
+                <path class="pipe-wire is-active" data-pipe-path="main" d="M 148 110 L 246 110 M 390 110 C 425 110, 435 66, 470 66 L 560 66 C 595 66, 605 110, 646 110" />
+                <path class="pipe-wire" data-pipe-path="fast" d="M 148 110 L 246 110 M 390 110 L 646 110" />
+                <path class="pipe-wire" data-pipe-path="async" d="M 148 110 L 246 110 M 390 110 C 425 110, 435 158, 470 158 L 560 158 C 595 158, 605 110, 646 110" />
+                <circle class="pipe-pkt pipe-pkt--cyan" data-pipe-packet="0" r="5" cx="148" cy="110" />
+                <circle class="pipe-pkt pipe-pkt--ivory" data-pipe-packet="1" r="4" cx="148" cy="110" />
+                <circle class="pipe-pkt pipe-pkt--amber" data-pipe-packet="2" r="4" cx="148" cy="110" />
+                <g class="pipe-node is-active" data-pipe-node="main" tabindex="0" role="button" aria-label="Client entry node">
+                  <rect x="16" y="80" width="132" height="60" rx="8" />
+                  <text class="node-kicker" x="82" y="102">INGRESS</text>
+                  <text class="node-title" x="82" y="123">Client</text>
+                </g>
+                <g class="pipe-node is-active" data-pipe-node="fast" tabindex="0" role="button" aria-label="Edge API routing">
+                  <rect x="246" y="80" width="144" height="60" rx="8" />
+                  <text class="node-kicker" x="318" y="102">GATEWAY</text>
+                  <text class="node-title" x="318" y="123">Edge API</text>
+                </g>
+                <g class="pipe-node is-active" data-pipe-node="main" tabindex="0" role="button" aria-label="Worker Queue processing">
+                  <rect x="456" y="36" width="144" height="60" rx="8" />
+                  <text class="node-kicker" x="528" y="58">STREAM</text>
+                  <text class="node-title" x="528" y="79">Worker Queue</text>
+                </g>
+                <g class="pipe-node" data-pipe-node="async" tabindex="0" role="button" aria-label="Cache & Batch Sync">
+                  <rect x="456" y="128" width="144" height="60" rx="8" />
+                  <text class="node-kicker" x="528" y="150">CACHE / JOBS</text>
+                  <text class="node-title" x="528" y="171">Batch Relay</text>
+                </g>
+                <g class="pipe-node is-active" data-pipe-node="main" tabindex="0" role="button" aria-label="Distributed DB cluster">
+                  <rect x="646" y="80" width="158" height="60" rx="8" />
+                  <text class="node-kicker" x="725" y="102">STORAGE</text>
+                  <text class="node-title" x="725" y="123">Distributed DB</text>
+                </g>
+              </svg>
+            </div>
+            <div class="bp-stage-meta">
+              <span class="bp-meta-live" data-pipe-route-label>ROUTE: CLIENT → EDGE API → WORKER QUEUE → DISTRIBUTED DB // 1,840 REQ/S</span>
+              <span class="bp-meta-hint">HOVER OR CLICK NODES TO REROUTE DATA FLOW</span>
+            </div>
+          </div>
+
+          <!-- Panel 3: 04 // Interface implementation — Velocity-Reactive Spring & Bezier Waveform Canvas (Coral) -->
+          <div class="proto-panel" data-proto-panel="3" role="tabpanel">
+            <div class="wave-open-stage" data-wave-stage>
+              <canvas class="wave-canvas" data-wave-canvas aria-hidden="true"></canvas>
+            </div>
+            <div class="bp-stage-meta">
+              <span class="bp-meta-live" data-wave-telemetry>SPRING: STIFFNESS 180 // DAMPING 16 // VELOCITY 0.0 PX/MS</span>
+              <span class="bp-meta-hint">SWEEP CURSOR ACROSS WAVEFORM TO EXCITE SPRING HARMONICS</span>
+            </div>
+          </div>
         </div>
       </div>
       <svg class="elevated-seam-svg elevated-seam-svg--bottom" data-seam-svg="bottom" shape-rendering="crispEdges" aria-hidden="true"></svg>
@@ -828,7 +815,7 @@
                           <path
                             d="M18 18h24M18 18v24M162 18h-24M162 18v24M18 162h24M18 162v-24M162 162h-24M162 162v-24" />
                         </svg><small>ADD avatar.jpg</small></span><img src="./assets/profile/kelvin.jpeg"
-                        alt="Kelvin Julian" data-id-avatar draggable="false" hidden></span>
+                        alt="Kelvin Julian" loading="lazy" decoding="async" data-id-avatar draggable="false" hidden></span>
                     <span class="id-name">KELVIN JULIAN</span><span class="id-role">Software Developer</span>
                     <span class="id-bottom"><span><i></i> Bandung, ID</span><span>Drag or click ↗</span></span>
                   </span>
@@ -1135,22 +1122,22 @@
           </svg></a></div>
     </div>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-  <script src="config.js"></script>
-  <script src="public-cms.js"></script>
-  <script src="material.js"></script>
-  <script src="cells.js"></script>
-  <script src="script.js"></script>
-  <script src="js/tech-data.js"></script>
-  <script src="tools.js"></script>
-  <script src="contact-motion.js"></script>
-  <script src="hero.js"></script>
-  <script src="about-lanyard.js"></script>
-  <script src="top-sections.js"></script>
-  <script src="hero-pixel-workspace.js"></script>
-  <script src="services-drafting-lab.js"></script>
-  <script src="work-cartridge-deck.js"></script>
-  <script src="nav-console.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js" defer></script>
+  <script src="data/default-content.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="public-cms.js" defer></script>
+  <script src="material.js" defer></script>
+  <script src="cells.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="js/tech-data.js" defer></script>
+  <script src="tools.js" defer></script>
+  <script src="contact-motion.js" defer></script>
+  <script src="about-lanyard.js" defer></script>
+  <script src="top-sections.js" defer></script>
+  <script src="hero-pixel-workspace.js" defer></script>
+  <script src="services-drafting-lab.js" defer></script>
+  <script src="work-cartridge-deck.js" defer></script>
+  <script src="nav-console.js" defer></script>
 </body>
 
 </html>

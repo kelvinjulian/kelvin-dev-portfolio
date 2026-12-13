@@ -166,6 +166,9 @@
     if (ambientGlow) {
       ambientGlow.style.backgroundColor = SPOTLIGHT_COLORS[activeIndex] || SPOTLIGHT_COLORS[0];
     }
+    document.dispatchEvent(new CustomEvent('portfolio:work-active', {
+      detail: { index: activeIndex, total: N, title: data.title },
+    }));
 
     if (specIdx) specIdx.textContent = data.idx;
     if (specCat) specCat.textContent = data.cat;
@@ -312,6 +315,15 @@
 
   syncSpecUI();
   snapDeckImmediate();
+
+  // Listen for Navbar Telemetry Pill project controls
+  document.addEventListener('portfolio:work-step', (e) => {
+    const delta = Number(e.detail?.delta) || 0;
+    if (delta) setActive(activeIndex + delta, true);
+  });
+  document.addEventListener('portfolio:work-inspect', () => {
+    cards[activeIndex]?.click();
+  });
 
   // Re-sync after public-cms.js finishes updating project data
   document.addEventListener('portfolio:projects-rendered', () => {

@@ -7,9 +7,8 @@
   let inView = false;
 
   /* ==========================================================================
-     0. Seamless Single-Path SVG Pixel-Stepped Seams (Zero Internal Lines)
-        Draws ONE continuous #8E8577 bevel path, ONE #BEB5A6 slab path, and
-        ONE 1.5px #DED6C8 top contour stroke — zero per-block hairlines!
+     0. Seamless 2-Tone Single-Path SVG Pixel-Stepped Seams
+        #26211C (12px bridge) + #181512 (Smoked Espresso slab) + #3A3127 (1px rim)
      ========================================================================== */
   const seamTopSvg = section.querySelector('[data-seam-svg="top"]');
   const seamBotSvg = section.querySelector('[data-seam-svg="bottom"]');
@@ -32,7 +31,6 @@
       ys[i] = isTop ? baseLineY - p : baseLineY + p;
     }
 
-    // Build single continuous contour path along the stepped edge
     const buildContour = (yShift) => {
       let d = `M 0 ${ys[0] + yShift}`;
       for (let i = 0; i < cols; i++) {
@@ -48,7 +46,6 @@
     const closeSlab = (contour) =>
       isTop ? `${contour} L ${w} ${h} L 0 ${h} Z` : `${contour} L ${w} 0 L 0 0 Z`;
 
-    // 2-Tone unified paths: 12px #26211C warm-bronze bridge + #181512 Smoked Espresso slab + 1px #3A3127 catchlight
     const bridgeD = closeSlab(buildContour(isTop ? -bridgeStep : bridgeStep));
     const slabD = closeSlab(buildContour(0));
     const rimD = buildContour(0.5);
@@ -65,8 +62,7 @@
   };
 
   /* ==========================================================================
-     0B. Crisp 16px Pixel Cursor Inside Section 02 (Pure Static CSS Micro-Dots)
-         (Zero background canvas overhead; cursor stays on top at z-index 10025)
+     1. Crisp Top-Layer Pixel Cursor + Adaptive Scroll Ruler
      ========================================================================== */
   const svcCursor = section.querySelector('[data-services-cursor]');
   let sectionRectCache = null;
@@ -78,8 +74,9 @@
         svcCursor?.classList.remove('is-visible');
         return;
       }
+      const overHeader = e.target instanceof Element && Boolean(e.target.closest('#site-nav, #full-menu'));
       const r = sectionRectCache || section.getBoundingClientRect();
-      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      const inside = !overHeader && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       document.body.classList.toggle('is-services-cursor', inside);
       svcCursor?.classList.toggle('is-visible', inside);
       if (inside && svcCursor) {
@@ -93,21 +90,17 @@
     });
   }
 
-  /* ==========================================================================
-     1. Adaptive Left Scroll Ruler Detection
-     ========================================================================== */
   const syncLightChrome = () => {
     sectionRectCache = null;
     const r = section.getBoundingClientRect();
     const midY = (window.innerHeight || 900) * 0.48;
     document.body.classList.toggle('is-services-light', r.top <= midY && r.bottom >= midY);
   };
-
   window.addEventListener('scroll', syncLightChrome, { passive: true });
   syncLightChrome();
 
   /* ==========================================================================
-     2. Subtle Headline-Only Blueprint X-Ray Lens (Cached Rect on Enter)
+     2. Headline-Only Blueprint X-Ray Lens
      ========================================================================== */
   const xrayWrap = section.querySelector('[data-xray-wrap]');
   const xrayCoord = section.querySelector('[data-xray-coord]');
@@ -117,7 +110,6 @@
       wrapRect = xrayWrap.getBoundingClientRect();
       xrayWrap.classList.add('is-xray-active');
     }, { passive: true });
-
     xrayWrap.addEventListener('pointermove', (e) => {
       if (!wrapRect) wrapRect = xrayWrap.getBoundingClientRect();
       const lx = Math.max(0, Math.min(wrapRect.width, e.clientX - wrapRect.left));
@@ -128,7 +120,6 @@
         xrayCoord.textContent = `X:${String(Math.round(lx)).padStart(3, '0')} Y:${String(Math.round(ly)).padStart(3, '0')}`;
       }
     }, { passive: true });
-
     xrayWrap.addEventListener('pointerleave', () => {
       wrapRect = null;
       xrayWrap.classList.remove('is-xray-active');
@@ -136,42 +127,59 @@
   }
 
   /* ==========================================================================
-     3. Active Service Selector <-> Prototype Stage + Deliverable Spec Sync
+     3. Frameless 4-Service Selector + Dynamic 1px PCB Circuit Branch
      ========================================================================== */
   const tabs = [...section.querySelectorAll('[data-service-tab]')];
   const panels = [...section.querySelectorAll('[data-proto-panel]')];
-  const protoTag = section.querySelector('[data-proto-tag]');
-  const watermark = section.querySelector('[data-proto-watermark]');
-  const specTagsEl = section.querySelector('[data-spec-tags]');
+  const branchSvg = section.querySelector('[data-circuit-branch]');
+  const branchRail = section.querySelector('[data-branch-rail]');
+  const branchActive = section.querySelector('[data-branch-active]');
+  const viaStart = section.querySelector('[data-branch-via="start"]');
+  const viaBend1 = section.querySelector('[data-branch-via="bend1"]');
+  const viaBend2 = section.querySelector('[data-branch-via="bend2"]');
+  const viaEnd = section.querySelector('[data-branch-via="end"]');
 
-  const serviceMeta = [
-    {
-      tag: '01 // RESPONSIVE RIG',
-      num: '01',
-      specs: ['STACK: NEXT.JS / REACT', 'TARGET: <1.2S LCP', 'RESPONSIVE 320PX–4K'],
-    },
-    {
-      tag: '02 // 3D SCREEN STACK',
-      num: '02',
-      specs: ['STACK: FLUTTER / REACT NATIVE', '60FPS GESTURES', 'OFFLINE-FIRST SYNC'],
-    },
-    {
-      tag: '03 // NODE PIPELINE',
-      num: '03',
-      specs: ['STACK: NODE / POSTGRES', 'REALTIME TELEMETRY', 'ROLE-BASED OPS'],
-    },
-    {
-      tag: '04 // MOTION STUDIO',
-      num: '04',
-      specs: ['STACK: CSS / CANVAS / MOTION', 'WCAG AA ACCESSIBLE', 'SPRING MICRO-PHYSICS'],
-    },
-  ];
+  const THEMES = ['amber', 'emerald', 'cyan', 'coral'];
+  const THEME_HEX = { amber: '#E59838', emerald: '#4ADE80', cyan: '#38BDF8', coral: '#FB7185' };
   let activeIndex = 0;
+
+  const updateCircuitBranch = () => {
+    if (!branchSvg || !branchActive || window.innerWidth < 640) return;
+    const svgRect = branchSvg.getBoundingClientRect();
+    const w = Math.max(100, svgRect.width);
+    const h = 44;
+    const activeTab = tabs[activeIndex];
+    if (!activeTab) return;
+    const tr = activeTab.getBoundingClientRect();
+    const x1 = Math.max(8, Math.min(w - 8, (tr.left + tr.width * 0.5) - svgRect.left));
+    const cx = w * 0.5;
+    const midY = 22;
+
+    branchSvg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h}`);
+    branchRail?.setAttribute('d', `M 0 ${midY} L ${w.toFixed(1)} ${midY}`);
+    const d = `M ${x1.toFixed(1)} 2 L ${x1.toFixed(1)} ${midY} L ${cx.toFixed(1)} ${midY} L ${cx.toFixed(1)} ${h - 2}`;
+    branchActive.setAttribute('d', d);
+
+    viaStart?.setAttribute('cx', x1.toFixed(1)); viaStart?.setAttribute('cy', '2');
+    viaBend1?.setAttribute('cx', x1.toFixed(1)); viaBend1?.setAttribute('cy', String(midY));
+    viaBend2?.setAttribute('cx', cx.toFixed(1)); viaBend2?.setAttribute('cy', String(midY));
+    viaEnd?.setAttribute('cx', cx.toFixed(1)); viaEnd?.setAttribute('cy', String(h - 2));
+  };
+
+  let labRaf = 0;
+  const wakeLab = () => {
+    if (!labRaf && inView && !reduced.matches && !document.hidden) {
+      labRaf = requestAnimationFrame(stepLab);
+    }
+  };
 
   const setActiveService = (idx) => {
     const next = Math.max(0, Math.min(tabs.length - 1, Number(idx) || 0));
-    if (next === activeIndex && tabs[next]?.classList.contains('is-active')) return;
     activeIndex = next;
+    const themeKey = THEMES[activeIndex] || 'amber';
+    section.setAttribute('data-service-theme', themeKey);
+    const svcPcb = document.querySelector('.orb-pcb-trace[data-pcb-key="services"]');
+    if (svcPcb) svcPcb.style.setProperty('--pcb-color', THEME_HEX[themeKey] || '#E59838');
     tabs.forEach((tab, i) => {
       const on = i === activeIndex;
       tab.classList.toggle('is-active', on);
@@ -180,13 +188,9 @@
     panels.forEach((panel, i) => {
       panel.classList.toggle('is-active', i === activeIndex);
     });
-    const meta = serviceMeta[activeIndex];
-    if (protoTag) protoTag.textContent = meta.tag;
-    if (watermark) watermark.textContent = meta.num;
-    if (specTagsEl) {
-      specTagsEl.innerHTML = meta.specs.map((s) => `<span>${s}</span>`).join('');
-    }
-    strings.forEach((s) => drawString(s));
+    updateCircuitBranch();
+    if (activeIndex === 3) resizeWave();
+    if (activeIndex === 2 || activeIndex === 3) wakeLab();
   };
 
   tabs.forEach((tab, idx) => {
@@ -197,485 +201,269 @@
   });
 
   /* ==========================================================================
-     4. Dock Switch Top Elastic Strings + GPU-Only Magnetic CTA & 3D Stage Tilt
-        Repels away from cursor within 72px (max ±10px), damped spring release
-        (stiffness 0.18, damping 0.78), auto-sleeping when settled (vel < 0.05)
+     4. Panel 0 (Amber): Cursor-Scrubbed Responsive Viewport Rig (No Handle Needed)
      ========================================================================== */
-  const dockEl = section.querySelector('.services-dock');
-  const dividerEls = [...section.querySelectorAll('[data-elastic-divider]')];
-  const strings = dividerEls.map((canvas, idx) => ({
-    canvas,
-    tab: canvas.closest('[data-service-tab]'),
-    idx,
-    ctx: canvas.getContext('2d'),
-    w: 1,
-    h: 24,
-    cx: 0.5,
-    targetCx: 0.5,
-    y: 0,
-    targetY: 0,
-    vy: 0,
-    flash: 0,
-  }));
-
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let stringRaf = 0;
-  const STRING_PROXIMITY = 72;
-  const STRING_MAX_DEFLECT = 10;
-  const STRING_STIFFNESS = 0.18;
-  const STRING_DAMPING = 0.78;
-
-  const drawString = (s) => {
-    if (!s.ctx || !s.w) return;
-    s.ctx.clearRect(0, 0, s.w, s.h);
-    const midY = s.h * 0.5;
-    const clampedY = Math.max(-STRING_MAX_DEFLECT, Math.min(STRING_MAX_DEFLECT, s.y));
-    const isAct = s.idx === activeIndex;
-    s.ctx.beginPath();
-    s.ctx.moveTo(0, midY);
-    s.ctx.quadraticCurveTo(s.cx * s.w, midY + clampedY * 2, s.w, midY);
-    if (s.flash > 0.03) {
-      const a = 0.45 + s.flash * 0.55;
-      s.ctx.strokeStyle = `rgba(229, 152, 56, ${a.toFixed(3)})`;
-      s.ctx.lineWidth = 1.4 + s.flash * 0.9;
-    } else if (isAct) {
-      s.ctx.strokeStyle = 'rgba(229, 152, 56, 0.88)';
-      s.ctx.lineWidth = 1.8;
-    } else {
-      s.ctx.strokeStyle = '#332C24';
-      s.ctx.lineWidth = 1;
-    }
-    s.ctx.stroke();
-  };
-
-  const resizeStrings = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    strings.forEach((s) => {
-      s.w = Math.max(1, Math.round(s.canvas.clientWidth || 240));
-      s.h = Math.max(24, Math.round(s.canvas.clientHeight || 24));
-      s.canvas.width = Math.round(s.w * dpr);
-      s.canvas.height = Math.round(s.h * dpr);
-      s.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawString(s);
-    });
-  };
-
-  const wakeStrings = () => {
-    if (!stringRaf && inView && !reduced.matches) {
-      stringRaf = requestAnimationFrame(stepStrings);
-    }
-  };
-
-  const stepStrings = () => {
-    stringRaf = 0;
-    if (!inView || document.hidden) return;
-    let active = false;
-    for (let i = 0; i < strings.length; i++) {
-      const s = strings[i];
-      const disp = s.targetY - s.y;
-      const dx = s.targetCx - s.cx;
-      if (Math.abs(disp) > 0.05 || Math.abs(s.vy) > 0.05 || Math.abs(dx) > 0.005 || s.flash > 0.02) {
-        s.cx += dx * 0.22;
-        s.vy = (s.vy + disp * STRING_STIFFNESS) * STRING_DAMPING;
-        s.y += s.vy;
-        const energy = Math.min(1, (Math.abs(s.y) / STRING_MAX_DEFLECT) * 0.9 + Math.abs(s.vy) * 0.12);
-        s.flash = Math.max(s.flash * 0.9, energy);
-        active = true;
-      } else {
-        s.y = s.targetY;
-        s.vy = 0;
-        s.cx = s.targetCx;
-        if (Math.abs(s.y) < 0.05) s.flash = 0;
-      }
-      drawString(s);
-    }
-    if (active) stringRaf = requestAnimationFrame(stepStrings);
-  };
-
-  if (dockEl && !reduced.matches) {
-    let tabRects = null;
-    let lastClientY = null;
-
-    const releaseAllStrings = () => {
-      tabRects = null;
-      lastClientY = null;
-      let needsWake = false;
-      for (let i = 0; i < strings.length; i++) {
-        if (strings[i].targetY !== 0) {
-          strings[i].targetY = 0;
-          needsWake = true;
-        }
-      }
-      if (needsWake) wakeStrings();
-    };
-
-    dockEl.addEventListener('pointerenter', () => {
-      tabRects = strings.map((s) => (s.tab || s.canvas).getBoundingClientRect());
-      lastClientY = null;
-    }, { passive: true });
-
-    dockEl.addEventListener('pointermove', (e) => {
-      if (!tabRects) tabRects = strings.map((s) => (s.tab || s.canvas).getBoundingClientRect());
-      const dy = lastClientY === null ? 0 : e.clientY - lastClientY;
-      const prevY = lastClientY === null ? e.clientY : lastClientY;
-      lastClientY = e.clientY;
-      let needsWake = false;
-
-      for (let i = 0; i < strings.length; i++) {
-        const s = strings[i];
-        const r = tabRects[i];
-        if (!r) continue;
-        const inX = e.clientX >= r.left - 12 && e.clientX <= r.right + 12;
-        const lineY = r.top;
-        const diffY = lineY - e.clientY;
-        const absDist = Math.abs(diffY);
-
-        if (inX && absDist < STRING_PROXIMITY) {
-          const strength = 1 - absDist / STRING_PROXIMITY;
-          s.targetCx = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / Math.max(1, r.width)));
-          s.targetY = (diffY === 0 ? 1 : Math.sign(diffY)) * strength * STRING_MAX_DEFLECT;
-          if ((prevY <= lineY && e.clientY >= lineY) || (prevY >= lineY && e.clientY <= lineY)) {
-            s.vy += Math.max(-8, Math.min(8, dy * 0.4));
-            s.flash = 1;
-          }
-          needsWake = true;
-        } else if (s.targetY !== 0) {
-          s.targetY = 0;
-          needsWake = true;
-        }
-      }
-      if (needsWake) wakeStrings();
-    }, { passive: true });
-
-    dockEl.addEventListener('pointerleave', releaseAllStrings);
-  }
-
-  const inquiryTag = section.querySelector('.inquiry-hw-tag');
-  if (inquiryTag && finePointer.matches && !reduced.matches) {
-    let tagRect = null;
-    inquiryTag.addEventListener('pointerenter', () => {
-      tagRect = inquiryTag.getBoundingClientRect();
-    }, { passive: true });
-
-    inquiryTag.addEventListener('pointermove', (e) => {
-      if (!tagRect) tagRect = inquiryTag.getBoundingClientRect();
-      const nx = Math.max(-1, Math.min(1, (e.clientX - (tagRect.left + tagRect.width * 0.5)) / (tagRect.width * 0.5)));
-      const ny = Math.max(-1, Math.min(1, (e.clientY - (tagRect.top + tagRect.height * 0.5)) / (tagRect.height * 0.5)));
-      inquiryTag.style.transform = `translate3d(${(nx * 6).toFixed(1)}px, ${(ny * 6).toFixed(1)}px, 0)`;
-    }, { passive: true });
-
-    inquiryTag.addEventListener('pointerleave', () => {
-      tagRect = null;
-      inquiryTag.style.transform = '';
-    });
-  }
-
-  const protoStage = section.querySelector('[data-proto-stage]');
-  if (protoStage && finePointer.matches && !reduced.matches) {
-    let stageRect = null;
-    protoStage.addEventListener('pointerenter', () => {
-      stageRect = protoStage.getBoundingClientRect();
-    }, { passive: true });
-
-    protoStage.addEventListener('pointermove', (e) => {
-      if (!stageRect) stageRect = protoStage.getBoundingClientRect();
-      const nx = Math.max(-1, Math.min(1, (e.clientX - (stageRect.left + stageRect.width * 0.5)) / (stageRect.width * 0.5)));
-      const ny = Math.max(-1, Math.min(1, (e.clientY - (stageRect.top + stageRect.height * 0.5)) / (stageRect.height * 0.5)));
-      protoStage.style.setProperty('--stage-ry', `${(nx * 3).toFixed(2)}deg`);
-      protoStage.style.setProperty('--stage-rx', `${(-ny * 3).toFixed(2)}deg`);
-    }, { passive: true });
-
-    protoStage.addEventListener('pointerleave', () => {
-      stageRect = null;
-      protoStage.style.setProperty('--stage-ry', '0deg');
-      protoStage.style.setProperty('--stage-rx', '0deg');
-    });
-  }
-
-  /* ==========================================================================
-     5. AUTO-DEMO Hardware Switch
-     ========================================================================== */
-  const autoDemoBtn = section.querySelector('[data-auto-demo]');
-  let autoDemo = false;
-
-  const setAutoDemo = (on) => {
-    autoDemo = Boolean(on) && !reduced.matches;
-    autoDemoBtn?.setAttribute('aria-pressed', String(autoDemo));
-    if (autoDemo && inView && !labRaf) {
-      labRaf = requestAnimationFrame(stepLab);
-    }
-  };
-
-  autoDemoBtn?.addEventListener('click', () => {
-    setAutoDemo(!autoDemo);
-  });
-
-  /* ==========================================================================
-     6. Prototype 01: Interactive Responsive Rig (Cached Stage Width)
-     ========================================================================== */
+  const openStage = section.querySelector('[data-proto-stage]');
   const vpStage = section.querySelector('[data-vp-stage]');
   const vpFrame = section.querySelector('[data-vp-frame]');
-  const vpHandle = section.querySelector('[data-vp-handle]');
   const vpReadout = section.querySelector('[data-vp-readout]');
   const rigTelemetry = section.querySelector('[data-rig-telemetry]');
 
-  let vpMaxW = 540;
-  const vpMinW = 176;
+  let vpTargetPct = 100;
+  let vpCurPct = 100;
 
-  const applyVpWidth = (px) => {
+  const applyRigWidth = (pct) => {
     if (!vpFrame) return;
-    const w = Math.max(vpMinW, Math.min(vpMaxW, Math.round(px)));
-    vpFrame.style.width = `${w}px`;
-    const ratio = (w - vpMinW) / Math.max(1, vpMaxW - vpMinW);
-    const simulatedPx = Math.round(375 + ratio * (1440 - 375));
-    const isMobile = simulatedPx < 640;
-    const isTablet = simulatedPx >= 640 && simulatedPx < 1024;
-    vpFrame.classList.toggle('is-mobile', isMobile);
-    vpFrame.classList.toggle('is-tablet', isTablet);
-    const label = isMobile ? 'MOBILE' : (isTablet ? 'TABLET' : 'DESKTOP');
-    const aspect = isMobile ? '9:19' : (isTablet ? '4:3' : '16:9');
-    if (vpReadout) vpReadout.textContent = `${label} · ${simulatedPx}px`;
-    if (rigTelemetry) rigTelemetry.textContent = `W: ${simulatedPx}PX // RATIO ${aspect} // ${label}`;
+    const clamped = Math.max(30, Math.min(100, pct));
+    vpFrame.style.width = `${clamped.toFixed(2)}%`;
+    const simPx = Math.round(375 + ((clamped - 30) / 70) * (1440 - 375));
+    const isMob = simPx < 560;
+    const isTab = !isMob && simPx < 960;
+    vpFrame.classList.toggle('is-mobile', isMob);
+    vpFrame.classList.toggle('is-tablet', isTab);
+    const mode = isMob ? 'MOBILE' : isTab ? 'TABLET' : 'DESKTOP';
+    if (vpReadout) vpReadout.textContent = `${mode} · ${simPx}px`;
+    if (rigTelemetry) rigTelemetry.textContent = `VIEWPORT: ${simPx}PX // ${mode} GRID`;
   };
 
-  if (vpStage && vpFrame && vpHandle) {
-    let draggingVp = false;
-    let stageLeft = 0;
-
-    vpHandle.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (autoDemo) setAutoDemo(false);
-      const r = vpStage.getBoundingClientRect();
-      stageLeft = r.left;
-      vpMaxW = Math.max(240, Math.round(r.width - 32));
-      draggingVp = true;
-      vpHandle.classList.add('is-dragging');
-      vpHandle.setPointerCapture?.(e.pointerId);
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!draggingVp) return;
-      applyVpWidth(e.clientX - stageLeft - 16);
+  if (openStage && vpFrame && !reduced.matches) {
+    let stageRect = null;
+    openStage.addEventListener('pointerenter', () => {
+      stageRect = openStage.getBoundingClientRect();
     }, { passive: true });
-
-    const endVp = () => {
-      if (!draggingVp) return;
-      draggingVp = false;
-      vpHandle.classList.remove('is-dragging');
-    };
-    window.addEventListener('pointerup', endVp);
-    window.addEventListener('pointercancel', endVp);
+    openStage.addEventListener('pointermove', (e) => {
+      if (!stageRect) stageRect = openStage.getBoundingClientRect();
+      if (activeIndex === 0 && vpStage) {
+        const nx = Math.max(0, Math.min(1, (e.clientX - stageRect.left) / Math.max(1, stageRect.width)));
+        // Map left (375px mobile) -> right (1440px desktop) smoothly across the open stage
+        vpTargetPct = 30 + nx * 70;
+        wakeLab();
+      }
+    }, { passive: true });
+    openStage.addEventListener('pointerleave', () => {
+      stageRect = null;
+      if (activeIndex === 0) {
+        vpTargetPct = 100;
+        wakeLab();
+      }
+    });
   }
 
   /* ==========================================================================
-     7. Prototype 02: 3D Kinetic Mobile Screen Stack
+     5. Panel 1 (Emerald): Expanded 3D Layered Mobile Showcase
      ========================================================================== */
   const mobStack = section.querySelector('[data-mob-stack]');
+  const mobTelemetry = section.querySelector('[data-mob-telemetry]');
   const mobToggles = [...section.querySelectorAll('[data-mob-toggle]')];
   const mobSegs = [...section.querySelectorAll('[data-mob-seg]')];
-  const mobTelemetry = section.querySelector('[data-mob-telemetry]');
-  let activeOS = 'IOS';
+  let mobOS = 'IOS';
 
   const updateMobTelemetry = (ry, rx) => {
-    if (mobTelemetry) {
-      mobTelemetry.textContent = `TILT: ${ry >= 0 ? '+' : ''}${ry.toFixed(1)}° / ${rx >= 0 ? '+' : ''}${rx.toFixed(1)}° // OS: ${activeOS}`;
-    }
+    if (!mobTelemetry) return;
+    mobTelemetry.textContent = `TILT: ${ry >= 0 ? '+' : ''}${ry.toFixed(1)}° / ${rx >= 0 ? '+' : ''}${rx.toFixed(1)}° // OS: ${mobOS}`;
   };
-
-  if (mobStack && !reduced.matches) {
-    let mobRect = null;
-    mobStack.addEventListener('pointerenter', () => {
-      mobRect = mobStack.getBoundingClientRect();
-      mobStack.style.setProperty('--mob-fan', '1');
-    }, { passive: true });
-
-    mobStack.addEventListener('pointermove', (e) => {
-      if (!mobRect) mobRect = mobStack.getBoundingClientRect();
-      const nx = Math.max(-1, Math.min(1, (e.clientX - (mobRect.left + mobRect.width * 0.5)) / 220));
-      const ny = Math.max(-1, Math.min(1, (e.clientY - (mobRect.top + mobRect.height * 0.5)) / 160));
-      const ry = nx * 16;
-      const rx = -ny * 12;
-      mobStack.style.setProperty('--mob-ry', `${ry.toFixed(1)}deg`);
-      mobStack.style.setProperty('--mob-rx', `${rx.toFixed(1)}deg`);
-      updateMobTelemetry(ry, rx);
-    }, { passive: true });
-
-    mobStack.addEventListener('pointerleave', () => {
-      mobRect = null;
-      mobStack.style.setProperty('--mob-ry', '-8deg');
-      mobStack.style.setProperty('--mob-rx', '4deg');
-      mobStack.style.setProperty('--mob-fan', '0');
-      updateMobTelemetry(-8, 4);
-    });
-  }
 
   mobToggles.forEach((btn) => {
     btn.addEventListener('click', () => {
-      btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+      const next = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(next));
     });
   });
 
   mobSegs.forEach((btn) => {
     btn.addEventListener('click', () => {
       mobSegs.forEach((b) => b.classList.toggle('is-on', b === btn));
-      activeOS = (btn.dataset.mobSeg || 'iOS').toUpperCase();
-      updateMobTelemetry(-8, 4);
+      mobOS = (btn.dataset.mobSeg || 'IOS').toUpperCase();
+      updateMobTelemetry(-6, 3);
+    });
+  });
+
+  if (openStage && mobStack && finePointer.matches && !reduced.matches) {
+    let mRect = null;
+    openStage.addEventListener('pointerenter', () => { mRect = openStage.getBoundingClientRect(); }, { passive: true });
+    openStage.addEventListener('pointermove', (e) => {
+      if (activeIndex !== 1) return;
+      if (!mRect) mRect = openStage.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, (e.clientX - (mRect.left + mRect.width * 0.5)) / (mRect.width * 0.5)));
+      const ny = Math.max(-1, Math.min(1, (e.clientY - (mRect.top + mRect.height * 0.5)) / (mRect.height * 0.5)));
+      const ry = nx * 16;
+      const rx = -ny * 10;
+      mobStack.style.setProperty('--mob-ry', `${ry.toFixed(1)}deg`);
+      mobStack.style.setProperty('--mob-rx', `${rx.toFixed(1)}deg`);
+      mobStack.style.setProperty('--mob-fan', Math.min(1, Math.hypot(nx, ny)).toFixed(2));
+      updateMobTelemetry(ry, rx);
+    }, { passive: true });
+    openStage.addEventListener('pointerleave', () => {
+      mRect = null;
+      mobStack.style.setProperty('--mob-ry', '-6deg');
+      mobStack.style.setProperty('--mob-rx', '3deg');
+      mobStack.style.setProperty('--mob-fan', '0');
+      updateMobTelemetry(-6, 3);
+    });
+  }
+
+  /* ==========================================================================
+     6. Panel 2 (Cyan): Full-Span 4-Node Live Data Pipeline
+     ========================================================================== */
+  const pipePaths = [...section.querySelectorAll('[data-pipe-path]')];
+  const pipeNodes = [...section.querySelectorAll('[data-pipe-node]')];
+  const pipePackets = [...section.querySelectorAll('[data-pipe-packet]')];
+  const pipeLabel = section.querySelector('[data-pipe-route-label]');
+  let activeRoute = 'main';
+
+  const ROUTE_INFO = {
+    main: 'ROUTE: CLIENT → EDGE API → WORKER QUEUE → DISTRIBUTED DB // 1,840 REQ/S',
+    fast: 'ROUTE: CLIENT → EDGE API → DIRECT DISTRIBUTED DB // 3,120 REQ/S · 9MS',
+    async: 'ROUTE: CLIENT → EDGE API → BATCH RELAY → DISTRIBUTED DB // 940 JOBS/S',
+  };
+
+  const setPipeRoute = (route) => {
+    activeRoute = ROUTE_INFO[route] ? route : 'main';
+    pipePaths.forEach((p) => p.classList.toggle('is-active', p.dataset.pipePath === activeRoute));
+    pipeNodes.forEach((n) => {
+      const k = n.dataset.pipeNode;
+      n.classList.toggle('is-active', k === activeRoute || (activeRoute === 'main' && (k === 'main' || k === 'fast')));
+    });
+    if (pipeLabel) pipeLabel.textContent = ROUTE_INFO[activeRoute];
+    wakeLab();
+  };
+
+  pipeNodes.forEach((node) => {
+    node.addEventListener('click', () => setPipeRoute(node.dataset.pipeNode));
+    node.addEventListener('pointerenter', () => {
+      if (finePointer.matches) setPipeRoute(node.dataset.pipeNode);
     });
   });
 
   /* ==========================================================================
-     8. Prototype 03: Live Node Pipeline
+     7. Panel 3 (Coral): Velocity-Reactive Spring & Bezier Waveform Canvas
      ========================================================================== */
-  const pipeSvg = section.querySelector('[data-pipe-svg]');
-  const pipePaths = pipeSvg ? [...pipeSvg.querySelectorAll('[data-pipe-path]')] : [];
-  const pipeNodes = pipeSvg ? [...pipeSvg.querySelectorAll('[data-pipe-node]')] : [];
-  const pipePackets = pipeSvg ? [...pipeSvg.querySelectorAll('[data-pipe-packet]')] : [];
-  const routeLabel = section.querySelector('[data-pipe-route-label]');
-  const rpsLabel = section.querySelector('[data-pipe-rps]');
-  const latLabel = section.querySelector('[data-pipe-lat]');
+  const waveStage = section.querySelector('[data-wave-stage]');
+  const waveCanvas = section.querySelector('[data-wave-canvas]');
+  const waveCtx = waveCanvas?.getContext('2d');
+  const waveTelemetry = section.querySelector('[data-wave-telemetry]');
 
-  const routeKeys = ['upper', 'lower', 'mid'];
-  const routeMeta = {
-    upper: { label: 'DB → API → UI', rps: '1,420 req/s', lat: '18 ms' },
-    lower: { label: 'DB → WORKER → UI', rps: '2,890 msg/s', lat: '34 ms' },
-    mid: { label: 'DB → DIRECT → UI', rps: '4,150 req/s', lat: '6 ms' },
-  };
-  let activeRoute = 'upper';
+  const WAVE_PTS = 36;
+  const waveY = new Float32Array(WAVE_PTS);
+  const waveV = new Float32Array(WAVE_PTS);
+  let waveW = 600, waveH = 300, waveDpr = 1;
+  let waveLastX = null, waveLastY = null, waveLastT = 0;
 
-  const setRoute = (route) => {
-    activeRoute = routeMeta[route] ? route : 'upper';
-    pipePaths.forEach((p) => p.classList.toggle('is-active', p.dataset.pipePath === activeRoute));
-    pipeNodes.forEach((n) => {
-      const on = n.dataset.pipeNode === activeRoute && !n.classList.contains('pipe-node--end');
-      n.classList.toggle('is-active', on);
-    });
-    const m = routeMeta[activeRoute];
-    if (routeLabel) routeLabel.textContent = m.label;
-    if (rpsLabel) rpsLabel.textContent = m.rps;
-    if (latLabel) latLabel.textContent = m.lat;
+  const resizeWave = () => {
+    if (!waveCanvas || !waveCtx || !waveStage) return;
+    waveDpr = Math.min(window.devicePixelRatio || 1, 2);
+    waveW = Math.max(240, Math.round(waveStage.clientWidth || 680));
+    waveH = Math.max(200, Math.round(waveStage.clientHeight || 300));
+    waveCanvas.width = Math.round(waveW * waveDpr);
+    waveCanvas.height = Math.round(waveH * waveDpr);
+    waveCtx.setTransform(waveDpr, 0, 0, waveDpr, 0, 0);
+    drawWave(performance.now());
   };
 
-  if (pipeSvg) {
-    setRoute('upper');
-    pipeNodes.forEach((node) => {
-      const targetRoute = node.dataset.pipeNode || 'upper';
-      node.addEventListener('click', () => setRoute(targetRoute));
-      node.addEventListener('pointerenter', () => setRoute(targetRoute));
-    });
-  }
+  const drawWave = (now) => {
+    if (!waveCtx || !waveW) return;
+    waveCtx.clearRect(0, 0, waveW, waveH);
+    const midY = waveH * 0.5;
+    const stepX = waveW / (WAVE_PTS - 1);
 
-  /* ==========================================================================
-     9. Prototype 04: Playable Bezier & Spring Studio
-     ========================================================================== */
-  const bezSvg = section.querySelector('[data-bez-svg]');
-  const bezCurve = section.querySelector('[data-bez-curve]');
-  const bezTether1 = section.querySelector('[data-bez-tether="1"]');
-  const bezTether2 = section.querySelector('[data-bez-tether="2"]');
-  const bezHandle1 = section.querySelector('[data-bez-handle="1"]');
-  const bezHandle2 = section.querySelector('[data-bez-handle="2"]');
-  const bezRunner = section.querySelector('[data-bez-runner]');
-  const bezToken = section.querySelector('[data-bez-token]');
-  const bezReadout = section.querySelector('[data-bez-readout]');
+    // Subtle baseline & ticks
+    waveCtx.strokeStyle = 'rgba(243, 239, 230, 0.08)';
+    waveCtx.lineWidth = 1;
+    waveCtx.setLineDash([4, 6]);
+    waveCtx.beginPath();
+    waveCtx.moveTo(0, midY);
+    waveCtx.lineTo(waveW, midY);
+    waveCtx.stroke();
+    waveCtx.setLineDash([]);
 
-  const p0 = { x: 36, y: 176 };
-  const p3 = { x: 404, y: 28 };
-  const p1 = { x: 148, y: 34 };
-  const p2 = { x: 292, y: 170 };
+    // Draw 3 harmonic Bezier curves (Coral primary + 2 soft trailing harmonics)
+    const layers = [
+      { mult: 0.55, phase: 0.9, stroke: 'rgba(251, 113, 133, 0.24)', width: 1.4 },
+      { mult: 0.78, phase: 0.45, stroke: 'rgba(243, 239, 230, 0.22)', width: 1.5 },
+      { mult: 1.0, phase: 0, stroke: '#FB7185', width: 2.6 },
+    ];
 
-  const evalCubic = (t, a, b, c, d) => {
-    const mt = 1 - t;
-    return mt * mt * mt * a + 3 * mt * mt * t * b + 3 * mt * t * t * c + t * t * t * d;
-  };
+    const idleBreath = Math.sin(now * 0.0022) * 8;
+    for (const layer of layers) {
+      waveCtx.beginPath();
+      for (let i = 0; i < WAVE_PTS; i++) {
+        const x = i * stepX;
+        const env = Math.sin((i / (WAVE_PTS - 1)) * Math.PI);
+        const y = midY + (waveY[i] * layer.mult + Math.sin(i * 0.35 + now * 0.0028 + layer.phase) * idleBreath * env);
+        if (i === 0) {
+          waveCtx.moveTo(x, y);
+        } else {
+          const px = (i - 1) * stepX;
+          const pEnv = Math.sin(((i - 1) / (WAVE_PTS - 1)) * Math.PI);
+          const py = midY + (waveY[i - 1] * layer.mult + Math.sin((i - 1) * 0.35 + now * 0.0028 + layer.phase) * idleBreath * pEnv);
+          waveCtx.quadraticCurveTo(px, py, (px + x) * 0.5, (py + y) * 0.5);
+        }
+      }
+      waveCtx.strokeStyle = layer.stroke;
+      waveCtx.lineWidth = layer.width;
+      waveCtx.stroke();
+    }
 
-  const syncBezier = () => {
-    if (!bezCurve) return;
-    bezCurve.setAttribute('d', `M ${p0.x} ${p0.y} C ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}, ${p3.x} ${p3.y}`);
-    bezTether1?.setAttribute('x2', p1.x.toFixed(1));
-    bezTether1?.setAttribute('y2', p1.y.toFixed(1));
-    bezTether2?.setAttribute('x2', p2.x.toFixed(1));
-    bezTether2?.setAttribute('y2', p2.y.toFixed(1));
-    bezHandle1?.setAttribute('transform', `translate(${p1.x.toFixed(1)}, ${p1.y.toFixed(1)})`);
-    bezHandle2?.setAttribute('transform', `translate(${p2.x.toFixed(1)}, ${p2.y.toFixed(1)})`);
-
-    if (bezReadout) {
-      const x1 = ((p1.x - p0.x) / (p3.x - p0.x)).toFixed(2);
-      const y1 = ((p0.y - p1.y) / (p0.y - p3.y)).toFixed(2);
-      const x2 = ((p2.x - p0.x) / (p3.x - p0.x)).toFixed(2);
-      const y2 = ((p0.y - p2.y) / (p0.y - p3.y)).toFixed(2);
-      bezReadout.textContent = `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`;
+    // Control node dots along primary wave
+    waveCtx.fillStyle = '#F3EFE6';
+    for (let i = 4; i < WAVE_PTS - 3; i += 6) {
+      const x = i * stepX;
+      const env = Math.sin((i / (WAVE_PTS - 1)) * Math.PI);
+      const y = midY + waveY[i] + Math.sin(i * 0.35 + now * 0.0028) * idleBreath * env;
+      waveCtx.beginPath();
+      waveCtx.arc(x, y, 3, 0, Math.PI * 2);
+      waveCtx.fill();
     }
   };
 
-  if (bezSvg && bezHandle1 && bezHandle2) {
-    let activeHandle = null;
-    let bezRect = null;
-
-    const startBezDrag = (which, e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (autoDemo) setAutoDemo(false);
-      bezRect = bezSvg.getBoundingClientRect();
-      activeHandle = which;
-      (which === 1 ? bezHandle1 : bezHandle2).classList.add('is-dragging');
-    };
-
-    bezHandle1.addEventListener('pointerdown', (e) => startBezDrag(1, e));
-    bezHandle2.addEventListener('pointerdown', (e) => startBezDrag(2, e));
-
-    window.addEventListener('pointermove', (e) => {
-      if (!activeHandle || !bezRect) return;
-      const sx = ((e.clientX - bezRect.left) / Math.max(1, bezRect.width)) * 440;
-      const sy = ((e.clientY - bezRect.top) / Math.max(1, bezRect.height)) * 210;
-      const cx = Math.max(36, Math.min(404, sx));
-      const cy = Math.max(14, Math.min(194, sy));
-      if (activeHandle === 1) { p1.x = cx; p1.y = cy; }
-      else { p2.x = cx; p2.y = cy; }
-      syncBezier();
+  if (waveStage && waveCanvas && !reduced.matches) {
+    let wRect = null;
+    waveStage.addEventListener('pointerenter', () => {
+      wRect = waveStage.getBoundingClientRect();
+      waveLastX = null; waveLastY = null;
     }, { passive: true });
+    waveStage.addEventListener('pointermove', (e) => {
+      if (activeIndex !== 3) return;
+      if (!wRect) wRect = waveStage.getBoundingClientRect();
+      const now = performance.now();
+      const lx = e.clientX - wRect.left;
+      const ly = e.clientY - wRect.top;
+      const dt = Math.max(8, now - (waveLastT || now));
+      const vy = waveLastY === null ? 0 : (ly - waveLastY) / dt;
+      const speed = waveLastX === null ? 0 : Math.hypot(lx - waveLastX, ly - waveLastY) / dt;
+      waveLastX = lx; waveLastY = ly; waveLastT = now;
 
-    const endBez = () => {
-      if (!activeHandle) return;
-      bezHandle1.classList.remove('is-dragging');
-      bezHandle2.classList.remove('is-dragging');
-      activeHandle = null;
-      bezRect = null;
-    };
-    window.addEventListener('pointerup', endBez);
-    window.addEventListener('pointercancel', endBez);
-    syncBezier();
+      const idxCenter = Math.round((lx / Math.max(1, wRect.width)) * (WAVE_PTS - 1));
+      const impulse = Math.max(-28, Math.min(28, vy * 22 + (ly - wRect.height * 0.5) * 0.08));
+      for (let i = Math.max(1, idxCenter - 4); i <= Math.min(WAVE_PTS - 2, idxCenter + 4); i++) {
+        const falloff = 1 - Math.abs(i - idxCenter) / 5;
+        waveV[i] += impulse * falloff * 0.45;
+      }
+      if (waveTelemetry) {
+        waveTelemetry.textContent = `SPRING: STIFFNESS 180 // DAMPING 16 // VELOCITY ${speed.toFixed(1)} PX/MS`;
+      }
+      wakeLab();
+    }, { passive: true });
+    waveStage.addEventListener('pointerleave', () => { wRect = null; waveLastX = null; waveLastY = null; });
   }
 
   /* ==========================================================================
-     Unified 60fps Loop (Paused Automatically Off-Screen via IntersectionObserver)
+     8. Unified 60fps Loop (Runs Only When Visible & Active)
      ========================================================================== */
-  let labRaf = 0;
-  let lastAutoRouteSwitch = 0;
-
   const stepLab = (now) => {
     labRaf = 0;
     if (!inView || reduced.matches || document.hidden) return;
+    let keepRunning = false;
 
-    // AUTO-DEMO animated playback for active schematic
-    if (autoDemo) {
-      if (activeIndex === 0) {
-        const wave = Math.sin(now * 0.0018) * 0.5 + 0.5;
-        applyVpWidth(vpMinW + wave * (vpMaxW - vpMinW));
-      } else if (activeIndex === 1 && mobStack) {
-        const ry = Math.sin(now * 0.002) * 14;
-        const rx = Math.cos(now * 0.0016) * 8;
-        mobStack.style.setProperty('--mob-ry', `${ry.toFixed(1)}deg`);
-        mobStack.style.setProperty('--mob-rx', `${rx.toFixed(1)}deg`);
-        mobStack.style.setProperty('--mob-fan', '1');
-        updateMobTelemetry(ry, rx);
-      } else if (activeIndex === 2 && now - lastAutoRouteSwitch > 1600) {
-        lastAutoRouteSwitch = now;
-        const nextIdx = (routeKeys.indexOf(activeRoute) + 1) % routeKeys.length;
-        setRoute(routeKeys[nextIdx]);
-      } else if (activeIndex === 3) {
-        p1.x = 148 + Math.sin(now * 0.0018) * 65;
-        p1.y = 58 + Math.cos(now * 0.0022) * 36;
-        syncBezier();
+    if (activeIndex === 0) {
+      const diff = vpTargetPct - vpCurPct;
+      if (Math.abs(diff) > 0.08) {
+        vpCurPct += diff * 0.16;
+        applyRigWidth(vpCurPct);
+        keepRunning = true;
+      } else {
+        vpCurPct = vpTargetPct;
+        applyRigWidth(vpCurPct);
       }
     }
 
@@ -684,54 +472,38 @@
       if (activePath && pipePackets.length) {
         const len = activePath.getTotalLength();
         pipePackets.forEach((pkt, idx) => {
-          const prog = ((now * 0.00055) + idx * 0.33) % 1;
+          const prog = ((now * 0.00042) + idx * 0.33) % 1;
           const pt = activePath.getPointAtLength(prog * len);
           pkt.setAttribute('cx', pt.x.toFixed(1));
           pkt.setAttribute('cy', pt.y.toFixed(1));
         });
+        keepRunning = true;
       }
     }
 
-    if (activeIndex === 3 && bezRunner) {
-      const cycle = (now % 2200) / 2200;
-      const t = cycle < 0.78 ? cycle / 0.78 : 1;
-      const rx = evalCubic(t, p0.x, p1.x, p2.x, p3.x);
-      const ry = evalCubic(t, p0.y, p1.y, p2.y, p3.y);
-      bezRunner.setAttribute('cx', rx.toFixed(1));
-      bezRunner.setAttribute('cy', ry.toFixed(1));
-
-      if (bezToken) {
-        const maxTravel = Math.max(0, (bezToken.parentElement?.clientWidth || 300) - 36);
-        const easedProgress = Math.max(0, Math.min(1, (p0.y - ry) / (p0.y - p3.y)));
-        bezToken.style.transform = `translate3d(${(easedProgress * maxTravel).toFixed(1)}px, 0, 0)`;
+    if (activeIndex === 3) {
+      // Coupled spring wave physics
+      for (let i = 1; i < WAVE_PTS - 1; i++) {
+        const neighborPull = (waveY[i - 1] + waveY[i + 1] - 2 * waveY[i]) * 0.24;
+        const restore = -waveY[i] * 0.12;
+        waveV[i] = (waveV[i] + neighborPull + restore) * 0.88;
       }
+      for (let i = 1; i < WAVE_PTS - 1; i++) {
+        waveY[i] = Math.max(-95, Math.min(95, waveY[i] + waveV[i]));
+      }
+      drawWave(now);
+      keepRunning = true;
     }
 
-    if (autoDemo || activeIndex === 2 || activeIndex === 3) {
+    if (keepRunning) {
       labRaf = requestAnimationFrame(stepLab);
     }
   };
 
-  // Start loop cleanly when switching to animated panels (2 or 3)
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      if (inView && !labRaf && (autoDemo || activeIndex === 2 || activeIndex === 3)) {
-        labRaf = requestAnimationFrame(stepLab);
-      }
-    });
-    tab.addEventListener('pointerenter', () => {
-      if (finePointer.matches && inView && !labRaf && (autoDemo || activeIndex === 2 || activeIndex === 3)) {
-        labRaf = requestAnimationFrame(stepLab);
-      }
-    });
-  });
-
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       inView = entries.some((entry) => entry.isIntersecting);
-      if (inView && !labRaf && !reduced.matches && (autoDemo || activeIndex === 2 || activeIndex === 3)) {
-        labRaf = requestAnimationFrame(stepLab);
-      }
+      if (inView && (activeIndex === 2 || activeIndex === 3)) wakeLab();
     }, { rootMargin: '100px 0px' });
     io.observe(section);
   } else {
@@ -740,8 +512,8 @@
 
   const measureLayout = () => {
     renderAllSeams();
-    resizeStrings();
-    if (vpStage) vpMaxW = Math.max(240, Math.round(vpStage.clientWidth - 32));
+    updateCircuitBranch();
+    if (activeIndex === 3) resizeWave();
   };
 
   measureLayout();

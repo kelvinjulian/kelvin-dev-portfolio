@@ -1,332 +1,547 @@
 /* ============================================================================
-   Top Navigation Bar — Adaptive Hardware Telemetry Console
-   At top (scrollY < 40px): full-width aligned with left scroll ruler (72px / 48px)
-   Scrolled (scrollY >= 40px): floating recessed console bar (max-w 920px, blur 12px)
-   Zone-reactive LEDs: Amber (#E59838) in Hero/Services, Emerald (#4ADE80) in Work/About/Stack
+   Full-Width Architectural Header
+   - Seamless top-of-page hero grid bleed (main#top padding-top: 0)
+   - Transparent-to-Obsidian glass state (scrollY >= 24px) with (+) ticks
+   - 3-Zone layout aligned right of the left electric scroll ruler (left: 48px)
+   - Mechanical Split-Flap Roll links + Sliding 3-Step Stepped-Pixel Notch
+   - Magnetic Availability & Live Bandung Clock Pill
    ============================================================================ */
 
-#site-nav.site-header.nav-console {
+/* 1. Eliminate dark top spacer band so Hero grid bleeds uninterrupted to top: 0 */
+main#top {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+/* 1.5 Stacking Hierarchy: Electric Rail (35) < Green Marquee Ribbon (45) < Header (90) < Cursor (100) */
+.cursor-layer {
+  pointer-events: none !important;
+  z-index: 100 !important;
+}
+
+@media (min-width: 900px) {
+  .orb-rail-layer,
+  .section-rail {
+    z-index: 35 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* 2. Full-Bleed 3-Zone Header Shell (left: 0 to right: 0) */
+#site-nav.site-header.nav-arch-bar {
   --nav-accent: #E59838;
   --nav-accent-glow: rgba(229, 152, 56, 0.72);
   position: fixed !important;
   top: 0 !important;
-  left: 50% !important;
-  transform: translate3d(-50%, 0, 0) !important;
-  translate: none !important;
+  left: 0 !important;
+  right: 0 !important;
   width: 100% !important;
-  max-width: 100% !important;
-  height: 70px !important;
-  padding: 0 48px 0 72px !important;
+  max-width: none !important;
+  height: 76px !important;
+  padding: 0 36px 0 72px !important;
+  transform: none !important;
+  translate: none !important;
+  animation: none !important;
   display: grid !important;
   grid-template-columns: 1fr auto 1fr !important;
   align-items: center !important;
-  gap: 18px !important;
-  z-index: 120 !important;
+  gap: 20px !important;
+  z-index: 90 !important;
+  isolation: isolate;
+  pointer-events: auto !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 1px solid transparent !important;
   border-radius: 0 !important;
-  border: 0 !important;
-  border-bottom: 1px solid rgba(243, 239, 230, 0.06) !important;
-  background: rgba(11, 13, 12, 0.42) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
   box-shadow: none !important;
   color: #F3EFE6 !important;
   transition:
-    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    max-width 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    top 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    padding 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 300ms ease,
-    background-color 300ms ease,
-    border-color 300ms ease,
-    box-shadow 300ms ease !important;
-  will-change: transform, width, top, background-color;
+    background-color 250ms ease,
+    border-color 250ms ease,
+    backdrop-filter 250ms ease !important;
 }
 
-#site-nav.site-header.nav-console[data-zone="emerald"] {
+@media (min-width: 1024px) {
+  #site-nav.site-header.nav-arch-bar {
+    padding: 0 48px 0 72px !important;
+  }
+}
+
+/* Dynamic Section Zone Accent */
+#site-nav.site-header.nav-arch-bar[data-zone="emerald"] {
   --nav-accent: #4ADE80;
   --nav-accent-glow: rgba(74, 222, 128, 0.72);
 }
 
-/* Floating Recessed Hardware Console State (scrollY >= 40px) */
-#site-nav.site-header.nav-console.is-console-floating {
-  top: 12px !important;
-  width: min(920px, calc(100% - 32px)) !important;
-  max-width: 920px !important;
-  height: 54px !important;
-  padding: 0 20px !important;
-  border-radius: 6px !important;
-  background: rgba(16, 15, 13, 0.86) !important;
-  backdrop-filter: blur(12px) saturate(135%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
-  border: 1px solid rgba(243, 239, 230, 0.1) !important;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(243, 239, 230, 0.06) !important;
+/* Scrolled Full-Bleed Frosted Obsidian Glass State (scrollY >= 24px) */
+#site-nav.site-header.nav-arch-bar.is-nav-scrolled {
+  background: rgba(11, 13, 12, 0.78) !important;
+  background-color: rgba(11, 13, 12, 0.78) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(243, 239, 230, 0.08) !important;
 }
 
-/* Corner Registration Marks (+) visible in Floating Console Mode */
-.nav-reg {
+/* Crisp Corner Registration Ticks (+) on Scrolled Bottom Hairline */
+#site-nav .nav-reg {
   position: absolute;
-  font: 600 9px/1 var(--mono);
-  color: rgba(243, 239, 230, 0.24);
+  bottom: -6px;
+  font: 600 11px/1 var(--mono);
+  color: rgba(243, 239, 230, 0.44);
   pointer-events: none;
   user-select: none;
   opacity: 0;
-  transition: opacity 240ms ease;
+  transition: opacity 250ms ease, color 250ms ease;
 }
-.nav-reg--tl { top: 2px; left: 4px; }
-.nav-reg--tr { top: 2px; right: 4px; }
-.nav-reg--bl { bottom: 2px; left: 4px; }
-.nav-reg--br { bottom: 2px; right: 4px; }
 
-#site-nav.is-console-floating .nav-reg {
+#site-nav .nav-reg--bl {
+  left: 60px;
+}
+
+#site-nav .nav-reg--br {
+  right: 12px;
+}
+
+#site-nav.is-nav-scrolled .nav-reg {
   opacity: 1;
 }
 
-/* Left Brand Mark — Tactile Mechanical Keycap + Pulsing Pixel Square */
-#site-nav .nav-brand-key {
+/* Shared Zone Wrappers */
+#site-nav .nav-zone {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+#site-nav .nav-zone--left {
   justify-self: start;
+}
+
+#site-nav .nav-zone--right {
+  justify-self: end;
+  gap: 12px;
+}
+
+/* ============================================================================
+   Zone A (Left): Brand Stamp (KELVIN.DEV + 7px Square Pixel LED)
+   ============================================================================ */
+#site-nav .nav-brand {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 8px !important;
-  padding: 6px 10px !important;
-  border-radius: 4px;
-  border: 1px solid rgba(243, 239, 230, 0.1);
-  background: rgba(24, 21, 18, 0.45);
-  box-shadow: inset 0 -1.5px 0 rgba(0, 0, 0, 0.5);
+  gap: 10px !important;
+  padding: 10px 12px;
+  margin-left: -12px;
   text-decoration: none;
-  font: 700 13.5px/1 var(--mono) !important;
-  letter-spacing: 0.1em !important;
+  font: 700 15px/1 var(--mono) !important;
+  letter-spacing: 0.14em !important;
   color: #F3EFE6 !important;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto !important;
 }
 
-#site-nav .nav-brand-key:hover {
-  border-color: rgba(243, 239, 230, 0.28);
-  background: rgba(34, 30, 26, 0.72);
-  transform: translate3d(0, -1px, 0);
+#site-nav .nav-brand-text,
+#site-nav .nav-brand-led {
+  pointer-events: none !important;
 }
 
-#site-nav .nav-brand-key .wordmark-dot {
+#site-nav .nav-brand:focus-visible {
+  outline: 2px solid var(--nav-accent) !important;
+  outline-offset: 5px !important;
+  border-radius: 2px;
+}
+
+#site-nav .nav-brand .wordmark-dot {
   color: var(--nav-accent) !important;
-  transition: color 260ms ease;
+  transition: color 240ms ease;
 }
 
-#site-nav .nav-brand-key .mark-square {
-  width: 7px !important;
-  height: 7px !important;
-  margin-left: 0 !important;
-  border-radius: 1px !important;
-  background: var(--nav-accent) !important;
-  box-shadow: 0 0 8px var(--nav-accent-glow);
-  transition: background-color 260ms ease, box-shadow 260ms ease, transform 180ms ease;
+#site-nav .nav-brand-led {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--nav-accent);
+  box-shadow: 0 0 10px var(--nav-accent-glow);
+  flex: none;
+  transition: background-color 240ms ease, box-shadow 240ms ease, transform 180ms ease;
 }
 
-#site-nav .nav-brand-key:hover .mark-square {
-  animation: navPixelPulse 480ms ease;
+#site-nav .nav-brand:hover .nav-brand-led {
+  transform: scale(1.18);
 }
 
-@keyframes navPixelPulse {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.42); }
-  100% { transform: scale(1); }
+#site-nav .nav-brand-led.is-flashing {
+  animation: brandPixelFlash 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Center Navigation Links — 01 SERVICES · 02 WORK · 03 ABOUT · 04 CONTACT */
-#site-nav .main-nav {
+@keyframes brandPixelFlash {
+  0% {
+    transform: scale(1);
+    background: #FFFFFF;
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.95), 0 0 28px var(--nav-accent-glow);
+  }
+  45% {
+    transform: scale(1.65);
+    background: #FFFFFF;
+    box-shadow: 0 0 22px var(--nav-accent-glow);
+  }
+  100% {
+    transform: scale(1);
+    background: var(--nav-accent);
+    box-shadow: 0 0 10px var(--nav-accent-glow);
+  }
+}
+
+/* ============================================================================
+   Zone B (Center): 4 Split-Flap Links + Sliding 3-Step Pixel Notch
+   ============================================================================ */
+#site-nav .main-nav.nav-zone--center {
+  position: relative !important;
   justify-self: center;
   display: flex !important;
   align-items: center !important;
-  gap: clamp(18px, 2.2vw, 32px) !important;
+  justify-content: center !important;
+  height: 76px;
+  gap: 12px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  pointer-events: auto !important;
 }
 
-#site-nav.is-console-floating .main-nav {
-  gap: 20px !important;
+@media (min-width: 1024px) {
+  #site-nav .main-nav.nav-zone--center {
+    gap: 20px !important;
+  }
 }
 
-#site-nav .main-nav a.nav-item {
+#site-nav .nav-flap-link {
   position: relative;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 10px 12px !important;
+  text-decoration: none;
+  color: inherit !important;
+  cursor: pointer;
+  pointer-events: auto !important;
+}
+
+#site-nav .nav-flap-link::after {
+  display: none !important;
+}
+
+#site-nav .nav-flap-link:focus-visible {
+  outline: 2px solid var(--nav-accent) !important;
+  outline-offset: 5px !important;
+  border-radius: 2px;
+}
+
+/* Mechanical Split-Flap Overflow Slot (h-[20px]) */
+#site-nav .flap-slot {
+  position: relative;
+  display: inline-block;
+  height: 20px;
+  line-height: 20px;
+  overflow: hidden;
+  vertical-align: middle;
+  pointer-events: none !important;
+}
+
+#site-nav .flap-face {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 2px;
-  text-decoration: none;
-  font: 600 11px/1 var(--mono) !important;
+  gap: 7px;
+  height: 20px;
+  line-height: 20px;
+  font: 600 13px/20px var(--mono) !important;
   letter-spacing: 0.12em !important;
-  color: #9C9488 !important;
-  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
-  transition: color 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+  pointer-events: none !important;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease;
   will-change: transform;
 }
 
-#site-nav .main-nav a.nav-item small {
-  font: 600 9.5px/1 var(--mono);
-  color: rgba(156, 148, 136, 0.58);
-  transition: color 160ms ease;
+@media (min-width: 1024px) {
+  #site-nav .flap-face {
+    font-size: 13.5px !important;
+  }
 }
 
-#site-nav .main-nav a.nav-item span {
-  display: inline-block;
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+#site-nav .flap-face small {
+  font: 600 11.5px/20px var(--mono) !important;
+  letter-spacing: 0.08em !important;
+  transition: color 180ms ease;
 }
 
-#site-nav .main-nav a.nav-item:hover span {
-  transform: translate3d(0, -1px, 0);
+#site-nav .flap-face--default {
+  color: rgba(243, 239, 230, 0.72);
+  transform: translate3d(0, 0%, 0);
 }
 
-/* Mechanical expanding underline on hover & active */
-#site-nav .main-nav a.nav-item::after {
-  content: "";
+#site-nav .flap-face--default small {
+  color: rgba(243, 239, 230, 0.42);
+}
+
+#site-nav .flap-face--accent {
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1.5px;
-  background: var(--nav-accent) !important;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease;
+  top: 0;
+  color: var(--nav-accent);
+  transform: translate3d(0, 100%, 0);
 }
 
-#site-nav .main-nav a.nav-item:hover::after,
-#site-nav .main-nav a.nav-item.is-active::after {
-  transform: scaleX(1);
+#site-nav .flap-face--accent small {
+  color: #F3EFE6;
 }
 
-/* 4px Active Section Status LED Dot */
-#site-nav .nav-led {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: rgba(156, 148, 136, 0.24);
-  transition: background-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+/* Split-Flap Roll on Hover / Focus */
+#site-nav .nav-flap-link:hover .flap-face--default,
+#site-nav .nav-flap-link:focus-visible .flap-face--default {
+  transform: translate3d(0, -100%, 0);
 }
 
-#site-nav .main-nav a.nav-item:hover,
-#site-nav .main-nav a.nav-item:focus-visible,
-#site-nav .main-nav a.nav-item.is-active {
-  color: #F3EFE6 !important;
+#site-nav .nav-flap-link:hover .flap-face--accent,
+#site-nav .nav-flap-link:focus-visible .flap-face--accent {
+  transform: translate3d(0, 0%, 0);
 }
 
-#site-nav .main-nav a.nav-item.is-active small {
-  color: var(--nav-accent) !important;
+/* Active Section Highlight */
+#site-nav .nav-flap-link.is-nav-active .flap-face--default {
+  color: #F3EFE6;
 }
 
-#site-nav .main-nav a.nav-item.is-active .nav-led {
-  background: var(--nav-accent);
-  box-shadow: 0 0 8px var(--nav-accent-glow);
-  transform: scale(1.25);
+#site-nav .nav-flap-link.is-nav-active .flap-face--default small {
+  color: var(--nav-accent);
 }
 
-/* Right Telemetry Status Pill — BDG Live Time + OPEN FOR WORK */
-#site-nav .nav-telemetry-pill {
-  justify-self: end;
+/* Sliding 3-Step Pixel Staircase Notch (28px x 6px SVG) */
+#site-nav .nav-pixel-notch {
+  position: absolute;
+  left: 0;
+  bottom: 9px;
+  width: 28px;
+  height: 6px;
+  display: block;
+  color: var(--nav-accent);
+  pointer-events: none !important;
+  opacity: 0;
+  transform: translate3d(calc(var(--notch-center, 0px) - 14px), 0, 0);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    color 240ms ease;
+  filter: drop-shadow(0 0 6px var(--nav-accent-glow));
+  will-change: transform;
+}
+
+#site-nav .nav-pixel-notch svg {
+  display: block;
+  width: 28px;
+  height: 6px;
+  pointer-events: none !important;
+}
+
+#site-nav .nav-pixel-notch.is-visible {
+  opacity: 1;
+}
+
+/* ============================================================================
+   Zone C (Right): Magnetic Availability & Live Clock Pill
+   ============================================================================ */
+#site-nav .nav-status-pill {
+  position: relative;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 8px !important;
-  padding: 6px 11px !important;
+  gap: 10px !important;
+  padding: 10px 14px !important;
   border-radius: 4px !important;
-  border: 1px solid rgba(74, 222, 128, 0.25) !important;
-  background: rgba(14, 20, 17, 0.65) !important;
+  border: 1px solid rgba(74, 222, 128, 0.28) !important;
+  background: rgba(74, 222, 128, 0.05) !important;
+  color: #E7EFEA !important;
   text-decoration: none;
-  font: 600 10px/1 var(--mono) !important;
-  letter-spacing: 0.08em !important;
-  color: #D7DED9 !important;
+  font: 600 12px/18px var(--mono) !important;
+  letter-spacing: 0.1em !important;
   white-space: nowrap;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  cursor: pointer;
+  pointer-events: auto !important;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 200ms ease !important;
+  will-change: transform;
 }
 
-#site-nav .nav-telemetry-pill:hover {
-  border-color: rgba(74, 222, 128, 0.6) !important;
-  background: rgba(20, 32, 26, 0.85) !important;
-  color: #F3EFE6 !important;
-  transform: translate3d(0, -1px, 0);
+#site-nav .nav-status-pill:hover,
+#site-nav .nav-status-pill:focus-visible {
+  border-color: rgba(74, 222, 128, 0.56) !important;
+  background: rgba(74, 222, 128, 0.1) !important;
+  box-shadow: 0 6px 20px rgba(74, 222, 128, 0.14) !important;
 }
 
-#site-nav .nav-telemetry-pill .status-led {
+#site-nav .nav-status-pill:focus-visible {
+  outline: 2px solid #4ADE80 !important;
+  outline-offset: 3px !important;
+}
+
+#site-nav .nav-status-pill .status-led {
   position: relative;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #4ADE80 !important;
-  box-shadow: 0 0 8px rgba(74, 222, 128, 0.85) !important;
+  box-shadow: 0 0 9px rgba(74, 222, 128, 0.85) !important;
   flex: none;
 }
 
-#site-nav .nav-telemetry-pill .status-led::after {
+#site-nav .nav-status-pill .status-led::after {
   content: "";
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 1px solid rgba(74, 222, 128, 0.7);
+  border: 1px solid rgba(74, 222, 128, 0.72);
   animation: availabilityRing 2.4s ease-out infinite;
 }
 
-#site-nav .nav-bdg-time {
-  color: #9C9488;
+/* Split-Flap Slot for Availability <-> Bandung Live Clock */
+#site-nav .status-flap-slot,
+#site-nav .nav-status-pill .status-led,
+#site-nav .status-face {
+  pointer-events: none !important;
 }
 
-#site-nav .nav-pill-sep {
-  opacity: 0.35;
+#site-nav .status-flap-slot {
+  position: relative;
+  display: inline-grid;
+  height: 18px;
+  line-height: 18px;
+  overflow: hidden;
+  align-items: center;
 }
 
-#site-nav .nav-pill-state {
+#site-nav .status-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  line-height: 18px;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  will-change: transform;
+}
+
+#site-nav .status-face--default {
+  color: #E7EFEA;
+  transform: translate3d(0, 0%, 0);
+}
+
+#site-nav .status-face--default b {
   color: #4ADE80;
   font-weight: 700;
 }
 
-/* Keep floating 920px console super crisp without crowding */
-#site-nav.is-console-floating .nav-pill-sep,
-#site-nav.is-console-floating .nav-pill-state {
-  display: none;
+#site-nav .status-face--clock {
+  color: #4ADE80;
+  font-variant-numeric: tabular-nums;
+  transform: translate3d(0, 100%, 0);
 }
 
-/* Mobile Hardware Menu Toggle Button (< 768px) */
-#site-nav .nav-mobile-btn {
+#site-nav .nav-status-pill:hover .status-face--default,
+#site-nav .nav-status-pill:focus-visible .status-face--default {
+  transform: translate3d(0, -100%, 0);
+}
+
+#site-nav .nav-status-pill:hover .status-face--clock,
+#site-nav .nav-status-pill:focus-visible .status-face--clock {
+  transform: translate3d(0, 0%, 0);
+}
+
+/* Mobile Menu Trigger Hidden on Desktop */
+#site-nav .nav-mobile-trigger {
   display: none !important;
 }
 
-@media (max-width: 1023px) {
-  #site-nav.site-header.nav-console {
-    padding: 0 24px !important;
+/* ============================================================================
+   Responsive Breakpoints
+   ============================================================================ */
+
+/* Mid-width desktop / tablet tuning to prevent crowding before mobile breakpoint */
+@media (max-width: 1180px) and (min-width: 768px) {
+  #site-nav.site-header.nav-arch-bar {
+    padding: 0 24px 0 72px !important;
+    gap: 14px !important;
   }
-  #site-nav .nav-pill-sep,
-  #site-nav .nav-pill-state {
-    display: none;
+  #site-nav .main-nav.nav-zone--center {
+    gap: 6px !important;
+  }
+  #site-nav .nav-flap-link {
+    padding: 10px 8px !important;
+  }
+  #site-nav .flap-face {
+    font-size: 12px !important;
+    letter-spacing: 0.1em !important;
+  }
+  #site-nav .nav-status-pill {
+    padding: 7px 12px !important;
+    font-size: 11px !important;
   }
 }
 
+/* Below 900px the left electric scroll ruler hides, so use symmetric horizontal padding */
+@media (max-width: 899px) {
+  #site-nav.site-header.nav-arch-bar {
+    left: 0 !important;
+    padding: 0 24px !important;
+  }
+  #site-nav .nav-reg--bl {
+    left: 12px;
+  }
+}
+
+/* Mobile (< 768px): 64px Transparent-to-Obsidian Top Bar + [ MENU ≡ ] */
 @media (max-width: 767px) {
-  #site-nav.site-header.nav-console {
+  #site-nav.site-header.nav-arch-bar {
+    left: 0 !important;
+    right: 0 !important;
+    height: 64px !important;
+    padding: 0 20px !important;
     grid-template-columns: 1fr auto !important;
-    height: 60px !important;
-    padding: 0 16px !important;
   }
-  #site-nav.site-header.nav-console.is-console-floating {
-    top: 10px !important;
-    width: calc(100% - 24px) !important;
-    height: 52px !important;
-    padding: 0 14px !important;
+
+  #site-nav .nav-brand {
+    font-size: 14px !important;
   }
-  #site-nav .main-nav,
-  #site-nav .nav-telemetry-pill {
+
+  #site-nav .main-nav.nav-zone--center,
+  #site-nav .nav-status-pill {
     display: none !important;
   }
-  #site-nav .nav-mobile-btn {
+
+  #site-nav .nav-mobile-trigger {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     width: auto !important;
-    height: 34px !important;
-    padding: 0 11px !important;
+    height: 38px !important;
+    padding: 0 14px !important;
     border-radius: 4px !important;
     border: 1px solid rgba(243, 239, 230, 0.2) !important;
-    background: rgba(24, 21, 18, 0.85) !important;
+    background: rgba(11, 13, 12, 0.52) !important;
     color: #F3EFE6 !important;
-    font: 700 10.5px/1 var(--mono) !important;
-    letter-spacing: 0.1em !important;
+    font: 700 12px/1 var(--mono) !important;
+    letter-spacing: 0.12em !important;
     cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease !important;
   }
-  #site-nav .nav-mobile-btn span {
+
+  #site-nav .nav-mobile-trigger span {
     position: static !important;
     width: auto !important;
     height: auto !important;
@@ -334,72 +549,193 @@
     transform: none !important;
     margin: 0 !important;
   }
-  #site-nav .nav-mobile-btn .mob-btn-close {
+
+  #site-nav .nav-mobile-trigger .mob-btn-close {
     display: none !important;
   }
-  body.menu-open #site-nav .nav-mobile-btn {
-    border-color: #E59838 !important;
+
+  body.menu-open #site-nav .nav-mobile-trigger {
+    border-color: rgba(229, 152, 56, 0.55) !important;
+    background: rgba(229, 152, 56, 0.1) !important;
     color: #E59838 !important;
   }
-  body.menu-open #site-nav .nav-mobile-btn .mob-btn-open {
+
+  body.menu-open #site-nav .nav-mobile-trigger .mob-btn-open {
     display: none !important;
   }
-  body.menu-open #site-nav .nav-mobile-btn .mob-btn-close {
+
+  body.menu-open #site-nav .nav-mobile-trigger .mob-btn-close {
     display: inline !important;
   }
 }
 
-/* Full-Screen Dark-Espresso Mobile Drawer (#181512) */
+/* ============================================================================
+   Full-Screen Tactile Drawer with Large Split-Flap Section Links (01-04)
+   ============================================================================ */
 .menu-overlay.nav-drawer {
-  background: #181512 !important;
-  background-image: radial-gradient(rgba(243, 239, 230, 0.06) 1.25px, transparent 1.25px) !important;
+  background: #0E100F !important;
+  background-image:
+    linear-gradient(rgba(243, 239, 230, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243, 239, 230, 0.03) 1px, transparent 1px) !important;
   background-size: 28px 28px !important;
   color: #F3EFE6 !important;
   top: 0 !important;
   padding-top: 96px !important;
-  z-index: 115 !important;
+  z-index: 89 !important;
 }
 
 .menu-overlay.nav-drawer .menu-overlay-links > a {
-  border-color: rgba(243, 239, 230, 0.1) !important;
+  border: 1px solid rgba(243, 239, 230, 0.12) !important;
+  border-bottom: 3px solid #060706 !important;
+  border-radius: 6px !important;
+  background: rgba(20, 22, 21, 0.92) !important;
+  padding: 20px 22px !important;
+  margin-bottom: 12px !important;
   color: #F3EFE6 !important;
+  transition: border-color 180ms ease, background-color 180ms ease !important;
+}
+
+.menu-overlay.nav-drawer .menu-overlay-links > a:hover,
+.menu-overlay.nav-drawer .menu-overlay-links > a:focus-visible {
+  border-color: rgba(229, 152, 56, 0.45) !important;
+  background: rgba(28, 30, 28, 0.96) !important;
 }
 
 .menu-overlay.nav-drawer .menu-overlay-links > a small {
   color: #E59838 !important;
+  font: 700 13px/1 var(--mono) !important;
+  letter-spacing: 0.12em !important;
+}
+
+.drawer-flap-slot {
+  position: relative;
+  display: inline-block;
+  height: 1.2em;
+  line-height: 1.2em;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.drawer-flap-face {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2em;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.drawer-flap-face--default {
+  color: #F3EFE6;
+  transform: translate3d(0, 0%, 0);
+}
+
+.drawer-flap-face--accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #E59838;
+  transform: translate3d(0, 100%, 0);
+}
+
+.menu-overlay.nav-drawer .menu-overlay-links > a:hover .drawer-flap-face--default,
+.menu-overlay.nav-drawer .menu-overlay-links > a:focus-visible .drawer-flap-face--default {
+  transform: translate3d(0, -100%, 0);
+}
+
+.menu-overlay.nav-drawer .menu-overlay-links > a:hover .drawer-flap-face--accent,
+.menu-overlay.nav-drawer .menu-overlay-links > a:focus-visible .drawer-flap-face--accent {
+  transform: translate3d(0, 0%, 0);
 }
 
 .drawer-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
 .drawer-action-btn {
   display: inline-flex;
   align-items: center;
-  padding: 11px 16px;
-  border-radius: 5px;
-  border: 1px solid #3A3127;
-  background: #221D18;
-  color: #E59838 !important;
-  font: 700 11px/1 var(--mono);
+  padding: 12px 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(74, 222, 128, 0.32);
+  background: rgba(74, 222, 128, 0.06);
+  color: #4ADE80 !important;
+  font: 700 11.5px/1 var(--mono);
   letter-spacing: 0.1em;
   text-decoration: none;
 }
 
-.drawer-action-btn:hover {
-  border-color: #E59838;
-  background: #2B241E;
+.drawer-action-btn:hover,
+.drawer-action-btn:focus-visible {
+  border-color: rgba(74, 222, 128, 0.65);
+  background: rgba(74, 222, 128, 0.12);
 }
 
+/* ============================================================================
+   Reduced Motion Accessibility
+   ============================================================================ */
 @media (prefers-reduced-motion: reduce) {
-  #site-nav.site-header.nav-console,
-  #site-nav .main-nav a.nav-item {
+  #site-nav.site-header.nav-arch-bar,
+  #site-nav .nav-reg,
+  #site-nav .nav-brand-led,
+  #site-nav .flap-face,
+  #site-nav .nav-pixel-notch,
+  #site-nav .nav-status-pill,
+  #site-nav .status-face,
+  .drawer-flap-face {
     transition: none !important;
-  }
-  #site-nav .nav-telemetry-pill .status-led::after {
     animation: none !important;
+  }
+
+  #site-nav .nav-status-pill .status-led::after {
+    animation: none !important;
+  }
+
+  /* Disable vertical flap roll while preserving crisp accent color & clock hover */
+  #site-nav .nav-flap-link:hover .flap-face--default,
+  #site-nav .nav-flap-link:focus-visible .flap-face--default {
+    transform: none !important;
+    color: var(--nav-accent);
+  }
+
+  #site-nav .nav-flap-link:hover .flap-face--default small,
+  #site-nav .nav-flap-link:focus-visible .flap-face--default small {
+    color: #F3EFE6;
+  }
+
+  #site-nav .flap-face--accent,
+  .drawer-flap-face--accent {
+    display: none !important;
+  }
+
+  .menu-overlay.nav-drawer .menu-overlay-links > a:hover .drawer-flap-face--default,
+  .menu-overlay.nav-drawer .menu-overlay-links > a:focus-visible .drawer-flap-face--default {
+    transform: none !important;
+    color: #E59838;
+  }
+
+  #site-nav .nav-status-pill {
+    transform: none !important;
+  }
+
+  #site-nav .status-face--clock {
+    transform: none !important;
+    opacity: 0;
+  }
+
+  #site-nav .nav-status-pill:hover .status-face--default,
+  #site-nav .nav-status-pill:focus-visible .status-face--default {
+    transform: none !important;
+    opacity: 0;
+  }
+
+  #site-nav .nav-status-pill:hover .status-face--clock,
+  #site-nav .nav-status-pill:focus-visible .status-face--clock {
+    transform: none !important;
+    opacity: 1;
   }
 }

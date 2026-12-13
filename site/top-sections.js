@@ -160,8 +160,8 @@
 
   const anchors = [
     { section: document.querySelector('#top .hero') || document.querySelector('.hero'), eyebrow: document.querySelector('.hero .eyebrow'), heading: document.querySelector('.hero .hero-title') },
-    { section: document.querySelector('#services'), eyebrow: document.querySelector('#services .section-kicker'), heading: document.querySelector('#services .manifesto-title') },
-    { section: document.querySelector('#work'), eyebrow: document.querySelector('#work .section-kicker'), heading: document.querySelector('#work .work-title'), isOverheadPcb: true },
+    { section: document.querySelector('#services'), eyebrow: document.querySelector('#services .section-kicker'), heading: document.querySelector('#services .manifesto-title'), isOverheadPcb: true, pcbKey: 'services' },
+    { section: document.querySelector('#work'), eyebrow: document.querySelector('#work .section-kicker'), heading: document.querySelector('#work .work-title'), isOverheadPcb: true, pcbKey: 'work' },
     { section: document.querySelector('#about'), eyebrow: document.querySelector('#about .section-kicker'), heading: document.querySelector('#about .about-heading') },
     { section: document.querySelector('.tech-stack'), eyebrow: document.querySelector('.tech-stack .orbital-eyebrow'), heading: document.querySelector('.tech-stack .tech-stack-title'), isToolsTerminus: true },
     { section: document.querySelector('#contact'), eyebrow: document.querySelector('#contact .contact-top'), heading: document.querySelector('#contact .footer-headline'), noRailCheckpoint: true },
@@ -232,6 +232,7 @@
         h.classList.add('is-radial-fill');
         const svg = document.createElementNS(svgNS, 'svg');
         svg.setAttribute('class', 'orb-pcb-trace');
+        if (a.pcbKey) svg.setAttribute('data-pcb-key', a.pcbKey);
         svg.setAttribute('aria-hidden', 'true');
         const track = document.createElementNS(svgNS, 'path');
         track.setAttribute('class', 'pcb-track');
@@ -259,7 +260,7 @@
       pcb?.svg.classList.add('is-energized');
     }
 
-    return { ...a, idx, cp, beam, pcb, y: 0, beamW: 80, ignited: reduced.matches || window.innerWidth < 900 };
+    return { ...a, idx, cp, beam, pcb, y: 0, beamW: 80, fillTimer: 0, ignited: reduced.matches || window.innerWidth < 900 };
   });
 
   if ((reduced.matches || window.innerWidth < 900) && toolsSection) {
@@ -387,6 +388,12 @@
     conduitSvg.classList.remove('is-powered');
     conduitTrace.style.strokeDashoffset = `${conduitLen.toFixed(1)}`;
     orb.style.opacity = '1';
+    const toolsItem = items.find(i => i.isToolsTerminus);
+    if (toolsItem && toolsItem.ignited) {
+      toolsItem.ignited = false;
+      toolsItem.eyebrow?.classList.remove('is-orb-illuminated');
+      toolsItem.heading.classList.remove('is-title-filled');
+    }
   };
 
   const stepConduitTravel = (now) => {
@@ -423,6 +430,25 @@
     conduitRaf = requestAnimationFrame(stepConduitTravel);
   };
 
+  const deigniteSection = item => {
+    if (!item.ignited) return;
+    item.ignited = false;
+    if (item.fillTimer) {
+      clearTimeout(item.fillTimer);
+      item.fillTimer = 0;
+    }
+    item.cp?.classList.remove('is-ignited', 'is-sparking');
+    item.eyebrow?.classList.remove('is-orb-illuminated');
+    item.heading.classList.remove('is-title-filled');
+    if (item.beam) {
+      item.beam.classList.remove('is-firing');
+    }
+    if (item.pcb) {
+      item.pcb.svg.classList.remove('is-energized');
+      item.pcb.surge.style.strokeDashoffset = `${item.pcb.len.toFixed(1)}`;
+    }
+  };
+
   const igniteSection = item => {
     if (item.ignited) return;
     if (item.pcb) measureCheckpoints();
@@ -440,10 +466,12 @@
       void item.pcb.surge.getBoundingClientRect();
       item.pcb.svg.classList.add('is-energized');
       item.pcb.surge.style.strokeDashoffset = '0';
-      setTimeout(() => {
+      if (item.fillTimer) clearTimeout(item.fillTimer);
+      item.fillTimer = setTimeout(() => {
+        if (!item.ignited) return;
         if (item.eyebrow) item.eyebrow.classList.add('is-orb-illuminated');
         item.heading.classList.add('is-title-filled');
-      }, 420);
+      }, 380);
       return;
     }
 
@@ -453,18 +481,23 @@
       item.beam.classList.add('is-firing');
     }
 
-    setTimeout(() => {
+    if (item.fillTimer) clearTimeout(item.fillTimer);
+    item.fillTimer = setTimeout(() => {
+      if (!item.ignited) return;
       item.heading.classList.add('is-title-filled');
-    }, 320);
+    }, 300);
   };
 
-  // Reveal Contact headline cleanly via IntersectionObserver since the left rail terminates at #tools
+  // Bidirectional reveal for Contact headline via IntersectionObserver (re-triggers on re-entry)
   const contactItem = items.find(i => i.noRailCheckpoint);
-  if (contactItem && !contactItem.ignited && 'IntersectionObserver' in window) {
+  if (contactItem && 'IntersectionObserver' in window) {
     const contactObs = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) {
+      const entry = entries[0];
+      if (!entry) return;
+      if (entry.isIntersecting) {
         igniteSection(contactItem);
-        contactObs.disconnect();
+      } else if (entry.boundingClientRect.top > 0) {
+        deigniteSection(contactItem);
       }
     }, { threshold: 0.15 });
     contactObs.observe(contactItem.section);
@@ -516,9 +549,11 @@
     }
 
     items.forEach((item, idx) => {
-      if (idx === 0 || item.ignited || item.noRailCheckpoint || item.isToolsTerminus) return;
-      if (orbY >= item.y - 4) {
+      if (idx === 0 || item.noRailCheckpoint || item.isToolsTerminus) return;
+      if (!item.ignited && orbY >= item.y - 4) {
         igniteSection(item);
+      } else if (item.ignited && orbY < item.y - 18) {
+        deigniteSection(item);
       }
     });
 

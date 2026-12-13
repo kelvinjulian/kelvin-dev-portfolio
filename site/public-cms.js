@@ -110,6 +110,7 @@
         image.src = coverUrl;
         image.alt = `${project.title || 'Project'} preview`;
         image.loading = 'lazy';
+        image.decoding = 'async';
         visual.append(image);
       }
     }
@@ -146,6 +147,7 @@
       image.src = coverUrl;
       image.alt = `${project.title || 'Project'} preview`;
       image.loading = 'lazy';
+      image.decoding = 'async';
       visual.append(image);
     } else {
       const art = element('div', 'cms-project-art');
@@ -213,7 +215,9 @@
       if (!response.ok) throw new Error('Fallback data is unavailable.');
       return await response.json();
     } catch {
-      return null;
+      return window.PORTFOLIO_DEFAULTS
+        ? { projects: window.PORTFOLIO_DEFAULTS.projects, settings: window.PORTFOLIO_DEFAULTS.settings }
+        : null;
     }
   };
 

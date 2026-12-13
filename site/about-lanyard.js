@@ -212,7 +212,7 @@
       drag.lastX=event.clientX;drag.lastY=event.clientY;drag.time=now;render();
     }
     schedule();
-  });
+  }, { passive: true });
   card.addEventListener('pointerleave',()=>{if(!drag){targetX=targetY=0;schedule();}});
   const release=event=>{if(!drag||event.pointerId!==drag.id)return;suppressClick=drag.moved;drag=null;about.classList.remove('is-lanyard-dragging');targetX=targetY=0;schedule();};
   card.addEventListener('pointerup',release);card.addEventListener('pointercancel',event=>{release(event);suppressClick=false;});card.addEventListener('lostpointercapture',release);

@@ -201,7 +201,20 @@
       if (index === collected.length - 1) button.classList.add("is-new");
       tray.append(button);
     });
+    document.dispatchEvent(new CustomEvent("portfolio:capsules-updated", {
+      detail: { collected: collected.length, total: selected.length },
+    }));
   };
+  document.addEventListener("portfolio:capsules-unlock-all", () => {
+    const seen = new Set(collected.map((c) => c.name));
+    selected.forEach((entry) => {
+      if (!seen.has(entry.name)) collect(entry);
+    });
+    section.querySelector(".collector-wrap")?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "center" });
+  });
+  document.dispatchEvent(new CustomEvent("portfolio:capsules-updated", {
+    detail: { collected: collected.length, total: selected.length },
+  }));
   new ResizeObserver(moveIndicator).observe(
     section.querySelector(".capsule-filters"),
   );
