@@ -60,7 +60,44 @@
     renderCard(entry.item);
   };
   filters.forEach(button => button.addEventListener('click', () => { active = button.dataset.techFilter; filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button))); balls.forEach(({item,ball}) => ball.classList.toggle('is-dimmed', Boolean(active && item.category !== active))); updateMachine(); }));
-  control.addEventListener('click', () => { const pool = balls.filter(({item}) => !active || item.category === active); if (pool.length) dispense(pool[Math.floor(Math.random() * pool.length)]); });
+  const lever = section.querySelector('[data-lever]');
+  let leverPointer = null, suppressLeverClick = false, leverTimer = 0;
+  const setLever = value => lever.style.setProperty('--lever-pull', String(value));
+  const returnLever = () => { lever.classList.add('is-returning'); setLever(0); };
+  const triggerLever = animate => {
+    const pool = balls.filter(({item}) => !active || item.category === active);
+    if (!pool.length) return;
+    clearTimeout(leverTimer);
+    if (animate && !reduced) {
+      lever.classList.add('is-returning'); setLever(1);
+      leverTimer = setTimeout(() => { const remaining = balls.filter(({item}) => !active || item.category === active); if (remaining.length) dispense(remaining[Math.floor(Math.random() * remaining.length)]); returnLever(); }, 280);
+    } else { dispense(pool[Math.floor(Math.random() * pool.length)]); returnLever(); }
+  };
+  control.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || control.disabled) return;
+    clearTimeout(leverTimer); suppressLeverClick = false; lever.classList.remove('is-returning');
+    leverPointer = {id:event.pointerId, startY:event.clientY, moved:false};
+    control.setPointerCapture(event.pointerId);
+  });
+  control.addEventListener('pointermove', event => {
+    if (!leverPointer || event.pointerId !== leverPointer.id) return;
+    const distance = Math.max(0, event.clientY - leverPointer.startY);
+    if (distance > 5) leverPointer.moved = true;
+    setLever(Math.min(1, distance / 68));
+  });
+  const finishLever = event => {
+    if (!leverPointer || event.pointerId !== leverPointer.id) return;
+    const moved = leverPointer.moved; leverPointer = null;
+    if (event.type === 'pointerup' && moved) { suppressLeverClick = true; triggerLever(false); }
+    else if (event.type !== 'pointerup') returnLever();
+  };
+  control.addEventListener('pointerup', finishLever);
+  control.addEventListener('pointercancel', finishLever);
+  control.addEventListener('lostpointercapture', finishLever);
+  control.addEventListener('click', event => {
+    if (suppressLeverClick && event.detail !== 0) { suppressLeverClick = false; return; }
+    triggerLever(true);
+  });
   balls.forEach(entry => entry.ball.addEventListener('click', () => { if (!entry.ball.dataset.dragged) dispense(entry); delete entry.ball.dataset.dragged; }));
   updateMachine();
   section.querySelector('[data-stir]').addEventListener('click', () => physics?.stir());
