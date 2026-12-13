@@ -187,11 +187,10 @@
     heatContext.setTransform(dpr, 0, 0, dpr, 0, 0);
     heatContext.clearRect(0, 0, width, height);
     const columns = heatWeekCount;
-    const gap = width < 620 ? 2 : 3;
-    heatStepX = width / columns;
-    heatCellSize = Math.max(1, Math.min(14, heatStepX - Math.min(gap, heatStepX * .2), (height - gap * 6) / 7));
-    heatStepY = heatCellSize + gap;
-    heatOffsetX = (heatStepX - heatCellSize) / 2;
+    const gap = 4;
+    heatCellSize = Math.min(16, Math.max(1, (width - gap * (columns - 1)) / columns));
+    heatStepX = heatStepY = heatCellSize + gap;
+    heatOffsetX = 0;
     for (const cell of heatCells) {
       const x = cell.week * heatStepX + heatOffsetX, y = cell.day * heatStepY;
       let glow = 0;
@@ -220,7 +219,7 @@
   const renderHeatmap = (providedCounts = heatSourceCounts) => {
     if (!heatGrid || !heatMonths) return;
     if (providedCounts) heatSourceCounts = providedCounts;
-    const weeks = 52;
+    const weeks = Math.max(1, Math.floor((heatGrid.clientWidth + 4) / 20));
     heatWeekCount = weeks;
     heatGrid.style.setProperty('--heat-weeks', weeks);
     heatMonths.style.setProperty('--heat-weeks', weeks);
