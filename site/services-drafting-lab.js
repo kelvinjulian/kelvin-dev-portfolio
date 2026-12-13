@@ -63,91 +63,11 @@
   };
 
   /* ==========================================================================
-     0B. Crisp 16px Pixel Cursor & Active 130px Micro-Dot Proximity Glow
-         (Zero idle CPU; cursor always renders on top at z-index 10025)
+     0B. Crisp 16px Pixel Cursor Inside Section 02 (Pure Static CSS Micro-Dots)
+         (Zero background canvas overhead; cursor stays on top at z-index 10025)
      ========================================================================== */
   const svcCursor = section.querySelector('[data-services-cursor]');
-  const dotsCanvas = section.querySelector('[data-peg-dots-canvas]');
-  const dotsCtx = dotsCanvas?.getContext('2d');
-  let dotsW = 0, dotsH = 0, dotsDpr = 1;
-  let dotsRaf = 0;
-  let dotsLastMoveAt = 0;
-  let dotsPointerIn = false;
-  let dotsTargetX = -999, dotsTargetY = -999;
-  let dotsCurX = -999, dotsCurY = -999;
-  let dotsStrength = 0;
-  let dotsRect = null;
-  const DOT_SPACING = 32;
-  const DOT_RADIUS = 130;
-
-  const drawActivePegDots = () => {
-    if (!dotsCtx || !dotsW || !dotsH) return;
-    dotsCtx.clearRect(0, 0, dotsW, dotsH);
-    if (dotsStrength <= 0.01 || reduced.matches) return;
-
-    const minCol = Math.max(0, Math.floor((dotsCurX - DOT_RADIUS - 16) / DOT_SPACING));
-    const maxCol = Math.min(Math.ceil(dotsW / DOT_SPACING), Math.ceil((dotsCurX + DOT_RADIUS - 16) / DOT_SPACING));
-    const minRow = Math.max(0, Math.floor((dotsCurY - DOT_RADIUS - 16) / DOT_SPACING));
-    const maxRow = Math.min(Math.ceil(dotsH / DOT_SPACING), Math.ceil((dotsCurY + DOT_RADIUS - 16) / DOT_SPACING));
-
-    for (let r = minRow; r <= maxRow; r++) {
-      const cy = 16 + r * DOT_SPACING;
-      const dy = cy - dotsCurY;
-      for (let c = minCol; c <= maxCol; c++) {
-        const cx = 16 + c * DOT_SPACING;
-        const dx = cx - dotsCurX;
-        const dist = Math.hypot(dx, dy);
-        if (dist >= DOT_RADIUS) continue;
-
-        const t = (1 - dist / DOT_RADIUS) * dotsStrength;
-        const smooth = t * t * (3 - 2 * t);
-        const rad = 1.25 + smooth * 1.75;
-        const cr = Math.round(24 + (200 - 24) * smooth);
-        const cg = Math.round(22 + (109 - 22) * smooth);
-        const cb = Math.round(20 + (31 - 20) * smooth);
-        const alpha = 0.16 + smooth * 0.72;
-
-        dotsCtx.beginPath();
-        dotsCtx.arc(cx, cy, rad, 0, Math.PI * 2);
-        dotsCtx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`;
-        dotsCtx.fill();
-      }
-    }
-  };
-
-  const stepDots = (now) => {
-    dotsRaf = 0;
-    if (!inView || reduced.matches || document.hidden) return;
-    const targetStrength = dotsPointerIn ? 1 : 0;
-    const dx = dotsTargetX - dotsCurX;
-    const dy = dotsTargetY - dotsCurY;
-    dotsCurX += dx * 0.18;
-    dotsCurY += dy * 0.18;
-    dotsStrength += (targetStrength - dotsStrength) * 0.16;
-    drawActivePegDots();
-    const settled = Math.abs(dx) < 0.2 && Math.abs(dy) < 0.2 && Math.abs(targetStrength - dotsStrength) < 0.01;
-    if (!(now - dotsLastMoveAt > 500 && settled)) {
-      dotsRaf = requestAnimationFrame(stepDots);
-    }
-  };
-
-  const wakeDots = () => {
-    dotsLastMoveAt = performance.now();
-    if (!dotsRaf && inView && !reduced.matches) {
-      dotsRaf = requestAnimationFrame(stepDots);
-    }
-  };
-
-  const resizeDots = () => {
-    if (!dotsCanvas || !dotsCtx) return;
-    dotsDpr = Math.min(window.devicePixelRatio || 1, 2);
-    dotsW = Math.max(1, Math.round(section.clientWidth));
-    dotsH = Math.max(1, Math.round(section.clientHeight));
-    dotsCanvas.width = Math.round(dotsW * dotsDpr);
-    dotsCanvas.height = Math.round(dotsH * dotsDpr);
-    dotsCtx.setTransform(dotsDpr, 0, 0, dotsDpr, 0, 0);
-    drawActivePegDots();
-  };
+  let sectionRectCache = null;
 
   if (finePointer.matches && !reduced.matches) {
     window.addEventListener('pointermove', (e) => {
@@ -156,27 +76,18 @@
         svcCursor?.classList.remove('is-visible');
         return;
       }
-      const r = dotsRect || section.getBoundingClientRect();
+      const r = sectionRectCache || section.getBoundingClientRect();
       const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       document.body.classList.toggle('is-services-cursor', inside);
       svcCursor?.classList.toggle('is-visible', inside);
-      if (inside) {
-        if (svcCursor) svcCursor.style.transform = `translate3d(${e.clientX.toFixed(1)}px, ${e.clientY.toFixed(1)}px, 0)`;
-        dotsPointerIn = true;
-        dotsTargetX = e.clientX - r.left;
-        dotsTargetY = e.clientY - r.top;
-        if (dotsCurX < -500) { dotsCurX = dotsTargetX; dotsCurY = dotsTargetY; }
-        wakeDots();
-      } else if (dotsPointerIn) {
-        dotsPointerIn = false;
-        wakeDots();
+      if (inside && svcCursor) {
+        svcCursor.style.transform = `translate3d(${e.clientX.toFixed(1)}px, ${e.clientY.toFixed(1)}px, 0)`;
       }
     }, { passive: true });
 
     document.addEventListener('mouseleave', () => {
       document.body.classList.remove('is-services-cursor');
       svcCursor?.classList.remove('is-visible');
-      dotsPointerIn = false;
     });
   }
 
@@ -184,7 +95,7 @@
      1. Adaptive Left Scroll Ruler Detection
      ========================================================================== */
   const syncLightChrome = () => {
-    dotsRect = null;
+    sectionRectCache = null;
     const r = section.getBoundingClientRect();
     const midY = (window.innerHeight || 900) * 0.48;
     document.body.classList.toggle('is-services-light', r.top <= midY && r.bottom >= midY);
@@ -284,6 +195,8 @@
 
   /* ==========================================================================
      4. Elastic String Dividers + GPU-Only Magnetic CTA & 3D Stage Tilt
+        Proximity deflection within 90px (max ±14px) + damped spring release
+        (stiffness 0.18, damping 0.78), auto-sleeping when settled (vel < 0.05)
      ========================================================================== */
   const selectorEl = section.querySelector('.services-selector');
   const dividerEls = [...section.querySelectorAll('[data-elastic-divider]')];
@@ -291,27 +204,36 @@
     canvas,
     ctx: canvas.getContext('2d'),
     w: 1,
-    h: 28,
+    h: 36,
     offsetMidY: 0,
     cx: 0.5,
+    targetCx: 0.5,
     y: 0,
+    targetY: 0,
     vy: 0,
     flash: 0,
   }));
 
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let stringRaf = 0;
+  const STRING_PROXIMITY = 90;
+  const STRING_MAX_DEFLECT = 14;
+  const STRING_STIFFNESS = 0.18;
+  const STRING_DAMPING = 0.78;
 
   const drawString = (s) => {
     if (!s.ctx || !s.w) return;
     s.ctx.clearRect(0, 0, s.w, s.h);
     const midY = s.h * 0.5;
+    const clampedY = Math.max(-STRING_MAX_DEFLECT, Math.min(STRING_MAX_DEFLECT, s.y));
     s.ctx.beginPath();
     s.ctx.moveTo(0, midY);
-    s.ctx.quadraticCurveTo(s.cx * s.w, midY + s.y * 1.8, s.w, midY);
-    if (s.flash > 0.04) {
-      s.ctx.strokeStyle = `rgba(200, 109, 31, ${(0.28 + s.flash * 0.72).toFixed(3)})`;
-      s.ctx.lineWidth = 1.1 + s.flash * 0.8;
+    // Quadratic Bezier apex is at midY + ctrlOffset * 0.5, so *2 yields exact ±14px visual curve
+    s.ctx.quadraticCurveTo(s.cx * s.w, midY + clampedY * 2, s.w, midY);
+    if (s.flash > 0.03) {
+      const a = 0.24 + s.flash * 0.76;
+      s.ctx.strokeStyle = `rgba(200, 109, 31, ${a.toFixed(3)})`;
+      s.ctx.lineWidth = 1 + s.flash * 0.85;
     } else {
       s.ctx.strokeStyle = 'rgba(24, 22, 20, 0.16)';
       s.ctx.lineWidth = 1;
@@ -323,7 +245,7 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     strings.forEach((s) => {
       s.w = Math.max(1, Math.round(s.canvas.clientWidth || 320));
-      s.h = Math.max(20, Math.round(s.canvas.clientHeight || 28));
+      s.h = Math.max(36, Math.round(s.canvas.clientHeight || 36));
       s.offsetMidY = s.canvas.offsetTop + s.h * 0.5;
       s.canvas.width = Math.round(s.w * dpr);
       s.canvas.height = Math.round(s.h * dpr);
@@ -332,19 +254,32 @@
     });
   };
 
+  const wakeStrings = () => {
+    if (!stringRaf && inView && !reduced.matches) {
+      stringRaf = requestAnimationFrame(stepStrings);
+    }
+  };
+
   const stepStrings = () => {
     stringRaf = 0;
     if (!inView || document.hidden) return;
     let active = false;
     for (let i = 0; i < strings.length; i++) {
       const s = strings[i];
-      if (Math.abs(s.y) > 0.06 || Math.abs(s.vy) > 0.06 || s.flash > 0.02) {
-        s.vy = (s.vy - s.y * 0.18) * 0.84;
+      const disp = s.targetY - s.y;
+      const dx = s.targetCx - s.cx;
+      if (Math.abs(disp) > 0.05 || Math.abs(s.vy) > 0.05 || Math.abs(dx) > 0.005 || s.flash > 0.02) {
+        s.cx += dx * 0.22;
+        s.vy = (s.vy + disp * STRING_STIFFNESS) * STRING_DAMPING;
         s.y += s.vy;
-        s.flash *= 0.92;
+        const energy = Math.min(1, (Math.abs(s.y) / STRING_MAX_DEFLECT) * 0.9 + Math.abs(s.vy) * 0.12);
+        s.flash = Math.max(s.flash * 0.9, energy);
         active = true;
       } else {
-        s.y = 0; s.vy = 0; s.flash = 0;
+        s.y = s.targetY;
+        s.vy = 0;
+        s.cx = s.targetCx;
+        if (Math.abs(s.y) < 0.05) s.flash = 0;
       }
       drawString(s);
     }
@@ -354,31 +289,60 @@
   if (selectorEl && !reduced.matches) {
     let selRect = null;
     let lastLocalY = null;
+
+    const releaseAllStrings = () => {
+      selRect = null;
+      lastLocalY = null;
+      let needsWake = false;
+      for (let i = 0; i < strings.length; i++) {
+        if (strings[i].targetY !== 0) {
+          strings[i].targetY = 0;
+          needsWake = true;
+        }
+      }
+      if (needsWake) wakeStrings();
+    };
+
     selectorEl.addEventListener('pointerenter', () => {
       selRect = selectorEl.getBoundingClientRect();
       lastLocalY = null;
       strings.forEach((s) => { s.offsetMidY = s.canvas.offsetTop + s.h * 0.5; });
     }, { passive: true });
+
     selectorEl.addEventListener('pointermove', (e) => {
       if (!selRect) selRect = selectorEl.getBoundingClientRect();
       const localY = e.clientY - selRect.top;
       const dy = lastLocalY === null ? 0 : localY - lastLocalY;
+      const prevY = lastLocalY === null ? localY : lastLocalY;
       lastLocalY = localY;
-      if (Math.abs(dy) < 0.5) return;
       const normX = Math.max(0.08, Math.min(0.92, (e.clientX - selRect.left) / Math.max(1, selRect.width)));
-      const prevY = localY - dy;
+      let needsWake = false;
+
       for (let i = 0; i < strings.length; i++) {
         const s = strings[i];
         const midY = s.offsetMidY;
-        if ((prevY <= midY && localY >= midY) || (prevY >= midY && localY <= midY)) {
-          s.cx = normX;
-          s.vy += Math.max(-11, Math.min(11, dy * 0.5));
-          s.flash = 1;
-          if (!stringRaf && inView) stringRaf = requestAnimationFrame(stepStrings);
+        const distY = localY - midY;
+        const absDist = Math.abs(distY);
+
+        if (absDist < STRING_PROXIMITY) {
+          const falloff = 1 - absDist / STRING_PROXIMITY;
+          s.targetCx = normX;
+          s.targetY = Math.max(-STRING_MAX_DEFLECT, Math.min(STRING_MAX_DEFLECT, distY * falloff * 0.85));
+          // Extra crisp pluck impulse when cursor crosses directly across the string
+          if ((prevY <= midY && localY >= midY) || (prevY >= midY && localY <= midY)) {
+            s.vy += Math.max(-9, Math.min(9, dy * 0.42));
+            s.flash = 1;
+          }
+          needsWake = true;
+        } else if (s.targetY !== 0) {
+          s.targetY = 0;
+          needsWake = true;
         }
       }
+      if (needsWake) wakeStrings();
     }, { passive: true });
-    selectorEl.addEventListener('pointerleave', () => { selRect = null; lastLocalY = null; });
+
+    selectorEl.addEventListener('pointerleave', releaseAllStrings);
   }
 
   const inquiryTag = section.querySelector('.inquiry-hw-tag');
@@ -771,7 +735,6 @@
 
   const measureLayout = () => {
     renderAllSeams();
-    resizeDots();
     resizeStrings();
     if (vpStage) vpMaxW = Math.max(240, Math.round(vpStage.clientWidth - 32));
   };

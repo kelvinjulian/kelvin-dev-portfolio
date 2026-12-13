@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   background-color: #BEB5A6 !important;
-  background-image: radial-gradient(rgba(24, 22, 20, 0.14) 1.25px, transparent 1.25px) !important;
+  background-image: radial-gradient(rgba(24, 22, 20, 0.13) 1.25px, transparent 1.25px) !important;
   background-size: 32px 32px !important;
   background-position: 0 0 !important;
   color: #181614 !important;
@@ -22,17 +22,6 @@
   padding-bottom: clamp(96px, 8vw, 144px) !important;
   overflow-x: clip !important;
   overflow-y: visible !important;
-}
-
-/* Active 130px micro-dot proximity glow canvas (pauses completely when idle) */
-.peg-dots-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  display: block;
 }
 
 /* Give #work clean breathing room below the transparent overlapping bottom teeth */
@@ -275,9 +264,11 @@ body.is-services-light .orb-track:before {
 .elastic-divider {
   display: block;
   width: 100%;
-  height: 28px;
-  margin-block: -13px;
+  height: 36px;
+  margin-top: -18px;
+  margin-bottom: -18px;
   pointer-events: none;
+  overflow: visible;
   position: relative;
   z-index: 3;
 }
@@ -474,9 +465,9 @@ body.is-services-light .orb-track:before {
 .proto-stage {
   position: relative;
   width: 100%;
-  height: 540px;
-  min-height: 540px;
-  max-height: 540px;
+  height: 520px;
+  min-height: 520px;
+  max-height: 520px;
   padding: 28px 28px 24px;
   display: flex;
   flex-direction: column;
