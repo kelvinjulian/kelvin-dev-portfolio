@@ -897,7 +897,7 @@ body {
   .orb-rail-layer {
     position: absolute;
     inset: 0;
-    z-index: 5;
+    z-index: 18;
     display: block;
     pointer-events: none;
     overflow: hidden;
@@ -1494,16 +1494,25 @@ body {
   color: #E8E2D5 !important;
 }
 
-/* Smooth feathered fade from line-grid into matte-grain studio & dot-matrix arcade zone */
+/* Smooth feathered fade from line-grid (terminating right behind ribbon) into #111614 -> #151412 dot-matrix studio */
 .about-section:after {
   content: '' !important;
   display: block !important;
   position: absolute !important;
-  inset: 0 !important;
-  top: 120px !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: -120px !important;
+  bottom: -180px !important;
   z-index: 0 !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
   pointer-events: none !important;
-  background: linear-gradient(180deg, rgba(16, 21, 19, 0) 0%, rgba(16, 21, 19, 0.72) 320px, rgba(14, 17, 16, 0.92) 100%) !important;
+  background-image:
+    radial-gradient(rgba(143, 168, 155, 0.16) 1.1px, transparent 1.1px),
+    linear-gradient(180deg, rgba(13, 18, 16, 0) 0px, #111614 96px, #111614 58%, #151412 100%) !important;
+  background-size: 26px 26px, 100% 100% !important;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0px, #000 96px, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0px, #000 96px, #000 88%, transparent 100%);
 }
 .tech-stack:after {
   content: '' !important;
@@ -1511,20 +1520,423 @@ body {
   position: absolute !important;
   left: 0 !important;
   right: 0 !important;
-  top: -140px !important;
-  bottom: -140px !important;
+  top: -180px !important;
+  bottom: -160px !important;
   z-index: 0 !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
   pointer-events: none !important;
-  background-color: rgba(14, 17, 16, 0.88) !important;
-  background-image: radial-gradient(circle, rgba(143, 168, 155, 0.16) 1px, transparent 1px) !important;
-  background-size: 26px 26px !important;
-  -webkit-mask-image: radial-gradient(ellipse 84% 72% at 58% 50%, #000 35%, transparent 98%);
-  mask-image: radial-gradient(ellipse 84% 72% at 58% 50%, #000 35%, transparent 98%);
+  background-color: #0A0D0C !important;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(143, 168, 155, 0.04) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgba(244, 182, 63, 0.025) 0 1px, transparent 1px 22px) !important;
+  background-size: auto !important;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 84%, transparent 100%);
 }
 .tech-stack:before {
   background:
-    radial-gradient(ellipse 46% 42% at 72% 48%, rgba(95, 212, 154, 0.18) 0%, rgba(14, 17, 16, 0) 68%),
-    radial-gradient(ellipse 36% 34% at 76% 60%, rgba(244, 182, 63, 0.13) 0%, rgba(14, 17, 16, 0) 64%) !important;
+    radial-gradient(ellipse 56% 50% at 72% 48%, color-mix(in srgb, var(--arcade-brand-glow, #2B6CB0) 26%, transparent) 0%, rgba(10, 13, 12, 0) 70%),
+    radial-gradient(ellipse 42% 38% at 76% 62%, rgba(244, 182, 63, 0.14) 0%, rgba(10, 13, 12, 0) 66%) !important;
+  transition: background 0.55s ease;
+}
+
+/* High-contrast inner badge backing inside glossy Gashapon capsules (dead-centered at 0,0) */
+.capsule-ball .capsule-inner-badge,
+.collector-token .capsule-inner-badge,
+.capsule-drop .capsule-inner-badge {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 60% !important;
+  height: 60% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #1C2521, #0E1311 75%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  z-index: 2;
+  pointer-events: none;
+}
+.capsule-ball .capsule-inner-badge img,
+.collector-token .capsule-inner-badge img,
+.capsule-drop .capsule-inner-badge img {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  width: 62% !important;
+  height: 62% !important;
+  margin: 0 !important;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+.capsule-ball .capsule-inner-badge.has-logo .ball-fallback,
+.collector-token .capsule-inner-badge.has-logo .ball-fallback,
+.capsule-drop .capsule-inner-badge.has-logo .ball-fallback {
+  display: none !important;
+}
+.capsule-ball .capsule-inner-badge .ball-fallback,
+.collector-token .capsule-inner-badge .ball-fallback,
+.capsule-drop .capsule-inner-badge .ball-fallback {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #F2F4F3 !important;
+  font: 800 10px/1 var(--mono) !important;
+  text-align: center !important;
+  letter-spacing: 0 !important;
+}
+.collector-token .capsule-inner-badge .ball-fallback,
+.capsule-drop .capsule-inner-badge .ball-fallback {
+  font-size: 9px !important;
+}
+
+/* Match collected capsule tokens & dispensed capsule to the two-tone Gashapon dome capsules */
+.tech-stack .collector-token {
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid rgba(239, 255, 252, 0.66) !important;
+  background:
+    radial-gradient(ellipse at 32% 15%, #ffffff 0%, rgba(255, 255, 255, 0.8) 3%, transparent 14%),
+    linear-gradient(
+      to bottom,
+      rgba(239, 255, 249, 0.85) 0%,
+      rgba(180, 210, 202, 0.56) 46%,
+      rgba(41, 65, 59, 0.66) 49%,
+      var(--token-color, #2B6CB0) 52%,
+      var(--token-color, #2B6CB0) 100%
+    ) !important;
+  box-shadow: inset 4px 4px 7px rgba(255, 255, 255, 0.55), inset -6px -8px 10px rgba(0, 0, 0, 0.45), 0 4px 8px rgba(0, 0, 0, 0.58) !important;
+}
+.tech-stack .collector-token:before {
+  content: '';
+  position: absolute;
+  top: 9%;
+  left: 17%;
+  width: 36%;
+  height: 11%;
+  background: #ffffff;
+  opacity: 0.85;
+  filter: blur(0.6px);
+  border-radius: 50%;
+  transform: rotate(-25deg);
+  pointer-events: none;
+}
+.tech-stack .collector-token:after {
+  content: '';
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 49%;
+  height: 2px;
+  background: rgba(41, 60, 56, 0.55);
+  box-shadow: 0 1px rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+}
+.tech-stack .capsule-drop i {
+  background:
+    radial-gradient(ellipse at 32% 30%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.58) 8%, transparent 25%),
+    linear-gradient(to bottom, rgba(239, 255, 249, 0.85) 0%, rgba(180, 210, 202, 0.56) 92%, rgba(41, 65, 59, 0.72) 100%) !important;
+  border: 1px solid rgba(239, 255, 252, 0.66) !important;
+  border-bottom: 1.5px solid rgba(41, 60, 56, 0.7) !important;
+}
+.tech-stack .capsule-drop b {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 45%, rgba(0, 0, 0, 0.42)), var(--drop-color, #2B6CB0) !important;
+  border: 1px solid rgba(239, 255, 252, 0.66) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.35) !important;
+  filter: none !important;
+}
+
+/* 12. Unified Marigold + Dark Matte Glass Custom Cursor System */
+.cursor-layer {
+  --cursor-scale: 1;
+  z-index: 9999 !important;
+}
+.cursor-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.cursor-trail.is-visible {
+  opacity: 1;
+}
+.cursor-trail i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F4B63F;
+  box-shadow: 0 0 8px rgba(244, 182, 63, 0.45);
+  will-change: transform;
+}
+body:has(.cursor-layer.is-text-input) .cursor-trail {
+  opacity: 0 !important;
+}
+@media (hover: none), (pointer: coarse), (max-width: 899px), (prefers-reduced-motion: reduce) {
+  .cursor-trail {
+    display: none !important;
+  }
+}
+.cursor-layer.is-pressed {
+  --cursor-scale: 0.82;
+}
+.cursor-layer .cursor-dot {
+  width: 6px !important;
+  height: 6px !important;
+  background: #F4B63F !important;
+  box-shadow: 0 0 8px rgba(244, 182, 63, 0.55);
+  transform: translate(-50%, -50%) scale(var(--cursor-scale, 1));
+  transition: opacity 0.14s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cursor-layer .cursor-dot.is-hovering {
+  opacity: 0 !important;
+}
+.cursor-layer .cursor-ring {
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(244, 182, 63, 0.38) !important;
+  background: transparent;
+  color: #F4B63F;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), height 0.22s cubic-bezier(0.22, 1, 0.36, 1), padding 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.15s ease;
+}
+.cursor-layer .cursor-ring.is-hovering:not(.is-labeled):not(.is-hand),
+.cursor-layer .cursor-ring.is-arrow {
+  width: 40px !important;
+  height: 40px !important;
+  border-color: rgba(244, 182, 63, 0.72) !important;
+  background: rgba(244, 182, 63, 0.08) !important;
+}
+.cursor-layer .cursor-ring.is-arrow:after {
+  content: '↗';
+  opacity: 1;
+  font: 600 13px/1 var(--mono);
+  letter-spacing: 0;
+  color: #F4B63F;
+}
+.cursor-layer .cursor-ring.is-labeled {
+  width: auto !important;
+  min-width: max-content;
+  height: 28px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  background: rgba(13, 18, 16, 0.9) !important;
+  border: 1px solid rgba(244, 182, 63, 0.45) !important;
+  color: #F4B63F !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(244, 182, 63, 0.14);
+  backdrop-filter: blur(8px);
+}
+.cursor-layer .cursor-ring.is-labeled:after {
+  content: attr(data-label);
+  opacity: 1;
+  font: 700 10px/1 var(--mono);
+  letter-spacing: 0.09em;
+  color: #F4B63F;
+  white-space: nowrap;
+}
+.cursor-layer.is-text-input .cursor-dot,
+.cursor-layer.is-text-input .cursor-ring {
+  opacity: 0 !important;
+}
+.has-custom-cursor input,
+.has-custom-cursor textarea,
+.has-custom-cursor [contenteditable="true"] {
+  cursor: text !important;
+}
+@media (hover: none), (pointer: coarse), (max-width: 899px), (prefers-reduced-motion: reduce) {
+  .cursor-layer {
+    display: none !important;
+  }
+  .has-custom-cursor,
+  .has-custom-cursor * {
+    cursor: auto !important;
+  }
+}
+
+/* 13. About -> Tools Spatial Transition: 3D Perspective Floor, Volumetric Spotlight, CRT Scanlines & Arcade Markings */
+.about-section {
+  transition: opacity 0.45s ease, filter 0.45s ease;
+}
+.about-section.is-arcade-dimmed {
+  opacity: 0.78;
+  filter: brightness(0.86);
+}
+.arcade-perspective-floor {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: -170px;
+  height: 280px;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 32%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 32%, #000 68%, transparent 100%);
+}
+.arcade-perspective-floor:before {
+  content: '';
+  position: absolute;
+  inset: -40px -10% 0;
+  background-image:
+    linear-gradient(rgba(110, 231, 183, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 182, 63, 0.14) 1px, transparent 1px);
+  background-size: 46px 38px;
+  transform-origin: 50% 0%;
+  transform: perspective(560px) rotateX(68deg);
+}
+.arcade-stage-spotlight {
+  position: absolute;
+  top: -60px;
+  right: 3%;
+  width: min(760px, 56vw);
+  height: 540px;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: polygon(36% 0%, 64% 0%, 100% 100%, 0% 100%);
+  background: radial-gradient(
+    ellipse 62% 78% at 50% 6%,
+    rgba(244, 182, 63, 0.22) 0%,
+    rgba(110, 231, 183, 0.1) 42%,
+    rgba(10, 13, 12, 0) 80%
+  );
+  opacity: calc(0.12 + var(--arcade-progress, 0.2) * 0.88);
+  transform-origin: 50% 0%;
+  transform: scaleX(calc(0.62 + var(--arcade-progress, 0.2) * 0.38));
+  transition: opacity 0.25s ease-out, transform 0.25s ease-out;
+}
+.arcade-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.arcade-scanlines:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0 1px, transparent 1px 3px);
+  opacity: 0.045;
+}
+.arcade-scanlines i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(244, 182, 63, 0.55);
+  box-shadow: 0 0 6px rgba(244, 182, 63, 0.45);
+  animation: moteFloat 9s ease-in-out infinite alternate;
+}
+.arcade-scanlines i:nth-child(1) { left: 16%; top: 24%; animation-delay: 0s; }
+.arcade-scanlines i:nth-child(2) { left: 38%; top: 62%; animation-delay: -2.2s; background: rgba(110, 231, 183, 0.5); }
+.arcade-scanlines i:nth-child(3) { left: 54%; top: 18%; animation-delay: -4.1s; }
+.arcade-scanlines i:nth-child(4) { left: 72%; top: 34%; animation-delay: -1.4s; background: rgba(110, 231, 183, 0.5); }
+.arcade-scanlines i:nth-child(5) { left: 84%; top: 72%; animation-delay: -5.3s; }
+.arcade-scanlines i:nth-child(6) { left: 26%; top: 82%; animation-delay: -3.4s; }
+@keyframes moteFloat {
+  0% { transform: translate3d(0, 0, 0); opacity: 0.25; }
+  100% { transform: translate3d(8px, -18px, 0); opacity: 0.8; }
+}
+.arcade-zone-marking {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding: 8px 14px 0;
+  border-top: 1px dashed rgba(244, 182, 63, 0.22);
+  font: 700 9px/1 var(--mono);
+  letter-spacing: 0.14em;
+  color: rgba(143, 168, 155, 0.72);
+}
+.arcade-zone-marking span:first-child {
+  color: rgba(244, 182, 63, 0.82);
+}
+@media (max-width: 899px) {
+  .arcade-stage-spotlight {
+    width: 96vw;
+    right: 2%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-section,
+  .arcade-stage-spotlight,
+  .tech-stack:before {
+    transition: none !important;
+  }
+  .arcade-scanlines i {
+    animation: none !important;
+  }
+}
+
+/* Retro-Arcade Cabinet Lighting: LED marquee bulbs, dome light cone, trim rings, floor reflection */
+.arcade-bezel-leds {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 14px 8px;
+}
+.arcade-bezel-leds i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #F4B63F;
+  box-shadow: 0 0 8px rgba(244, 182, 63, 0.85);
+  animation: ledChase 1.6s ease-in-out infinite alternate;
+}
+.arcade-bezel-leds i:nth-child(even) {
+  background: #6EE7B7;
+  box-shadow: 0 0 8px rgba(110, 231, 183, 0.85);
+  animation-delay: -0.8s;
+}
+@keyframes ledChase {
+  0% { opacity: 0.35; transform: scale(0.88); }
+  100% { opacity: 1; transform: scale(1.1); }
+}
+.dome-led-bar {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 0;
+  height: 4px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, #6EE7B7, #FFF6D6 50%, #F4B63F);
+  box-shadow: 0 4px 18px rgba(244, 182, 63, 0.55), 0 10px 40px rgba(110, 231, 183, 0.25);
+  z-index: 4;
+  pointer-events: none;
+}
+.dome-led-bar:after {
+  content: '';
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: 4px;
+  height: 110px;
+  background: linear-gradient(180deg, rgba(255, 246, 214, 0.12) 0%, rgba(110, 231, 183, 0.04) 55%, transparent 100%);
+  pointer-events: none;
+}
+.tech-stack .coin-mech,
+.tech-stack .capsule-stir,
+.tech-stack .capsule-lever,
+.tech-stack .capsule-chute {
+  box-shadow: 0 0 0 1px rgba(244, 182, 63, 0.22), 0 0 18px rgba(110, 231, 183, 0.12);
+}
+.capsule-machine.is-dispensing .capsule-chute {
+  box-shadow: 0 0 0 1.5px #F4B63F, 0 0 26px rgba(244, 182, 63, 0.75) !important;
 }
 
 .arcade-status-badge {

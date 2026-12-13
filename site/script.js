@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!reduceMotion)document.body.classList.add('motion-ready');
   const progress = document.querySelector('.scroll-progress span');
@@ -321,26 +321,67 @@
     }
   });
 
-  // Unified fine-pointer dot and lagging labeled ring; touch and reduced-motion stay native.
+  // Unified fine-pointer marigold dot + smooth-lerped precision ring; touch and reduced-motion stay native.
+  const cursorLayer = document.querySelector('.cursor-layer');
   const cursorRing = document.querySelector('.cursor-ring');
-  const cursorTarget = node => node instanceof Element ? node.closest('[data-cursor="open"],a[href],button,.project,.process-row,.capsule-card,.contact-card') : null;
+  const cursorTarget = node => node instanceof Element
+    ? node.closest('[data-cursor],a[href],button,.work-row,.work-preview-stage,.project,.id-card,.capsule-lever,.capsule-card')
+    : null;
   const labelFor = target => {
-    if (target.matches('[data-copy-email]')) return 'Copy';
-    if (target.matches('.idea-send')) return 'Send';
-    if (target.matches('[data-hero-link]')) return 'Explore';
-    if (target.matches('[data-cursor="open"]')) return 'View';
-    if (target.matches('a[href]')) return target.closest('.project') ? 'View' : 'Open';
+    const custom = target.getAttribute('data-cursor');
+    if (custom === 'case' || custom === 'open' || target.matches('.work-row,.work-preview-stage,.project')) return 'VIEW CASE \u2197';
+    if (custom === 'drag-flip' || target.matches('.id-card')) return 'DRAG / FLIP';
+    if (custom === 'pull' || target.matches('[data-lever],[data-dispense]')) return 'PULL';
+    if (custom === 'copy' || target.matches('[data-copy-email],[data-copy-email-row]')) return 'COPY';
     return '';
   };
   if (finePointer && !reduceMotion && cursor && cursorRing) {
     document.body.classList.add('has-custom-cursor');
+    const trail = document.createElement('div');
+    trail.className = 'cursor-trail';
+    trail.setAttribute('aria-hidden', 'true');
+    const trailParticles = Array.from({ length: 10 }, (_, idx) => {
+      const dot = document.createElement('i');
+      dot.style.opacity = (0.45 * (1 - idx / 10)).toFixed(3);
+      trail.append(dot);
+      return { el: dot, x: -100, y: -100 };
+    });
+    document.body.append(trail);
+
+    let targetX = -100, targetY = -100, ringX = -100, ringY = -100, ringFrame = 0, ringActive = false, lastMoveAt = 0;
+    const renderCursorFrame = (now) => {
+      ringFrame = 0;
+      ringX += (targetX - ringX) * 0.18;
+      ringY += (targetY - ringY) * 0.18;
+      cursorRing.style.transform = `translate3d(${ringX}px,${ringY}px,0) translate(-50%,-50%) scale(var(--cursor-scale,1))`;
+      let px = targetX, py = targetY;
+      trailParticles.forEach((pt, idx) => {
+        pt.x += (px - pt.x) * 0.36;
+        pt.y += (py - pt.y) * 0.36;
+        pt.el.style.transform = `translate3d(${pt.x}px,${pt.y}px,0) translate(-50%,-50%) scale(${(1 - idx * 0.08).toFixed(2)})`;
+        px = pt.x;
+        py = pt.y;
+      });
+      const idle = now - lastMoveAt > 260;
+      if (idle) trail.classList.remove('is-visible');
+      const needsMore = ringActive && (!idle || Math.abs(targetX - ringX) > 0.15 || Math.abs(targetY - ringY) > 0.15);
+      if (needsMore) ringFrame = requestAnimationFrame(renderCursorFrame);
+    };
     window.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
-      cursor.style.opacity = '1'; cursorRing.style.opacity = '1';
-      const surface = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-theme]');
-      document.querySelector('.cursor-layer')?.classList.toggle('is-dark-surface', surface?.dataset.theme === 'dark');
-      cursor.style.left = `${e.clientX}px`; cursor.style.top = `${e.clientY}px`;
-      cursorRing.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
+      targetX = e.clientX;
+      targetY = e.clientY;
+      lastMoveAt = performance.now();
+      if (!ringActive) {
+        ringX = targetX; ringY = targetY; ringActive = true;
+        trailParticles.forEach(pt => { pt.x = targetX; pt.y = targetY; });
+      }
+      trail.classList.add('is-visible');
+      cursor.style.opacity = '1';
+      cursorRing.style.opacity = '1';
+      cursor.style.left = `${e.clientX}px`;
+      cursor.style.top = `${e.clientY}px`;
+      if (!ringFrame) ringFrame = requestAnimationFrame(renderCursorFrame);
       const stage = heroStage?.getBoundingClientRect();
       if (stage && e.clientX >= stage.left && e.clientX <= stage.right && e.clientY >= stage.top && e.clientY <= stage.bottom) {
         const x = (e.clientX - stage.left) / stage.width - .5;
@@ -351,33 +392,65 @@
     let handDrag = null;
     const updateCursorContext = node => {
       const element = node instanceof Element ? node : null;
-      const hand = handDrag || (element?.closest('[data-lever]') ? 'lever' : element?.closest('[data-capsule-field]') ? 'dome' : null);
+      const isTextInput = Boolean(element?.closest('input,textarea,[contenteditable="true"]'));
+      cursorLayer?.classList.toggle('is-text-input', isTextInput);
+      if (isTextInput) {
+        cursorRing.classList.remove('is-hand', 'is-lever', 'is-grabbing', 'is-hovering', 'is-labeled', 'is-arrow');
+        cursor.classList.remove('is-hovering');
+        cursorRing.removeAttribute('data-label');
+        return;
+      }
+      const inLever = Boolean(element?.closest('[data-lever],[data-dispense]'));
+      const hand = !inLever && (handDrag === 'dome' || Boolean(element?.closest('[data-capsule-field]')) ? 'dome' : null);
       const target = hand ? null : cursorTarget(element);
       const label = target ? labelFor(target) : '';
+      const isArrow = Boolean(target && !label);
       cursorRing.classList.toggle('is-hand', Boolean(hand));
-      cursorRing.classList.toggle('is-lever', hand === 'lever');
-      cursorRing.classList.toggle('is-grabbing', Boolean(handDrag));
+      cursorRing.classList.remove('is-lever');
+      cursorRing.classList.toggle('is-grabbing', handDrag === 'dome');
       cursorRing.classList.toggle('is-hovering', Boolean(target));
       cursorRing.classList.toggle('is-labeled', Boolean(label));
-      cursor.classList.toggle('is-hovering', Boolean(label));
+      cursorRing.classList.toggle('is-arrow', isArrow);
+      cursor.classList.toggle('is-hovering', Boolean(target));
       if (label) cursorRing.dataset.label = label; else cursorRing.removeAttribute('data-label');
     };
     document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') updateCursorContext(e.target); });
     document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse') updateCursorContext(e.relatedTarget); });
     document.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'mouse' || e.button !== 0 || !(e.target instanceof Element)) return;
-      if (e.target.closest('[data-dispense]:not(:disabled)')) handDrag = 'lever';
-      else if (e.target.closest('[data-capsule-field]')) handDrag = 'dome';
+      cursorLayer?.classList.add('is-pressed');
+      if (e.target.closest('[data-capsule-field]') && !e.target.closest('[data-dispense]')) handDrag = 'dome';
       if (handDrag) updateCursorContext(e.target);
     });
     const releaseHand = e => {
-      if (e.pointerType !== 'mouse' || !handDrag) return;
-      handDrag = null; updateCursorContext(document.elementFromPoint(e.clientX, e.clientY));
+      if (e.pointerType !== 'mouse') return;
+      cursorLayer?.classList.remove('is-pressed');
+      if (!handDrag) return;
+      handDrag = null;
+      updateCursorContext(document.elementFromPoint(e.clientX, e.clientY));
     };
     document.addEventListener('pointerup', releaseHand);
     document.addEventListener('pointercancel', releaseHand);
-    window.addEventListener('blur', () => { handDrag = null; updateCursorContext(null); });
-    document.addEventListener('mouseleave', () => { cursor.style.opacity = '0'; cursorRing.style.opacity = '0'; handDrag = null; updateCursorContext(null); });
+    window.addEventListener('blur', () => { cursorLayer?.classList.remove('is-pressed'); handDrag = null; updateCursorContext(null); });
+    document.addEventListener('mouseleave', () => {
+      ringActive = false;
+      if (ringFrame) cancelAnimationFrame(ringFrame);
+      ringFrame = 0;
+      trail.classList.remove('is-visible');
+      cursor.style.opacity = '0';
+      cursorRing.style.opacity = '0';
+      cursorLayer?.classList.remove('is-pressed');
+      handDrag = null;
+      updateCursorContext(null);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        ringActive = false;
+        if (ringFrame) cancelAnimationFrame(ringFrame);
+        ringFrame = 0;
+        trail.classList.remove('is-visible');
+      }
+    });
     document.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       const target = e.target instanceof Element ? e.target.closest('.round-link,.idea-send,.menu-toggle') : null;

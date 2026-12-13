@@ -249,9 +249,10 @@
     const startY = items[0]?.y || 180;
     const endY = items[items.length - 1]?.y || Math.max(startY + 200, docH - 180);
 
-    // Smoothly ease from Hero checkpoint at scroll=0 to viewport center, and to Contact checkpoint at maxScroll
+    // Smoothly ease from Hero checkpoint at scroll=0 to viewport center, and over bottom ~25% to Contact checkpoint
     const topBlend = smoothstep(Math.min(1, sy / 220));
-    const botBlend = smoothstep(Math.min(1, Math.max(0, (sy - (maxScroll - 220)) / 220)));
+    const tailStart = maxScroll * 0.75;
+    const botBlend = smoothstep(Math.min(1, Math.max(0, (sy - tailStart) / Math.max(1, maxScroll - tailStart))));
     let y = startY + (centerDocY - startY) * topBlend;
     y = y + (endY - y) * botBlend;
     return y;

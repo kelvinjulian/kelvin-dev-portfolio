@@ -550,7 +550,7 @@
             </div>
           </article>
         </div>
-        <aside class="work-preview-stage" data-work-stage aria-label="Interactive project preview stage">
+        <aside class="work-preview-stage" data-work-stage data-cursor="case" aria-label="Interactive project preview stage">
           <div class="work-stage-bar"><span>PREVIEW STAGE // <b data-work-stage-index>01 / 04</b></span><span
               class="work-stage-badge" data-work-stage-type>Company profile</span></div>
           <div class="work-stage-viewport" data-work-stage-viewport></div>
@@ -648,7 +648,7 @@
             <div class="lanyard-hinge" data-lanyard-hinge>
               <div class="lanyard-clip" aria-hidden="true"><span class="lanyard-charm"
                   data-lanyard-charm>&lt;/&gt;</span></div>
-              <button class="id-card" type="button" data-id-card
+              <button class="id-card" type="button" data-id-card data-cursor="drag-flip"
                 aria-label="Flip developer ID card to show technical details" aria-pressed="false">
                 <span class="id-card-inner">
                   <span class="id-face id-front">
@@ -697,6 +697,9 @@
       </div>
     </section>
     <section class="tech-stack section-pad" aria-labelledby="tools-heading" data-theme="dark">
+      <div class="arcade-perspective-floor" aria-hidden="true"></div>
+      <div class="arcade-stage-spotlight" aria-hidden="true"></div>
+      <div class="arcade-scanlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="capsule-layout">
         <div class="capsule-content">
           <p class="orbital-eyebrow">05 / CORE STACK <span> / 01—38</span></p>
@@ -737,8 +740,10 @@
         </div>
         <div class="capsule-machine" aria-label="Developer capsule dispenser">
           <div class="arcade-status-badge" aria-hidden="true"><i></i> ARCADE // READY TO PULL</div>
+          <div class="arcade-bezel-leds arcade-bezel-leds--top" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="machine-top"><span>CAPSULE SYSTEMS</span><span>DEV-01 &nbsp; ●</span></div>
           <div class="capsule-dome">
+            <div class="dome-led-bar" aria-hidden="true"></div>
             <div class="capsule-field" data-capsule-field
               aria-label="Technology capsules: drag to stir or select one to open"></div>
             <div class="capsule-glass" aria-hidden="true"></div>
@@ -773,6 +778,7 @@
           <div class="capsule-machine-foot"><span>● &nbsp; BUILT TO LAST</span><span>TURN IDEAS INTO THINGS &nbsp;
               ↗</span></div>
           <div class="arcade-floor-glow" aria-hidden="true"></div>
+          <div class="arcade-zone-marking" aria-hidden="true"><span>ZONE 05 // CAPSULE ARCADE</span><span>READY // INSERT COIN</span></div>
         </div>
       </div>
     </section>
@@ -851,7 +857,7 @@
                     <div class="idea-actions"><button class="idea-send" type="submit">Send idea <svg
                           class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true">
                           <path d="M4 12 12 4M5 4h7v7" />
-                        </svg></button><button class="copy-email" type="button" data-copy-email>Copy email</button>
+                        </svg></button><button class="copy-email" type="button" data-copy-email data-cursor="copy">Copy email</button>
                     </div>
                     <p class="idea-status" data-idea-status aria-live="polite"></p>
                   </form>
@@ -861,7 +867,7 @@
           </div>
           <div class="contact-side">
             <div class="contact-index" aria-label="Direct contact index">
-              <button type="button" class="contact-index-row contact-index-copy" data-copy-email-row
+              <button type="button" class="contact-index-row contact-index-copy" data-copy-email-row data-cursor="copy"
                 aria-label="Copy direct email address">
                 <span class="contact-index-kicker">01 // DIRECT EMAIL</span>
                 <span class="contact-index-main"><strong data-footer-email>Copy direct email</strong><span
