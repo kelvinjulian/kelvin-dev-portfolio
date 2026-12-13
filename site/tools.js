@@ -23,8 +23,16 @@
     const [slug, color] = brands[item.name] || ['', '8bb79b'];
     if (slug) { const img = document.createElement('img'); img.alt = ''; img.draggable = false; img.src = `https://cdn.simpleicons.org/${slug}/${color}`; img.onload = () => container.classList.add('has-logo'); img.onerror = () => img.remove(); container.append(img); }
   };
+  const deck = section.querySelector('[data-decoder-card]');
+  const ruler = section.querySelector('.decoder-ruler');
+  const indicator = section.querySelector('.decoder-switch-indicator');
+  const tray = section.querySelector('[data-collector-slots]');
+  const collected = [];
+  let decodeFrame = 0;
   const renderCard = item => {
+    cancelAnimationFrame(decodeFrame);
     current = item;
+    deck.style.setProperty('--tech-color', `#${(brands[item.name] || ['', '8bb79b'])[1]}`);
     section.querySelector('[data-card-name]').textContent = item.name;
     section.querySelector('[data-card-category]').textContent = item.category.toUpperCase();
     section.querySelector('[data-card-note]').textContent = item.name === 'TypeScript' ? 'Typed foundations for dependable interfaces.' : notes[item.category];
@@ -33,6 +41,63 @@
     section.querySelector('[data-card-projects]').textContent = matches.length ? matches.map(project => project.title).join(' / ') : 'Core stack tool';
     const target = section.querySelector('[data-card-logo]'); target.classList.remove('has-logo'); logo(item, target);
   };
+  const moveIndicator = () => {
+    const button = filters.find(filter => filter.getAttribute('aria-pressed') === 'true');
+    if (!button) return;
+    indicator.style.width = `${button.offsetWidth}px`;
+    indicator.style.height = `${button.offsetHeight}px`;
+    indicator.style.transform = `translate(${button.offsetLeft}px, ${button.offsetTop}px)`;
+  };
+  const updateFilters = () => {
+    filters.forEach(button => {
+      const count = balls.filter(({item}) => !button.dataset.techFilter || item.category === button.dataset.techFilter).length;
+      button.querySelector('[data-filter-count]').textContent = `· ${String(count).padStart(2,'0')}`;
+    });
+    moveIndicator();
+  };
+  const inspect = (item, opened = false) => {
+    renderCard(item);
+    section.querySelector('[data-decoder-announcement]').textContent = `${item.name}, ${item.category}. ${section.querySelector('[data-card-note]').textContent}`;
+    if (reduced) return;
+    deck.classList.remove('is-opening', 'is-inspecting');
+    ruler.classList.remove('is-pulsing');
+    void deck.offsetWidth;
+    deck.classList.add(opened ? 'is-opening' : 'is-inspecting');
+    if (opened) ruler.classList.add('is-pulsing');
+    const nodes = [section.querySelector('[data-card-name]'), section.querySelector('[data-card-note]')];
+    const texts = nodes.map(node => node.textContent);
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const start = performance.now() + (opened ? 220 : 0);
+    const tick = now => {
+      const progress = Math.max(0, Math.min(1, (now - start) / 380));
+      nodes.forEach((node, index) => { node.textContent = [...texts[index]].map((char, i) => char === ' ' || i / texts[index].length < progress ? char : chars[Math.floor(Math.random() * chars.length)]).join(''); });
+      if (progress < 1) decodeFrame = requestAnimationFrame(tick);
+    };
+    decodeFrame = requestAnimationFrame(tick);
+  };
+  const collect = item => {
+    collected.push(item);
+    section.querySelector('[data-collected-count]').textContent = `COLLECTED: ${String(collected.length).padStart(2,'0')} / ${selected.length}`;
+    tray.replaceChildren();
+    collected.slice(-8).forEach((entry, index, recent) => {
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'collector-token';
+      button.setAttribute('aria-label', `Inspect ${entry.name}`);
+      button.style.setProperty('--token-color', `#${(brands[entry.name] || ['', '8bb79b'])[1]}`);
+      logo(entry, button);
+      button.addEventListener('click', () => inspect(entry));
+      if (index === recent.length - 1) button.classList.add('is-new');
+      tray.append(button);
+    });
+  };
+  if (!reduced && matchMedia('(pointer:fine)').matches) {
+    deck.addEventListener('pointermove', event => {
+      const rect = deck.getBoundingClientRect(), x = (event.clientX - rect.left) / rect.width, y = (event.clientY - rect.top) / rect.height;
+      deck.style.setProperty('--tilt-x', `${(0.5-y)*8}deg`); deck.style.setProperty('--tilt-y', `${(x-0.5)*10}deg`);
+      deck.style.setProperty('--foil-x', `${(x-0.5)*60}%`); deck.style.setProperty('--foil-y', `${(y-0.5)*60}%`);
+    }, {passive:true});
+    deck.addEventListener('pointerleave', () => ['--tilt-x','--tilt-y','--foil-x','--foil-y'].forEach(prop => deck.style.removeProperty(prop)));
+  }
+  new ResizeObserver(moveIndicator).observe(section.querySelector('.capsule-filters'));
   const capsuleColors = ['#347ed1','#d64a42','#e3b938','#8661b9','#3c9a69','#e27c39','#e3e7e1'];
   const balls = selected.map((item,index) => {
     const ball = document.createElement('button'); ball.type = 'button'; ball.className = 'capsule-ball'; ball.dataset.category = item.category; ball.setAttribute('aria-label', `Open ${item.name} capsule`); ball.style.setProperty('--ball-color', capsuleColors[index % capsuleColors.length]); logo(item, ball); field.append(ball); return {item,ball};
@@ -58,9 +123,11 @@
     updateMachine();
     drop.style.setProperty('--drop-color', entry.ball.style.getPropertyValue('--ball-color'));
     drop.classList.remove('is-dropping'); void drop.offsetWidth; if (!reduced) drop.classList.add('is-dropping');
-    renderCard(entry.item);
+    collect(entry.item);
+    inspect(entry.item, true);
+    updateFilters();
   };
-  filters.forEach(button => button.addEventListener('click', () => { active = button.dataset.techFilter; filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button))); balls.forEach(({item,ball}) => ball.classList.toggle('is-dimmed', Boolean(active && item.category !== active))); updateMachine(); }));
+  filters.forEach(button => button.addEventListener('click', () => { active = button.dataset.techFilter; filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button))); balls.forEach(({item,ball}) => ball.classList.toggle('is-dimmed', Boolean(active && item.category !== active))); updateMachine(); moveIndicator(); }));
   const lever = section.querySelector('[data-lever]');
   let leverPointer = null, suppressLeverClick = false, leverTimer = 0;
   const setLever = value => lever.style.setProperty('--lever-pull', String(value));
@@ -106,6 +173,7 @@
   };
   balls.forEach(entry => entry.ball.addEventListener('click', () => { if (!entry.ball.dataset.dragged) dispenseBall(entry); delete entry.ball.dataset.dragged; }));
   updateMachine();
+  updateFilters();
   section.querySelector('[data-stir]').addEventListener('click', () => physics?.stir());
   const layoutStatic = () => {
     const width = field.clientWidth, height = field.clientHeight, size = Math.min(76, Math.max(38, (width - 24) / 6));
