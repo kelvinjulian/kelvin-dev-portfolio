@@ -28,6 +28,10 @@ Then visit `http://localhost:5500`.
 
 Replace the illustrative project mockups and descriptions with approved screenshots, links, and verified project details. Update the email, social links, and availability status. The current project screens are CSS-built visual placeholders, not screenshots of production applications.
 
+## About portrait
+
+Add a portrait at `site/assets/profile/avatar.jpg` (relative to the repository root) to display it on the developer ID card. Until then, the card uses its built-in geometric avatar.
+
 ## CMS
 
 The public site falls back to `data/projects.fallback.json` until Supabase is configured. Add the Project URL and public anon key to `config.js`; then open `/admin/` to manage projects and contact settings. Run `supabase/schema.sql` in the Supabase SQL Editor and follow [the setup guide](../docs/SETUP.md) before using the CMS. The site remains static and has no build step.
