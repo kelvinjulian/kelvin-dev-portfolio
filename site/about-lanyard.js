@@ -1,9 +1,20 @@
 (() => {
+  // Manual resting-position controls. Desktop anchor is a viewport-relative inset
+  // from the About content's right edge; smaller values move the card right.
+  // Length and vertical offset are in pixels; positive offset moves the card down.
+  const lanyardConfig = {
+    desktopAnchorInset: '21vw', // 21vw puts the card near 70.5% at 1536px.
+    strapLength: 240,          // Resting strap length adjustment, in pixels.
+    verticalOffset: 0          // Additional resting card offset, in pixels.
+  };
   const stage = document.querySelector('[data-lanyard-stage]');
   const about = document.querySelector('#about');
   const hinge = stage?.querySelector('[data-lanyard-hinge]');
   const card = stage?.querySelector('[data-id-card]');
   if (!about || !stage || !hinge || !card) return;
+  stage.style.setProperty('--lanyard-anchor-inset', lanyardConfig.desktopAnchorInset);
+  stage.style.setProperty('--lanyard-length', `${lanyardConfig.strapLength}px`);
+  stage.style.setProperty('--lanyard-offset-y', `${lanyardConfig.verticalOffset}px`);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const image = card.querySelector('[data-id-avatar]');
   const fallback = card.querySelector('.id-avatar-fallback');
@@ -55,7 +66,7 @@
     const dx=geometry.clipX+x-Math.sin(radians)*offset-geometry.anchorX;
     const dy=geometry.clipY+y+(Math.cos(radians)-1)*offset-geometry.anchorY;
     const length=Math.hypot(dx,dy), angle=-Math.atan2(dx,dy)*180/Math.PI;
-    strap.style.transform=`rotate(${angle}deg) scaleY(${length/240})`;
+    strap.style.transform=`rotate(${angle}deg) scaleY(${length/lanyardConfig.strapLength})`;
     watermark.style.transform=`translate3d(${(-x*.04).toFixed(2)}px,${(-y*.04).toFixed(2)}px,0)`;
     orbit.style.transform=`translateX(-50%) rotate(${orbitAngle.toFixed(2)}deg)`;
     charm.style.transform=`rotate(${charmAngle.toFixed(2)}deg)`;

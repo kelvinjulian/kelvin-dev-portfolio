@@ -377,7 +377,7 @@ section{background:transparent!important;border-block:0}
 @media(prefers-reduced-motion:reduce){.lanyard-hinge{transform:none!important}.id-card{touch-action:pan-y}.id-card:before{display:none}}
 
 /* About / heroic ID stage. */
-.lanyard-stage .lanyard-strap{height:240px}
+.lanyard-stage .lanyard-strap{height:var(--lanyard-length,240px)}
 .lanyard-stage .id-card{width:340px;height:470px}.lanyard-stage .id-face{padding:24px}.lanyard-stage .id-portrait{height:235px;margin:20px 0}.lanyard-stage .id-name{font-size:26px}.lanyard-stage .id-role{font-size:12px}.lanyard-stage .id-topline,.lanyard-stage .id-bottom{font-size:9px}.lanyard-stage .id-back-title{font-size:42px}.lanyard-stage .id-spec strong{font-size:14px}
 .lanyard-stage .id-foil{background-image:linear-gradient(115deg,transparent 15%,#9ef4d127 38%,#d4bdff50 48%,#f9e6a930 54%,transparent 72%)}
 .lanyard-reticle{transform:translateX(-50%) scale(var(--radar-scale,1));transform-origin:center}
@@ -412,8 +412,8 @@ section{background:transparent!important;border-block:0}
 .lanyard-watermark{position:absolute;z-index:0;left:-80px;top:310px;width:min(500px,90vw);overflow:hidden;white-space:nowrap;pointer-events:none;color:transparent;-webkit-text-stroke:1px #b8d8c821;opacity:.65;font:800 clamp(90px,12vw,190px)/1 var(--display);letter-spacing:-.08em}
 .lanyard-orbit{position:absolute;z-index:0;left:65px;top:195px;width:490px;height:490px;overflow:visible;pointer-events:none;color:#a9cbbb;opacity:.38}.lanyard-orbit circle{fill:none;stroke:currentColor;stroke-width:.45}.lanyard-orbit text{fill:currentColor;font:600 10px var(--mono);letter-spacing:2.3px}
 .lanyard-charm{position:absolute;z-index:5;left:23px;top:8px;display:grid;place-items:center;width:38px;height:47px;padding-top:5px;border:1px solid #a8cdb5;border-radius:10px 10px 14px 14px;background:linear-gradient(145deg,#4d8765,#123c28 70%);color:#e6f6e9;box-shadow:inset 0 1px #fff8,0 4px 8px #0009;font:700 11px var(--mono);transform-origin:5px 1px;pointer-events:none}.lanyard-charm:before{content:'';position:absolute;top:-7px;left:0;width:9px;height:12px;border:2px solid #bfcfc4;border-radius:50%;box-shadow:0 1px 2px #0008}
-@media(min-width:900px){.lanyard-hinge{padding-top:230px;margin-left:calc(100% - 30.5vw - 170px)}.lanyard-stage{min-height:730px}.lanyard-orbit{left:calc(100% - 30.5vw)}.lanyard-watermark{left:calc(50% - 30.5vw);width:100%;text-align:center;font-size:clamp(70px,7vw,110px)}}
-@media(max-width:899px){.lanyard-hinge{padding-top:115px}.lanyard-stage{min-height:620px}.lanyard-watermark{left:-10px;top:260px;font-size:clamp(72px,20vw,150px)}.lanyard-orbit{left:50%;top:135px;width:min(360px,100vw);height:auto;aspect-ratio:1}}
+@media(min-width:900px){.lanyard-hinge{padding-top:calc(230px + var(--lanyard-length,240px) - 240px + var(--lanyard-offset-y,0px));margin-left:calc(100% - var(--lanyard-anchor-inset,23vw) - 170px)}.lanyard-stage{min-height:730px}.lanyard-orbit{left:calc(100% - var(--lanyard-anchor-inset,23vw))}.lanyard-watermark{left:calc(50% - var(--lanyard-anchor-inset,23vw));width:100%;text-align:center;font-size:clamp(70px,7vw,110px)}}
+@media(max-width:899px){.lanyard-hinge{padding-top:calc(115px + var(--lanyard-length,240px) - 240px + var(--lanyard-offset-y,0px))}.lanyard-stage{min-height:620px}.lanyard-watermark{left:-10px;top:260px;font-size:clamp(72px,20vw,150px)}.lanyard-orbit{left:50%;top:135px;width:min(360px,100vw);height:auto;aspect-ratio:1}}
 @media(prefers-reduced-motion:reduce){.lanyard-watermark{transform:none!important}.lanyard-orbit{transform:translateX(-50%)!important}.lanyard-charm{transform:none!important}}
 
 /* Contact stage framing and telemetry. */
