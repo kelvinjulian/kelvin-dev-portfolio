@@ -1620,7 +1620,8 @@ body {
 .capsule-ball .capsule-inner-badge,
 .collector-token .capsule-inner-badge,
 .capsule-drop .capsule-inner-badge,
-.rolling-capsule .capsule-inner-badge {
+.rolling-capsule .capsule-inner-badge,
+.chute-bay-capsule .capsule-inner-badge {
   position: absolute !important;
   left: 50% !important;
   top: 50% !important;
@@ -1642,7 +1643,8 @@ body {
 .capsule-ball .capsule-inner-badge img,
 .collector-token .capsule-inner-badge img,
 .capsule-drop .capsule-inner-badge img,
-.rolling-capsule .capsule-inner-badge img {
+.rolling-capsule .capsule-inner-badge img,
+.chute-bay-capsule .capsule-inner-badge img {
   position: static !important;
   left: auto !important;
   top: auto !important;
@@ -1655,13 +1657,15 @@ body {
 .capsule-ball .capsule-inner-badge.has-logo .ball-fallback,
 .collector-token .capsule-inner-badge.has-logo .ball-fallback,
 .capsule-drop .capsule-inner-badge.has-logo .ball-fallback,
-.rolling-capsule .capsule-inner-badge.has-logo .ball-fallback {
+.rolling-capsule .capsule-inner-badge.has-logo .ball-fallback,
+.chute-bay-capsule .capsule-inner-badge.has-logo .ball-fallback {
   display: none !important;
 }
 .capsule-ball .capsule-inner-badge .ball-fallback,
 .collector-token .capsule-inner-badge .ball-fallback,
 .capsule-drop .capsule-inner-badge .ball-fallback,
-.rolling-capsule .capsule-inner-badge .ball-fallback {
+.rolling-capsule .capsule-inner-badge .ball-fallback,
+.chute-bay-capsule .capsule-inner-badge .ball-fallback {
   position: static !important;
   left: auto !important;
   top: auto !important;
@@ -1685,7 +1689,8 @@ body {
 .tech-stack .capsule-drop {
   display: none !important;
 }
-.rolling-capsule {
+.rolling-capsule,
+.chute-bay-capsule {
   position: fixed;
   left: 0;
   top: 0;
@@ -1709,10 +1714,17 @@ body {
   box-shadow: inset 4px 4px 7px rgba(255, 255, 255, 0.55), inset -6px -8px 10px rgba(0, 0, 0, 0.45), 0 10px 18px rgba(0, 0, 0, 0.62);
   will-change: transform;
 }
+.chute-bay-capsule {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+}
 .rolling-capsule .capsule-inner-badge {
   transform: translate(-50%, -50%) rotate(var(--badge-counter-rot, 0deg)) !important;
 }
-.rolling-capsule:before {
+.rolling-capsule:before,
+.chute-bay-capsule:before {
   content: '';
   position: absolute;
   top: 9%;
@@ -1725,7 +1737,8 @@ body {
   border-radius: 50%;
   transform: rotate(-25deg);
 }
-.rolling-capsule:after {
+.rolling-capsule:after,
+.chute-bay-capsule:after {
   content: '';
   position: absolute;
   left: 3%;
@@ -2221,27 +2234,48 @@ body:has(.cursor-layer.is-text-input) .cursor-trail {
   0% { transform: translate3d(0, 0, 0); opacity: 0.25; }
   100% { transform: translate3d(8px, -18px, 0); opacity: 0.8; }
 }
+.machine-chute-panel {
+  position: relative;
+}
+.chute-assembly {
+  position: relative;
+  width: 100%;
+}
+.tech-stack .capsule-console-copy .machine-caution {
+  margin-top: 6px;
+  align-self: flex-start;
+  border-radius: 2px;
+}
 .arcade-exit-ramp {
   position: absolute;
-  right: 22px;
-  bottom: -14px;
-  width: 174px;
-  height: 16px;
-  z-index: 4;
+  left: calc(50% - 158px);
+  top: calc(100% - 2px);
+  width: 240px;
+  height: 120px;
+  z-index: 6;
   pointer-events: none;
-  background: linear-gradient(180deg, #2B312E 0%, #151917 72%, #0D100F 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.8);
-  clip-path: polygon(14% 0%, 100% 0%, 84% 100%, 0% 100%);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.55);
+  filter: drop-shadow(-8px 14px 18px rgba(0, 0, 0, 0.72));
 }
-.arcade-exit-ramp .exit-ramp-rail {
-  position: absolute;
-  left: 8%;
-  right: 6%;
-  top: 2px;
-  height: 1.5px;
-  background: linear-gradient(90deg, rgba(244, 182, 63, 0.72), rgba(244, 182, 63, 0.22));
+.arcade-exit-ramp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tech-stack .capsule-machine-foot {
+  justify-content: flex-start !important;
+  gap: 28px !important;
+}
+.tech-stack .arcade-zone-marking {
+  justify-content: flex-start !important;
+  gap: 28px !important;
+}
+@media (max-width: 899px) {
+  .arcade-exit-ramp {
+    width: 170px;
+    height: 86px;
+    left: calc(50% - 108px);
+  }
 }
 .arcade-zone-marking {
   display: flex;

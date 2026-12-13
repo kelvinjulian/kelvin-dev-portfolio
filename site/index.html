@@ -765,17 +765,35 @@
                   tool<br>for big ideas.</strong><button type="button" class="capsule-stir" data-stir
                   aria-label="Stir capsules"><svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2" />
-                  </svg> STIR CAPSULES</button></div>
+                  </svg> STIR CAPSULES</button><small class="machine-caution">⚠ &nbsp; CAUTION / MOVING PARTS</small></div>
               <div class="coin-mech" aria-hidden="true"><span>コイン投入口</span><i class="coin-slot"></i><b
                   class="coin-knob"><i></i></b><small>DEV-01 &nbsp; ↻</small></div>
               <div class="machine-chute-panel"><span>取り出し口 / TAKE OUT</span>
-                <div class="capsule-chute">
-                  <div class="capsule-drop" data-capsule-drop aria-hidden="true"><i></i><b></b><em></em></div>
-                </div><small class="machine-caution">⚠ &nbsp; CAUTION / MOVING PARTS</small>
+                <div class="chute-assembly">
+                  <div class="capsule-chute">
+                    <div class="capsule-drop" data-capsule-drop aria-hidden="true"><i></i><b></b><em></em></div>
+                  </div>
+                  <div class="arcade-exit-ramp" aria-hidden="true">
+                    <svg viewBox="0 0 240 120" fill="none">
+                      <defs>
+                        <linearGradient id="chuteMetal" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#2F3733" />
+                          <stop offset="55%" stop-color="#1A201E" />
+                          <stop offset="100%" stop-color="#101312" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M158 0 C158 38 116 92 48 92 L0 92" stroke="rgba(255,255,255,0.22)" stroke-width="68" stroke-linecap="butt" />
+                      <path d="M158 0 C158 38 116 92 48 92 L0 92" stroke="url(#chuteMetal)" stroke-width="65" stroke-linecap="butt" />
+                      <path d="M158 0 C158 38 116 92 48 92 L0 92" stroke="#0B0E0D" stroke-width="54" stroke-linecap="butt" />
+                      <path d="M186 4 C186 46 136 119 48 119 L2 119" stroke="rgba(244,182,63,0.82)" stroke-width="1.5" stroke-linecap="round" />
+                      <rect x="120" y="0" width="76" height="9" rx="2" fill="url(#chuteMetal)" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+                      <path id="chute-centerline" d="M158 -20 L158 0 C158 38 116 92 48 92 L0 92" />
+                    </svg>
+                  </div>
+                </div>
               </div>
             </div>
             <p class="capsule-machine-status" data-machine-status aria-live="polite"></p>
-            <div class="arcade-exit-ramp" aria-hidden="true"><span class="exit-ramp-rail"></span></div>
           </div>
           <div class="machine-sidecar"><span class="sidecar-title">PULL LEVER / 01</span>
             <div class="capsule-lever" data-lever>

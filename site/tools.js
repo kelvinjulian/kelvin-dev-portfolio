@@ -334,15 +334,14 @@
       return;
     }
     const chute = section.querySelector(".capsule-chute");
-    const base = section.querySelector(".capsule-machine-base");
+    const rampSvg = section.querySelector(".arcade-exit-ramp svg");
+    const centerline = section.querySelector("#chute-centerline");
     const chuteRect = chute?.getBoundingClientRect();
     const trayRect = tray.getBoundingClientRect();
     if (!chuteRect || !trayRect) {
       collect(item);
       return;
     }
-    const startX = chuteRect.left + chuteRect.width * 0.5;
-    const startY = chuteRect.top + chuteRect.height * 0.45;
     const tokens = tray.querySelectorAll(".collector-token");
     let endX = trayRect.left + 28;
     let endY = trayRect.top + 32;
@@ -356,9 +355,18 @@
       }
     }
     const stackedMobile = trayRect.bottom < chuteRect.top || window.innerWidth < 900;
-    const floorY = stackedMobile
-      ? startY + 28
-      : Math.max(startY + 46, (base?.getBoundingClientRect().bottom || startY + 70) + 12);
+    const ctm = !stackedMobile && rampSvg && centerline ? rampSvg.getScreenCTM() : null;
+    const chuteLen = ctm && centerline ? centerline.getTotalLength() : 0;
+    const toScreen = (svgPt) => ({
+      x: svgPt.x * ctm.a + svgPt.y * ctm.c + ctm.e,
+      y: svgPt.x * ctm.b + svgPt.y * ctm.d + ctm.f,
+    });
+    const entryPt = ctm ? toScreen(centerline.getPointAtLength(0)) : { x: chuteRect.left + chuteRect.width * 0.5, y: chuteRect.bottom - 18 };
+    const exitPt = ctm ? toScreen(centerline.getPointAtLength(chuteLen)) : { x: entryPt.x, y: entryPt.y + 42 };
+    const chuteScreenLen = ctm ? chuteLen * Math.hypot(ctm.a, ctm.b) : 42;
+    const floorDist = Math.hypot(endX - exitPt.x, endY - exitPt.y);
+    const totalDistance = Math.max(1, chuteScreenLen + floorDist);
+    const chuteSplit = chuteScreenLen / totalDistance;
 
     const roller = document.createElement("div");
     roller.className = "rolling-capsule";
@@ -368,26 +376,21 @@
     document.body.append(roller);
     const badge = roller.querySelector(".capsule-inner-badge");
 
-    const dxTotal = endX - startX;
-    const signX = dxTotal === 0 ? 0 : Math.sign(dxTotal);
-    const chuteDropX = stackedMobile ? startX : startX + signX * Math.min(72, Math.abs(dxTotal) * 0.2);
-
-    // Balanced 3-stage C1 velocity curve over 1850ms:
-    // Stage 1 (0..32%): gentle chute pickup | Stage 2 (32..72%): steady track roll | Stage 3 (72..100%): smooth settle
+    // Continuous C1 pixel-distance curve over 1950ms (zero sudden speed jump at chute exit)
     const evalCurve = (t) => {
-      if (t <= 0.32) {
-        const u = t / 0.32;
-        return 0.232 * u * u;
+      if (t <= 0.18) {
+        const u = t / 0.18;
+        return 0.1215 * u * u;
       }
-      if (t <= 0.72) {
-        const u = (t - 0.32) / 0.4;
-        return 0.232 + 0.58 * u;
+      if (t <= 0.68) {
+        const u = (t - 0.18) / 0.5;
+        return 0.1215 + 0.675 * u;
       }
-      const u = (t - 0.72) / 0.28;
-      return 0.812 + 0.188 * (1 - Math.pow(1 - u, 2.16));
+      const u = (t - 0.68) / 0.32;
+      return 0.7965 + 0.2035 * (1 - Math.pow(1 - u, 2.12));
     };
 
-    const totalMs = 1850;
+    const totalMs = 1950;
     const t0 = performance.now();
     let settled = false;
 
@@ -396,18 +399,21 @@
       if (raw < 1) {
         const s = evalCurve(raw);
         let x, y;
-        if (s <= 0.232) {
-          // Stage 1: controlled downward-left descent along the angled exit chute
-          const u = s / 0.232;
-          x = startX + (chuteDropX - startX) * (u * u);
-          y = startY + (floorY - startY) * u;
+        if (ctm && s <= chuteSplit) {
+          const u = s / Math.max(0.001, chuteSplit);
+          const p = toScreen(centerline.getPointAtLength(chuteLen * u));
+          x = p.x;
+          y = p.y;
+        } else if (!ctm && s <= chuteSplit) {
+          const u = s / Math.max(0.001, chuteSplit);
+          x = entryPt.x;
+          y = entryPt.y + (exitPt.y - entryPt.y) * u;
         } else {
-          // Stage 2 & 3: smooth roll along floor track to the COLLECTED tray
-          const u = (s - 0.232) / 0.768;
-          x = chuteDropX + (endX - chuteDropX) * u;
-          y = floorY + (endY - floorY) * u;
+          const u = (s - chuteSplit) / Math.max(0.001, 1 - chuteSplit);
+          x = exitPt.x + (endX - exitPt.x) * u;
+          y = exitPt.y + (endY - exitPt.y) * u;
         }
-        const angleDeg = ((x - startX) / 24) * (180 / Math.PI);
+        const angleDeg = ((x - entryPt.x) / 24) * (180 / Math.PI);
         roller.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg)`;
         if (badge) {
           badge.style.setProperty("--badge-counter-rot", `${(-angleDeg).toFixed(1)}deg`);
@@ -424,12 +430,26 @@
     };
     requestAnimationFrame(frame);
   };
+  const pickBottomCapsule = (pool) => {
+    if (!pool.length) return null;
+    const throatX = (field.clientWidth || 500) * 0.62;
+    return pool.reduce((best, candidate) => {
+      if (!best) return candidate;
+      const by = best.body ? best.body.position.y : best.ball.getBoundingClientRect().top;
+      const cy = candidate.body ? candidate.body.position.y : candidate.ball.getBoundingClientRect().top;
+      if (Math.abs(cy - by) > 18) return cy > by ? candidate : best;
+      const bx = best.body ? best.body.position.x : best.ball.getBoundingClientRect().left;
+      const cx = candidate.body ? candidate.body.position.x : candidate.ball.getBoundingClientRect().left;
+      return Math.abs(cx - throatX) < Math.abs(bx - throatX) ? candidate : best;
+    }, null);
+  };
   const dispense = (entry) => {
+    if (!entry || entry.isDispensing) return;
     const index = balls.indexOf(entry);
     if (index < 0 || (active && entry.item.category !== active)) return;
+    entry.isDispensing = true;
     balls.splice(index, 1);
     physics?.remove(entry);
-    entry.ball.remove();
     if (!physics) layoutStatic();
     updateMachine();
     const ballColor = entry.ball.style.getPropertyValue("--ball-color");
@@ -441,8 +461,56 @@
       setTimeout(() => machine.classList.remove("is-dispensing"), 750);
     }
     inspect(entry.item, false);
-    rollToTray(entry.item, ballColor);
     updateFilters();
+
+    if (reduced) {
+      entry.ball.remove();
+      collect(entry.item);
+      return;
+    }
+
+    // Visible ~0.30s internal drop-chute transition from the dome floor into TAKE OUT
+    entry.ball.style.pointerEvents = "none";
+    entry.ball.style.zIndex = "0";
+    const startTransform = entry.ball.style.transform || "translate3d(0px, 0px, 0px)";
+    const dropStart = performance.now();
+    const dropStep = (now) => {
+      const p = Math.min(1, (now - dropStart) / 300);
+      const easeIn = p * p;
+      entry.ball.style.transform = `${startTransform} translate3d(0, ${(easeIn * 64).toFixed(1)}px, 0) scale(${(1 - easeIn * 0.14).toFixed(3)})`;
+      entry.ball.style.opacity = String(Math.max(0, 1 - easeIn * 0.95));
+      if (p < 1) {
+        requestAnimationFrame(dropStep);
+      } else {
+        entry.ball.remove();
+        // Stage 1b: Drop from the upper inner throat inside the black TAKE OUT bay (~0.28s)
+        const chute = section.querySelector(".capsule-chute");
+        if (!chute) {
+          rollToTray(entry.item, ballColor);
+          return;
+        }
+        const bayCap = document.createElement("div");
+        bayCap.className = "chute-bay-capsule";
+        bayCap.setAttribute("aria-hidden", "true");
+        bayCap.style.setProperty("--token-color", ballColor);
+        logo(entry.item, bayCap);
+        chute.append(bayCap);
+        const bayStart = performance.now();
+        const bayStep = (tNow) => {
+          const bp = Math.min(1, (tNow - bayStart) / 220);
+          const by = -48 + 44 * (bp * bp);
+          bayCap.style.transform = `translate3d(-50%, ${by.toFixed(1)}px, 0)`;
+          if (bp < 1) {
+            requestAnimationFrame(bayStep);
+          } else {
+            bayCap.remove();
+            rollToTray(entry.item, ballColor);
+          }
+        };
+        requestAnimationFrame(bayStep);
+      }
+    };
+    requestAnimationFrame(dropStep);
   };
   filters.forEach((button) =>
     button.addEventListener("click", () => {
@@ -483,12 +551,11 @@
         const remaining = balls.filter(
           ({ item }) => !active || item.category === active,
         );
-        if (remaining.length)
-          dispense(remaining[Math.floor(Math.random() * remaining.length)]);
+        if (remaining.length) dispense(pickBottomCapsule(remaining));
         returnLever();
       }, 280);
     } else {
-      dispense(pool[Math.floor(Math.random() * pool.length)]);
+      dispense(pickBottomCapsule(pool));
       returnLever();
     }
   };
