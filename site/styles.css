@@ -372,10 +372,10 @@ section{background:transparent!important;border-block:0}
 .grain{background-image:linear-gradient(rgba(108,134,115,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(108,134,115,.22) 1px,transparent 1px),var(--film-grain,none);background-size:40px 40px,40px 40px,auto;opacity:.12}
 .hero-footer{border:0}.hero:before{border:0}.cell-boundary.is-ready{display:none}
 /* Full-bleed angled ribbon with independently scrolling tracks. */
-.marquee-band{display:grid;place-items:center;height:clamp(235px,22vw,320px);overflow:hidden;background:#F9F7F4;background-image:none}
-.marquee-band:before{content:'';position:absolute;z-index:0;left:-10%;top:50%;width:120%;height:200%;background:#0F1412;transform:rotate(-2deg);transform-origin:center top;pointer-events:none}
-.marquee-band:after{display:none}
-.marquee-ribbon{position:relative;z-index:2;display:grid;gap:0;width:110%;padding:12px 0;border-block:2px solid #0F1412;background-color:#1F4D3A;background-image:var(--film-grain,none);background-repeat:repeat;transform:rotate(-2deg)}
+.marquee-band{position:relative;z-index:1;display:grid;place-items:center;height:clamp(235px,22vw,320px);overflow:hidden;background:transparent;background-image:none;box-shadow:none;border-top:0}
+.marquee-band:before,.marquee-band:after,.marquee-ribbon:before,.marquee-ribbon:after{display:none}
+.marquee-ribbon{position:relative;z-index:10;display:grid;gap:0;width:110%;padding:12px 0;border:0;box-shadow:none;background-color:#1F4D3A;background-image:var(--film-grain,none);background-repeat:repeat;transform:rotate(-2deg)}
+.about-section{--marquee-overlap:clamp(90px,7vw,110px);margin-top:calc(-1 * var(--marquee-overlap));padding-top:calc(clamp(96px,12vw,192px) + var(--marquee-overlap));border-top:0;box-shadow:none}
 .marquee-track{width:max-content;animation-duration:28s;animation-timing-function:linear;animation-iteration-count:infinite}
 .marquee-track-top{animation-name:ribbonLeft}.marquee-track-bottom{animation-name:ribbonRight;border-top:1px solid #b7c9b080}
 .marquee-run{gap:clamp(16px,2.5vw,38px);padding-right:clamp(16px,2.5vw,38px);font:800 clamp(32px,5vw,70px)/1.12 'Archivo',sans-serif;letter-spacing:-.045em}
