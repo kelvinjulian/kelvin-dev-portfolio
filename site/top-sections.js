@@ -163,9 +163,33 @@
     { section: document.querySelector('#services'), eyebrow: document.querySelector('#services .section-kicker'), heading: document.querySelector('#services .manifesto-title') },
     { section: document.querySelector('#work'), eyebrow: document.querySelector('#work .section-kicker'), heading: document.querySelector('#work .work-title') },
     { section: document.querySelector('#about'), eyebrow: document.querySelector('#about .section-kicker'), heading: document.querySelector('#about .about-heading') },
-    { section: document.querySelector('.tech-stack'), eyebrow: document.querySelector('.tech-stack .orbital-eyebrow'), heading: document.querySelector('.tech-stack .tech-stack-title') },
-    { section: document.querySelector('#contact'), eyebrow: document.querySelector('#contact .contact-top'), heading: document.querySelector('#contact .footer-headline') },
+    { section: document.querySelector('.tech-stack'), eyebrow: document.querySelector('.tech-stack .orbital-eyebrow'), heading: document.querySelector('.tech-stack .tech-stack-title'), isToolsTerminus: true },
+    { section: document.querySelector('#contact'), eyebrow: document.querySelector('#contact .contact-top'), heading: document.querySelector('#contact .footer-headline'), noRailCheckpoint: true },
   ].filter(a => a.section && a.heading);
+
+  const trackEl = railLayer.querySelector('.orb-track');
+  const toolsSection = document.querySelector('.tech-stack');
+  const ceilingRail = toolsSection?.querySelector('.arcade-ceiling-rail');
+  const pendantLamp = toolsSection?.querySelector('.pendant-lamp');
+
+  // Create architectural dark-steel SVG power conduit connecting left rail elbow -> ceiling -> lamp cord
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const conduitSvg = document.createElementNS(svgNS, 'svg');
+  conduitSvg.setAttribute('class', 'orb-lamp-conduit');
+  conduitSvg.setAttribute('aria-hidden', 'true');
+  const conduitHousing = document.createElementNS(svgNS, 'path');
+  conduitHousing.setAttribute('class', 'conduit-housing');
+  const conduitChannel = document.createElementNS(svgNS, 'path');
+  conduitChannel.setAttribute('class', 'conduit-channel');
+  const conduitTrace = document.createElementNS(svgNS, 'path');
+  conduitTrace.setAttribute('class', 'conduit-trace');
+  const dropJunction = document.createElementNS(svgNS, 'rect');
+  dropJunction.setAttribute('class', 'conduit-drop-mount');
+  dropJunction.setAttribute('width', '14');
+  dropJunction.setAttribute('height', '8');
+  dropJunction.setAttribute('rx', '2');
+  conduitSvg.append(conduitHousing, conduitChannel, conduitTrace, dropJunction);
+  railLayer.appendChild(conduitSvg);
 
   const items = anchors.map((a, idx) => {
     if (a.eyebrow) a.eyebrow.setAttribute('data-orb-eyebrow', '');
@@ -184,25 +208,75 @@
       h.classList.add('is-orb-mask-ready');
     }
 
-    const cp = document.createElement('div');
-    cp.className = 'orb-checkpoint';
-    cp.innerHTML = '<span class="orb-checkpoint-spark"></span>';
-    cpHost.appendChild(cp);
+    let cp = null;
+    let beam = null;
+    if (!a.noRailCheckpoint && !a.isToolsTerminus) {
+      cp = document.createElement('div');
+      cp.className = 'orb-checkpoint';
+      cp.innerHTML = '<span class="orb-checkpoint-spark"></span>';
+      cpHost.appendChild(cp);
 
-    const beam = document.createElement('div');
-    beam.className = 'orb-pulse-beam';
-    beamHost.appendChild(beam);
+      beam = document.createElement('div');
+      beam.className = 'orb-pulse-beam';
+      beamHost.appendChild(beam);
+    }
 
     if (reduced.matches || window.innerWidth < 900) {
       h.classList.add('is-title-filled');
-      cp.classList.add('is-ignited');
+      cp?.classList.add('is-ignited');
     }
 
     return { ...a, idx, cp, beam, y: 0, beamW: 80, ignited: reduced.matches || window.innerWidth < 900 };
   });
 
+  if ((reduced.matches || window.innerWidth < 900) && toolsSection) {
+    toolsSection.classList.add('is-lit');
+  }
+
+  let railEndY = 2000;
+  let curveStartY = 1980;
+  let conduitLen = 400;
+  let conduitState = 'rail'; // 'rail' | 'traveling' | 'lit'
+  let conduitStartTime = 0;
+  let conduitRaf = 0;
+
   const measureCheckpoints = () => {
+    if (ceilingRail) {
+      const cr = ceilingRail.getBoundingClientRect();
+      railEndY = cr.top + window.scrollY;
+    } else if (toolsSection) {
+      railEndY = toolsSection.getBoundingClientRect().top + window.scrollY - 28;
+    }
+    const r = 20;
+    curveStartY = Math.max(200, railEndY - r);
+    if (trackEl) {
+      trackEl.style.bottom = 'auto';
+      trackEl.style.height = `${curveStartY.toFixed(1)}px`;
+    }
+
+    if (pendantLamp && ceilingRail) {
+      const lr = pendantLamp.getBoundingClientRect();
+      const lampX = lr.left + lr.width * 0.5;
+      const cordDropY = railEndY + 52;
+      const d = `M 29 ${curveStartY.toFixed(1)} Q 29 ${railEndY.toFixed(1)} ${(29 + r).toFixed(1)} ${railEndY.toFixed(1)} L ${lampX.toFixed(1)} ${railEndY.toFixed(1)} L ${lampX.toFixed(1)} ${cordDropY.toFixed(1)}`;
+      conduitSvg.setAttribute('width', String(Math.ceil(lampX + 24)));
+      conduitSvg.setAttribute('height', String(Math.ceil(cordDropY + 24)));
+      conduitHousing.setAttribute('d', d);
+      conduitChannel.setAttribute('d', d);
+      conduitTrace.setAttribute('d', d);
+      dropJunction.setAttribute('x', (lampX - 7).toFixed(1));
+      dropJunction.setAttribute('y', (railEndY - 4).toFixed(1));
+      conduitLen = conduitTrace.getTotalLength?.() || Math.max(100, lampX + 52);
+      conduitTrace.style.strokeDasharray = `${conduitLen.toFixed(1)}`;
+      if (conduitState === 'rail') {
+        conduitTrace.style.strokeDashoffset = `${conduitLen.toFixed(1)}`;
+      } else if (conduitState === 'lit') {
+        conduitTrace.style.strokeDashoffset = '0';
+      }
+    }
+
     items.forEach(item => {
+      if (item.noRailCheckpoint || item.isToolsTerminus) return;
       const rect = item.heading.getBoundingClientRect();
       item.y = rect.top + window.scrollY + rect.height * 0.5;
       item.beamW = Math.max(24, rect.left - 29 - 12);
@@ -214,25 +288,87 @@
   };
   measureCheckpoints();
 
+  const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  const resetConduitToRail = () => {
+    if (conduitState === 'rail') return;
+    if (conduitRaf) cancelAnimationFrame(conduitRaf);
+    conduitRaf = 0;
+    conduitState = 'rail';
+    toolsSection?.classList.remove('is-lit');
+    conduitSvg.classList.remove('is-powered');
+    conduitTrace.style.strokeDashoffset = `${conduitLen.toFixed(1)}`;
+    orb.style.opacity = '1';
+  };
+
+  const stepConduitTravel = (now) => {
+    conduitRaf = 0;
+    if (conduitState !== 'traveling') return;
+    const raw = Math.min(1, (now - conduitStartTime) / 2000);
+    const eased = easeInOutCubic(raw);
+    const pt = conduitTrace.getPointAtLength(conduitLen * eased);
+    orb.style.transform = `translate3d(${(pt.x - 29).toFixed(2)}px, ${pt.y.toFixed(2)}px, 0)`;
+    conduitTrace.style.strokeDashoffset = `${(conduitLen * (1 - eased)).toFixed(2)}`;
+
+    if (raw < 1) {
+      conduitRaf = requestAnimationFrame(stepConduitTravel);
+    } else {
+      conduitState = 'lit';
+      orb.style.opacity = '0';
+      conduitSvg.classList.add('is-powered');
+      toolsSection?.classList.add('is-lit');
+      const toolsItem = items.find(i => i.isToolsTerminus);
+      if (toolsItem) {
+        if (toolsItem.eyebrow) toolsItem.eyebrow.classList.add('is-orb-illuminated');
+        toolsItem.heading.classList.add('is-title-filled');
+        toolsItem.ignited = true;
+      }
+    }
+  };
+
+  const startConduitTravel = () => {
+    if (conduitState !== 'rail') return;
+    conduitState = 'traveling';
+    conduitStartTime = performance.now();
+    orbY = curveStartY;
+    if (fillBar) fillBar.style.setProperty('--orb-fill', '1');
+    conduitRaf = requestAnimationFrame(stepConduitTravel);
+  };
+
   const igniteSection = item => {
     if (item.ignited) return;
     item.ignited = true;
-    item.cp.classList.add('is-ignited', 'is-sparking');
+    item.cp?.classList.add('is-ignited', 'is-sparking');
     if (item.eyebrow) item.eyebrow.classList.add('is-orb-illuminated');
 
     if (reduced.matches || window.innerWidth < 900) {
       item.heading.classList.add('is-title-filled');
+      if (item.isToolsTerminus) toolsSection?.classList.add('is-lit');
       return;
     }
 
-    item.beam.classList.remove('is-firing');
-    void item.beam.offsetWidth;
-    item.beam.classList.add('is-firing');
+    if (item.beam) {
+      item.beam.classList.remove('is-firing');
+      void item.beam.offsetWidth;
+      item.beam.classList.add('is-firing');
+    }
 
     setTimeout(() => {
       item.heading.classList.add('is-title-filled');
     }, 320);
   };
+
+  // Reveal Contact headline cleanly via IntersectionObserver since the left rail terminates at #tools
+  const contactItem = items.find(i => i.noRailCheckpoint);
+  if (contactItem && !contactItem.ignited && 'IntersectionObserver' in window) {
+    const contactObs = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) {
+        igniteSection(contactItem);
+        contactObs.disconnect();
+      }
+    }, { threshold: 0.15 });
+    contactObs.observe(contactItem.section);
+  }
 
   let orbY = items[0]?.y || 180;
   let targetY = orbY;
@@ -242,44 +378,51 @@
 
   const computeTargetY = () => {
     const vh = window.innerHeight;
-    const docH = document.documentElement.scrollHeight;
-    const maxScroll = Math.max(1, docH - vh);
     const sy = window.scrollY;
     const centerDocY = sy + vh * 0.5;
     const startY = items[0]?.y || 180;
-    const endY = items[items.length - 1]?.y || Math.max(startY + 200, docH - 180);
+    const endY = railEndY;
+    const toolsArrivalScroll = Math.max(1, endY - vh * 0.5);
 
-    // Smoothly ease from Hero checkpoint at scroll=0 to viewport center, and over bottom ~25% to Contact checkpoint
     const topBlend = smoothstep(Math.min(1, sy / 220));
-    const tailStart = maxScroll * 0.75;
-    const botBlend = smoothstep(Math.min(1, Math.max(0, (sy - tailStart) / Math.max(1, maxScroll - tailStart))));
+    const tailStart = toolsArrivalScroll * 0.72;
+    const botBlend = smoothstep(Math.min(1, Math.max(0, (sy - tailStart) / Math.max(1, toolsArrivalScroll - tailStart))));
     let y = startY + (centerDocY - startY) * topBlend;
     y = y + (endY - y) * botBlend;
-    return y;
+    return Math.min(endY, y);
   };
 
   const tick = () => {
     rafId = 0;
     if (window.innerWidth < 900 || reduced.matches) {
       items.forEach(item => item.heading.classList.add('is-title-filled'));
+      toolsSection?.classList.add('is-lit');
       return;
     }
 
     targetY = computeTargetY();
-    orbY += (targetY - orbY) * 0.14;
-    orb.style.transform = `translate3d(0, ${orbY.toFixed(2)}px, 0)`;
+    if (targetY < curveStartY - 45 && conduitState !== 'rail') {
+      resetConduitToRail();
+    }
 
-    const docH = Math.max(1, document.documentElement.scrollHeight);
-    if (fillBar) fillBar.style.setProperty('--orb-fill', Math.min(1, orbY / docH).toFixed(4));
+    if (conduitState === 'rail') {
+      orbY += (targetY - orbY) * 0.22;
+      if (Math.abs(targetY - orbY) <= 0.6) orbY = targetY;
+      orb.style.transform = `translate3d(0, ${orbY.toFixed(2)}px, 0)`;
+      if (fillBar) fillBar.style.setProperty('--orb-fill', Math.min(1, orbY / Math.max(1, curveStartY)).toFixed(4));
+      if (orbY >= curveStartY - 8) {
+        startConduitTravel();
+      }
+    }
 
     items.forEach((item, idx) => {
-      if (idx === 0 || item.ignited) return;
+      if (idx === 0 || item.ignited || item.noRailCheckpoint || item.isToolsTerminus) return;
       if (orbY >= item.y - 4) {
         igniteSection(item);
       }
     });
 
-    if (Math.abs(targetY - orbY) > 0.3) {
+    if (conduitState === 'rail' && Math.abs(targetY - orbY) > 0.3) {
       rafId = requestAnimationFrame(tick);
     }
   };
@@ -298,7 +441,7 @@
 
   // Initial Hero checkpoint spark + electric conduit pulse + smooth white fill (~350ms after load)
   orb.style.transform = `translate3d(0, ${orbY.toFixed(2)}px, 0)`;
-  if (fillBar) fillBar.style.setProperty('--orb-fill', Math.min(1, orbY / Math.max(1, document.documentElement.scrollHeight)).toFixed(4));
+  if (fillBar) fillBar.style.setProperty('--orb-fill', Math.min(1, orbY / Math.max(1, railEndY)).toFixed(4));
   if (!reduced.matches && window.innerWidth >= 900 && items[0]) {
     setTimeout(() => igniteSection(items[0]), 350);
   }
