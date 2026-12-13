@@ -84,6 +84,8 @@
     hinge.style.setProperty('--drag-angle', `${rotation.toFixed(2)}deg`);
     card.style.setProperty('--id-rx', `${tiltX.toFixed(2)}deg`);
     card.style.setProperty('--id-ry', `${tiltY.toFixed(2)}deg`);
+    card.style.setProperty('--id-sx', `${(-tiltY * 0.9).toFixed(2)}px`);
+    card.style.setProperty('--id-sy', `${(tiltX * 0.9).toFixed(2)}px`);
     updateStrap();
   };
   const paint = now => {
