@@ -321,13 +321,13 @@
       for (let i = 0; i < strings.length; i++) {
         const s = strings[i];
         const midY = s.offsetMidY;
-        const distY = localY - midY;
-        const absDist = Math.abs(distY);
+        const diffY = midY - localY;
+        const absDist = Math.abs(diffY);
 
         if (absDist < STRING_PROXIMITY) {
-          const falloff = 1 - absDist / STRING_PROXIMITY;
+          const strength = 1 - absDist / STRING_PROXIMITY;
           s.targetCx = normX;
-          s.targetY = Math.max(-STRING_MAX_DEFLECT, Math.min(STRING_MAX_DEFLECT, distY * falloff * 0.85));
+          s.targetY = (diffY === 0 ? 1 : Math.sign(diffY)) * strength * STRING_MAX_DEFLECT;
           // Extra crisp pluck impulse when cursor crosses directly across the string
           if ((prevY <= midY && localY >= midY) || (prevY >= midY && localY <= midY)) {
             s.vy += Math.max(-9, Math.min(9, dy * 0.42));
