@@ -97,6 +97,12 @@
     script.onload=initPhysics;script.onerror=()=>{field.classList.add('is-static')};document.head.append(script);
   };
   const observer=new IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting);if(visible){loadMatter();physics?.start()}},{rootMargin:'240px'});observer.observe(field);
-  fetch('data/tech.json').then(response=>{if(!response.ok)throw Error('data unavailable');return response.json()}).then(data=>{groups=data;render(data);if(attempted&&window.Matter)initPhysics()}).catch(()=>{field.textContent='Technology list is temporarily unavailable.'});
+  if (window.TECH_DATA && typeof window.TECH_DATA === 'object') {
+    groups = window.TECH_DATA;
+    render(groups);
+    if (attempted && window.Matter) initPhysics();
+  } else {
+    field.textContent = 'Technology list is temporarily unavailable.';
+  }
   mobile.addEventListener('change',()=>{if(!groups)return;physics?.destroy();physics=null;render(groups);if(window.Matter&&!reduced)initPhysics()});
 })();
