@@ -321,6 +321,7 @@
   const cursorRing = document.querySelector('.cursor-ring');
   const cursorTarget = node => node instanceof Element ? node.closest('[data-copy-email],.idea-send,.project,.process-row,a,button') : null;
   const labelFor = target => {
+    if (target.matches('[data-hero-link]')) return 'Explore';
     if (target.matches('[data-copy-email]')) return 'Copy';
     if (target.matches('.idea-send')) return 'Send';
     if (target.closest('.project')) return 'View';
