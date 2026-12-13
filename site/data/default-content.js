@@ -1,36 +1,72 @@
 /**
- * Centralized default portfolio content & CMS fallback schema.
- * Used as instant fallback before/without Supabase records in public-cms.js & config.js.
- *
- * @typedef {Object} PortfolioSettings
- * @property {boolean} available_for_projects
- * @property {string} availability_text
- * @property {string} email
- * @property {string} location
- * @property {string} github_url
- * @property {string} linkedin_url
- * @property {string} instagram_url
- * @property {string} resume_url
- *
- * @typedef {Object} PortfolioProject
- * @property {string} id
- * @property {string} slug
- * @property {string} title
- * @property {string} summary
- * @property {string} description
- * @property {string} category
- * @property {number} year
- * @property {string} role
- * @property {string[]} tags
- * @property {string} live_url
- * @property {string} repo_url
- * @property {string} cover_image_url
- * @property {string[]} gallery
- * @property {boolean} is_published
- * @property {number} sort_order
+ * Centralized default portfolio content & CMS fallback schema (1-to-1 with supabase/seed.sql).
+ * Used by public-cms.js, config.js, and admin/admin.js ("Restore Default" actions).
  */
 (() => {
   window.PORTFOLIO_DEFAULTS = Object.freeze({
+    siteContent: {
+      global: {
+        title: 'Kelvin Julian - Digital Products, Thoughtfully Built',
+        meta_description: 'Kelvin Julian - software developer building useful digital products, web platforms and mobile applications.',
+        brand_wordmark: 'KELVIN.DEV',
+        availability_badge: 'AVAILABLE FOR PROJECTS',
+        city_tz_label: 'BDG • WIB',
+      },
+      hero: {
+        eyebrow: 'SOFTWARE DEVELOPER / INDONESIA',
+        headline_lines: ['I build', 'digital products', 'people actually', 'use.'],
+        subheadline: 'From web platforms to mobile apps and systems that help businesses run better and grow faster.',
+        cta_text: 'EXPLORE WORK',
+        telemetry_based_in: 'BANDUNG, INDONESIA',
+        telemetry_what_i_do: 'WEB · MOBILE · DIGITAL SYSTEMS',
+        telemetry_lets_build: 'SOMETHING MEANINGFUL',
+        mode_labels: ['01 // IDENTITY', '02 // CRAFT', '03 // CODE', '04 // PULSE'],
+      },
+      services: {
+        eyebrow: '02 / WHAT I DO',
+        headline: 'Good software should make life simpler.',
+        subcopy: 'Thoughtful web, mobile, and internal systems engineered for clarity, speed, and everyday usability.',
+        cta_text: 'Start a conversation',
+        items: [
+          { index: '01 //', theme: 'amber', accent: '#E59838', title: 'Web development', description: 'Fast, responsive platforms and web apps built to convert.', stack: 'Next.js • React • TypeScript' },
+          { index: '02 //', theme: 'emerald', accent: '#4ADE80', title: 'Mobile applications', description: 'Fluid, offline-ready mobile apps for everyday tasks.', stack: 'Flutter • React Native • Swift' },
+          { index: '03 //', theme: 'cyan', accent: '#38BDF8', title: 'Business systems', description: 'Custom dashboards, APIs, and scalable data pipelines.', stack: 'Node.js • PostgreSQL • Supabase' },
+          { index: '04 //', theme: 'coral', accent: '#FB7185', title: 'Interface implementation', description: 'Motion-crafted UI engineering with tactile feedback.', stack: 'Motion • Canvas • Design Systems' },
+        ],
+      },
+      ribbon: {
+        row_top: ['DESIGN', 'DEVELOP', 'SHIP', 'ARCHITECTURE', 'PERFORMANCE', 'CRAFT'],
+        row_bottom: ['WEB PLATFORMS', 'MOBILE APPS', 'DIGITAL SYSTEMS', 'CLEAN INTERFACES'],
+      },
+      work_section: {
+        eyebrow: '03 / SELECTED WORK',
+        headline: 'Selected work.',
+        hint: 'CLICK SIDE CARTRIDGE OR USE ← / → KEYS',
+        cta_text: 'HAVE A PROJECT IN MIND?',
+      },
+      about: {
+        eyebrow: '04 / ABOUT',
+        headline: 'Engineering clarity over unnecessary complexity.',
+        bio_lead: 'I am Kelvin Julian, a software developer based in Bandung, Indonesia focused on building reliable web platforms, mobile applications, and practical internal systems.',
+        bio_body: 'My approach centers on clean architecture, maintainable codebases, and interfaces that feel fast and effortless to use every day.',
+        card_name: 'KELVIN JULIAN',
+        card_role: 'Software Developer',
+        card_location: 'Bandung, ID',
+        card_back_code: 'K / DEV',
+        card_flip_hint: 'Drag or click ↗',
+      },
+      stack_section: {
+        eyebrow: '05 / CORE STACK',
+        headline: 'Tools chosen for durability.',
+        subcopy: 'A focused set of battle-tested technologies I reach for to ship fast, maintainable products.',
+      },
+      contact: {
+        eyebrow: '06 / CONTACT',
+        headline: "Let's build something useful together.",
+        subcopy: 'Have a product, platform, or idea in mind? Send a message or reach out directly.',
+        copyright: '© 2026 KELVIN JULIAN · SOFTWARE DEVELOPER',
+      },
+    },
     settings: {
       available_for_projects: true,
       availability_text: 'Available for projects',
@@ -41,34 +77,14 @@
       instagram_url: '',
       resume_url: '',
     },
-    services: [
+    aboutPhotos: [
       {
-        index: '01',
-        theme: 'amber',
-        title: 'Web development',
-        description: 'Fast, responsive platforms and web apps built to convert.',
-        stack: ['Next.js', 'React', 'TypeScript'],
-      },
-      {
-        index: '02',
-        theme: 'emerald',
-        title: 'Mobile applications',
-        description: 'Fluid, offline-ready mobile apps for everyday tasks.',
-        stack: ['Flutter', 'React Native', 'Swift'],
-      },
-      {
-        index: '03',
-        theme: 'cyan',
-        title: 'Business systems',
-        description: 'Custom dashboards, APIs, and scalable data pipelines.',
-        stack: ['Node.js', 'PostgreSQL', 'Supabase'],
-      },
-      {
-        index: '04',
-        theme: 'coral',
-        title: 'Interface implementation',
-        description: 'Motion-crafted UI engineering with tactile feedback.',
-        stack: ['Motion', 'Canvas', 'Design Systems'],
+        id: 'default-portrait',
+        image_url: './assets/profile/kelvin.jpeg',
+        storage_path: '',
+        caption: 'Default Kelvin Julian portrait',
+        is_active: true,
+        sort_order: 0,
       },
     ],
     techStack: [
@@ -100,13 +116,14 @@
         description: 'A digital home for an agricultural brand - connecting company identity, educational content, and product discovery in one clear experience.',
         category: 'Company profile',
         year: 2026,
-        role: '',
+        role: 'Full-Stack Developer',
         tags: ['Next.js', 'TypeScript', 'Tailwind CSS', 'SEO'],
         live_url: '',
         repo_url: '',
         cover_image_url: '',
         gallery: [],
         is_published: true,
+        is_featured: true,
         sort_order: 0,
       },
       {
@@ -117,13 +134,14 @@
         description: 'A competition management experience for swimming events - bringing schedules, participants, live races, and results into one place.',
         category: 'Event platform',
         year: 2026,
-        role: '',
+        role: 'Full-Stack Developer',
         tags: ['Next.js', 'PostgreSQL', 'Prisma', 'Tailwind CSS'],
         live_url: '',
         repo_url: '',
         cover_image_url: '',
         gallery: [],
         is_published: true,
+        is_featured: true,
         sort_order: 1,
       },
       {
@@ -134,13 +152,14 @@
         description: 'A learning management platform designed to make course delivery, assignments, and student progress easier to manage.',
         category: 'Learning platform',
         year: 2025,
-        role: '',
+        role: 'Mobile Developer',
         tags: ['Flutter', 'Firebase', 'GetX', 'REST API'],
         live_url: '',
         repo_url: '',
         cover_image_url: '',
         gallery: [],
         is_published: true,
+        is_featured: true,
         sort_order: 2,
       },
       {
@@ -151,13 +170,14 @@
         description: 'A mobile-first personal finance tool focused on local-first data, simple tracking, and a calm everyday workflow.',
         category: 'Finance PWA',
         year: 2025,
-        role: '',
+        role: 'Product Engineer',
         tags: ['PWA', 'IndexedDB', 'Google OAuth', 'Next.js'],
         live_url: '',
         repo_url: '',
         cover_image_url: '',
         gallery: [],
         is_published: true,
+        is_featured: true,
         sort_order: 3,
       },
     ],

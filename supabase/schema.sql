@@ -1,4 +1,23 @@
--- Run this whole file in the Supabase SQL Editor. Safe to run again.
+-- ============================================================================
+-- Kelvin.dev Portfolio v3 — Supabase PostgreSQL Schema & RLS Policies
+-- Run this entire file in the Supabase SQL Editor (idempotent / safe to re-run).
+-- After running schema.sql, run supabase/seed.sql to pre-seed default content.
+-- ============================================================================
+
+-- 1. Admin membership table
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+-- 2. Section-structured JSONB CMS content table (100% editable site copy)
+create table if not exists public.site_content (
+  section_key text primary key,
+  content jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- 3. Projects table (Selected Work CRUD)
 create table if not exists public.projects (
   id uuid primary key default gen_random_uuid(),
   slug text unique not null,
@@ -14,45 +33,57 @@ create table if not exists public.projects (
   cover_image_url text not null default '',
   gallery text[] not null default '{}',
   is_published boolean not null default false,
+  is_featured boolean not null default true,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
+alter table public.projects
+  add column if not exists is_featured boolean not null default true;
+
+-- 4. About ID Card Photos table
+create table if not exists public.about_photos (
+  id uuid primary key default gen_random_uuid(),
+  image_url text not null,
+  storage_path text not null default '',
+  caption text not null default '',
+  is_active boolean not null default false,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+-- 5. Global Contact & Availability Settings (singleton row id = 1)
 create table if not exists public.settings (
   id integer primary key default 1 check (id = 1),
-  available_for_projects boolean not null default false,
-  availability_text text not null default 'Not available for projects',
+  available_for_projects boolean not null default true,
+  availability_text text not null default 'Available for projects',
   email text not null default '',
-  location text not null default '',
+  location text not null default 'Bandung, Indonesia',
   github_url text not null default '',
   linkedin_url text not null default '',
   instagram_url text not null default '',
-  resume_url text not null default ''
+  resume_url text not null default '',
+  updated_at timestamptz not null default now()
 );
 
-create table if not exists public.admin_users (
-  user_id uuid primary key references auth.users(id) on delete cascade
+alter table public.settings
+  add column if not exists updated_at timestamptz not null default now();
+
+-- 6. Contact Form Inbox Messages
+create table if not exists public.contact_messages (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  subject text not null default '',
+  message text not null,
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
 );
 
-insert into public.settings (
-  id, available_for_projects, availability_text, email, location,
-  github_url, linkedin_url, instagram_url, resume_url
-)
-values (
-  1, true, 'Available for projects', 'hello@kelvinjulian.dev', 'Bandung, Indonesia',
-  'https://github.com/kelvinjulian', 'https://www.linkedin.com/', '', ''
-)
-on conflict (id) do nothing;
-
-insert into public.projects (slug, title, summary, description, category, year, role, tags, is_published, sort_order)
-values
-  ('arga-tani-mandiri', 'Arga Tani Mandiri', 'A digital home for an agricultural brand — connecting company identity, educational content, and product discovery in one clear experience.', 'A digital home for an agricultural brand — connecting company identity, educational content, and product discovery in one clear experience.', 'Company profile', 2026, '', array['Next.js','TypeScript','Tailwind CSS','SEO'], true, 0),
-  ('aquatic-meet', 'Aquatic Meet', 'A competition management experience for swimming events — bringing schedules, participants, live races, and results into one place.', 'A competition management experience for swimming events — bringing schedules, participants, live races, and results into one place.', 'Event platform', 2026, '', array['Next.js','PostgreSQL','Prisma','Tailwind CSS'], true, 1),
-  ('luarsekolah-lms', 'Luarsekolah LMS', 'A learning management platform designed to make course delivery, assignments, and student progress easier to manage.', 'A learning management platform designed to make course delivery, assignments, and student progress easier to manage.', 'Learning platform', 2025, '', array['Flutter','Firebase','GetX','REST API'], true, 2),
-  ('myfinance', 'MyFinance', 'A mobile-first personal finance tool focused on local-first data, simple tracking, and a calm everyday workflow.', 'A mobile-first personal finance tool focused on local-first data, simple tracking, and a calm everyday workflow.', 'Finance PWA', 2025, '', array['PWA','IndexedDB','Google OAuth','Next.js'], true, 3)
-on conflict (slug) do nothing;
-
+-- ============================================================================
+-- Triggers & Helper Functions
+-- ============================================================================
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -69,7 +100,17 @@ create trigger projects_set_updated_at
 before update on public.projects
 for each row execute function public.set_updated_at();
 
--- SECURITY DEFINER avoids recursive reads of the protected admin_users table.
+drop trigger if exists site_content_set_updated_at on public.site_content;
+create trigger site_content_set_updated_at
+before update on public.site_content
+for each row execute function public.set_updated_at();
+
+drop trigger if exists settings_set_updated_at on public.settings;
+create trigger settings_set_updated_at
+before update on public.settings
+for each row execute function public.set_updated_at();
+
+-- SECURITY DEFINER avoids recursive RLS reads on admin_users.
 create or replace function public.is_portfolio_admin()
 returns boolean
 language sql
@@ -84,14 +125,45 @@ $$;
 revoke all on function public.is_portfolio_admin() from public;
 grant execute on function public.is_portfolio_admin() to anon, authenticated;
 
-alter table public.projects enable row level security;
-alter table public.settings enable row level security;
+-- ============================================================================
+-- Row-Level Security (RLS)
+-- ============================================================================
 alter table public.admin_users enable row level security;
+alter table public.site_content enable row level security;
+alter table public.projects enable row level security;
+alter table public.about_photos enable row level security;
+alter table public.settings enable row level security;
+alter table public.contact_messages enable row level security;
 
-grant select on public.projects, public.settings to anon, authenticated;
-grant insert, update, delete on public.projects, public.settings to authenticated;
+grant select on public.site_content, public.projects, public.about_photos, public.settings to anon, authenticated;
+grant insert, update, delete on public.site_content, public.projects, public.about_photos, public.settings to authenticated;
 grant select, insert, update, delete on public.admin_users to authenticated;
+grant insert on public.contact_messages to anon, authenticated;
+grant select, update, delete on public.contact_messages to authenticated;
 
+-- site_content policies
+drop policy if exists "Site content is public to read" on public.site_content;
+create policy "Site content is public to read"
+on public.site_content for select to anon, authenticated
+using (true);
+
+drop policy if exists "Admins insert site content" on public.site_content;
+create policy "Admins insert site content"
+on public.site_content for insert to authenticated
+with check (public.is_portfolio_admin());
+
+drop policy if exists "Admins update site content" on public.site_content;
+create policy "Admins update site content"
+on public.site_content for update to authenticated
+using (public.is_portfolio_admin())
+with check (public.is_portfolio_admin());
+
+drop policy if exists "Admins delete site content" on public.site_content;
+create policy "Admins delete site content"
+on public.site_content for delete to authenticated
+using (public.is_portfolio_admin());
+
+-- projects policies
 drop policy if exists "Published projects are public" on public.projects;
 create policy "Published projects are public"
 on public.projects for select to anon, authenticated
@@ -113,6 +185,29 @@ create policy "Admins delete projects"
 on public.projects for delete to authenticated
 using (public.is_portfolio_admin());
 
+-- about_photos policies
+drop policy if exists "About photos are public to read" on public.about_photos;
+create policy "About photos are public to read"
+on public.about_photos for select to anon, authenticated
+using (true);
+
+drop policy if exists "Admins insert about photos" on public.about_photos;
+create policy "Admins insert about photos"
+on public.about_photos for insert to authenticated
+with check (public.is_portfolio_admin());
+
+drop policy if exists "Admins update about photos" on public.about_photos;
+create policy "Admins update about photos"
+on public.about_photos for update to authenticated
+using (public.is_portfolio_admin())
+with check (public.is_portfolio_admin());
+
+drop policy if exists "Admins delete about photos" on public.about_photos;
+create policy "Admins delete about photos"
+on public.about_photos for delete to authenticated
+using (public.is_portfolio_admin());
+
+-- settings policies
 drop policy if exists "Settings are public to read" on public.settings;
 create policy "Settings are public to read"
 on public.settings for select to anon, authenticated
@@ -134,6 +229,29 @@ create policy "Admins delete settings"
 on public.settings for delete to authenticated
 using (public.is_portfolio_admin());
 
+-- contact_messages policies (public submit, admin-only read/manage)
+drop policy if exists "Anyone can submit contact messages" on public.contact_messages;
+create policy "Anyone can submit contact messages"
+on public.contact_messages for insert to anon, authenticated
+with check (char_length(name) > 0 and char_length(email) > 3 and char_length(message) > 0);
+
+drop policy if exists "Admins read contact messages" on public.contact_messages;
+create policy "Admins read contact messages"
+on public.contact_messages for select to authenticated
+using (public.is_portfolio_admin());
+
+drop policy if exists "Admins update contact messages" on public.contact_messages;
+create policy "Admins update contact messages"
+on public.contact_messages for update to authenticated
+using (public.is_portfolio_admin())
+with check (public.is_portfolio_admin());
+
+drop policy if exists "Admins delete contact messages" on public.contact_messages;
+create policy "Admins delete contact messages"
+on public.contact_messages for delete to authenticated
+using (public.is_portfolio_admin());
+
+-- admin_users policies
 drop policy if exists "Users can check their own admin membership" on public.admin_users;
 create policy "Users can check their own admin membership"
 on public.admin_users for select to authenticated
@@ -155,31 +273,35 @@ create policy "Admins delete admin memberships"
 on public.admin_users for delete to authenticated
 using (public.is_portfolio_admin());
 
--- Public image delivery with an upload cap and image MIME allowlist.
+-- ============================================================================
+-- Supabase Storage Buckets (portfolio-media + legacy project-images)
+-- ============================================================================
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('project-images', 'project-images', true, 5242880, array['image/webp','image/png','image/jpeg','image/gif'])
+values
+  ('portfolio-media', 'portfolio-media', true, 5242880, array['image/webp','image/png','image/jpeg','image/gif']),
+  ('project-images', 'project-images', true, 5242880, array['image/webp','image/png','image/jpeg','image/gif'])
 on conflict (id) do update set
   public = excluded.public,
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
-drop policy if exists "Project images are public to read" on storage.objects;
-create policy "Project images are public to read"
+drop policy if exists "Portfolio media is public to read" on storage.objects;
+create policy "Portfolio media is public to read"
 on storage.objects for select to anon, authenticated
-using (bucket_id = 'project-images');
+using (bucket_id in ('portfolio-media', 'project-images'));
 
-drop policy if exists "Admins upload project images" on storage.objects;
-create policy "Admins upload project images"
+drop policy if exists "Admins upload portfolio media" on storage.objects;
+create policy "Admins upload portfolio media"
 on storage.objects for insert to authenticated
-with check (bucket_id = 'project-images' and public.is_portfolio_admin());
+with check (bucket_id in ('portfolio-media', 'project-images') and public.is_portfolio_admin());
 
-drop policy if exists "Admins update project images" on storage.objects;
-create policy "Admins update project images"
+drop policy if exists "Admins update portfolio media" on storage.objects;
+create policy "Admins update portfolio media"
 on storage.objects for update to authenticated
-using (bucket_id = 'project-images' and public.is_portfolio_admin())
-with check (bucket_id = 'project-images' and public.is_portfolio_admin());
+using (bucket_id in ('portfolio-media', 'project-images') and public.is_portfolio_admin())
+with check (bucket_id in ('portfolio-media', 'project-images') and public.is_portfolio_admin());
 
-drop policy if exists "Admins delete project images" on storage.objects;
-create policy "Admins delete project images"
+drop policy if exists "Admins delete portfolio media" on storage.objects;
+create policy "Admins delete portfolio media"
 on storage.objects for delete to authenticated
-using (bucket_id = 'project-images' and public.is_portfolio_admin());
+using (bucket_id in ('portfolio-media', 'project-images') and public.is_portfolio_admin());

@@ -1,9 +1,15 @@
 (() => {
-  const CACHE_KEY = 'kelvin-portfolio-cms-v1';
+  const CACHE_KEY = 'kelvin-portfolio-cms-v2';
   const list = document.querySelector('.project-list');
   if (!list) return;
 
-  const text = (element, value) => { if (element) element.textContent = value ?? ''; };
+  const text = (element, value) => { if (element && value !== undefined && value !== null) element.textContent = String(value); };
+  const safeMediaUrl = value => {
+    if (!value) return '';
+    if (value.startsWith('./') || value.startsWith('/')) return value;
+    try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; }
+    catch { return ''; }
+  };
   const httpsUrl = value => {
     try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; }
     catch { return ''; }
@@ -60,6 +66,13 @@
     const footerAvailability = document.querySelector('.footer-status [data-site-availability]');
     if (footerAvailability) text(footerAvailability, settings.availability_text || (settings.available_for_projects ? 'Available for projects' : 'Not available for projects'));
     document.querySelector('.footer-status')?.classList.toggle('is-unavailable', !settings.available_for_projects);
+
+    const navStatusFace = document.querySelector('#site-nav .status-face--default');
+    if (navStatusFace && settings.availability_text) {
+      const arrow = navStatusFace.querySelector('b') || element('b', '', '↗');
+      arrow.setAttribute('aria-hidden', 'true');
+      navStatusFace.replaceChildren(document.createTextNode(`${String(settings.availability_text).toUpperCase()} `), arrow);
+    }
 
     const socialUrls = {
       github: httpsUrl(settings.github_url),
@@ -176,12 +189,94 @@
     return card;
   };
 
+  const hydrateSiteContent = (contentMap, aboutPhotos) => {
+    const defaults = window.PORTFOLIO_DEFAULTS?.siteContent || {};
+    const getSec = (key) => ({ ...(defaults[key] || {}), ...(contentMap?.[key] || {}) });
+
+    // Global & Navbar
+    const g = getSec('global');
+    if (g.title) document.title = g.title;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && g.meta_description) metaDesc.setAttribute('content', g.meta_description);
+    if (g.brand_wordmark) {
+      const [lhs, rhs] = String(g.brand_wordmark).split('.');
+      document.querySelectorAll('.nav-brand-text').forEach((el) => {
+        if (rhs !== undefined) {
+          const dot = element('span', 'wordmark-dot', '.');
+          el.replaceChildren(document.createTextNode(lhs), dot, document.createTextNode(rhs));
+        } else {
+          el.textContent = g.brand_wordmark;
+        }
+      });
+    }
+
+    // 01 Hero
+    const hero = getSec('hero');
+    const heroSub = document.querySelector('.hero .hero-bottom p');
+    if (heroSub && hero.subheadline) text(heroSub, hero.subheadline);
+    const heroCta = document.querySelector('.kinetic-explore-cta > span:first-child');
+    if (heroCta && hero.cta_text) text(heroCta, hero.cta_text);
+    const heroFooterItems = document.querySelectorAll('.hero-footer > div b');
+    if (heroFooterItems[0] && hero.telemetry_based_in) text(heroFooterItems[0], hero.telemetry_based_in);
+    if (heroFooterItems[1] && hero.telemetry_what_i_do) text(heroFooterItems[1], hero.telemetry_what_i_do);
+    if (Array.isArray(hero.mode_labels)) {
+      document.querySelectorAll('.kinetic-scene-btn > span:last-child').forEach((el, idx) => {
+        if (hero.mode_labels[idx]) text(el, hero.mode_labels[idx]);
+      });
+    }
+
+    // 02 Services
+    const svc = getSec('services');
+    const svcKicker = document.querySelector('#services .section-kicker span');
+    if (svcKicker && svc.eyebrow) text(svcKicker, svc.eyebrow);
+    const svcSub = document.querySelector('#services .bp-statement');
+    if (svcSub && svc.subcopy) text(svcSub, svc.subcopy);
+    if (Array.isArray(svc.items)) {
+      document.querySelectorAll('#services .bp-col').forEach((col, idx) => {
+        const item = svc.items[idx];
+        if (!item) return;
+        text(col.querySelector('.bp-idx'), item.index);
+        text(col.querySelector('.bp-col-title'), item.title);
+        text(col.querySelector('.bp-col-desc'), item.description);
+        text(col.querySelector('.bp-col-stack'), item.stack);
+      });
+    }
+
+    // 04 About + Active 3D ID Card Photo
+    const about = getSec('about');
+    const aboutKicker = document.querySelector('#about .section-kicker span');
+    if (aboutKicker && about.eyebrow) text(aboutKicker, about.eyebrow);
+    const cardName = document.querySelector('#about .id-name');
+    if (cardName && about.card_name) text(cardName, about.card_name);
+    const cardRole = document.querySelector('#about .id-role');
+    if (cardRole && about.card_role) text(cardRole, about.card_role);
+    const cardBackCode = document.querySelector('#about .id-topline > span:first-child');
+    if (cardBackCode && about.card_back_code) text(cardBackCode, about.card_back_code);
+
+    const activePhoto = (Array.isArray(aboutPhotos) ? aboutPhotos : []).find((p) => p && p.is_active)
+      || (Array.isArray(aboutPhotos) ? aboutPhotos[0] : null);
+    const avatarImg = document.querySelector('img[data-id-avatar]');
+    if (avatarImg && activePhoto?.image_url) {
+      const safeSrc = safeMediaUrl(activePhoto.image_url);
+      if (safeSrc && avatarImg.getAttribute('src') !== safeSrc) {
+        avatarImg.setAttribute('src', safeSrc);
+        avatarImg.hidden = false;
+      }
+    }
+
+    // 06 Contact & Footer Copyright
+    const contact = getSec('contact');
+    const footerCopy = document.querySelector('.footer-bottom > span');
+    if (footerCopy && contact.copyright) text(footerCopy, contact.copyright);
+  };
+
   const render = payload => {
     const projects = (Array.isArray(payload?.projects) ? payload.projects : [])
       .filter(project => project && project.is_published !== false)
       .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
     const settings = payload?.settings;
     updateSettings(settings);
+    hydrateSiteContent(payload?.siteContent || null, payload?.aboutPhotos || null);
 
     const originals = new Map([...list.querySelectorAll('.project[data-slug]')].map(card => [card.dataset.slug, card]));
     const cards = projects.map((project, index) => {
@@ -210,13 +305,25 @@
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(payload)); } catch { /* private browsing/quota */ }
   };
   const loadFallback = async () => {
+    const defaults = window.PORTFOLIO_DEFAULTS || null;
     try {
       const response = await fetch('data/projects.fallback.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('Fallback data is unavailable.');
-      return await response.json();
+      const json = await response.json();
+      return {
+        projects: json.projects || defaults?.projects || [],
+        settings: json.settings || defaults?.settings || null,
+        siteContent: defaults?.siteContent || {},
+        aboutPhotos: defaults?.aboutPhotos || [],
+      };
     } catch {
-      return window.PORTFOLIO_DEFAULTS
-        ? { projects: window.PORTFOLIO_DEFAULTS.projects, settings: window.PORTFOLIO_DEFAULTS.settings }
+      return defaults
+        ? {
+            projects: defaults.projects,
+            settings: defaults.settings,
+            siteContent: defaults.siteContent,
+            aboutPhotos: defaults.aboutPhotos,
+          }
         : null;
     }
   };
@@ -231,17 +338,30 @@
     if (!configured) { if (fallback) render(fallback); return; }
     try {
       const client = window.supabase.createClient(url, anonKey);
-      const [projectResult, settingsResult] = await Promise.all([
+      const [projectResult, settingsResult, contentResult, photoResult] = await Promise.all([
         client.from('projects').select('*').eq('is_published', true).order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-        client.from('settings').select('*').eq('id', 1).maybeSingle()
+        client.from('settings').select('*').eq('id', 1).maybeSingle(),
+        client.from('site_content').select('section_key, content'),
+        client.from('about_photos').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
       ]);
       if (projectResult.error) throw projectResult.error;
       if (settingsResult.error) throw settingsResult.error;
-      const payload = { projects: projectResult.data || [], settings: settingsResult.data || fallback?.settings || null };
+      const siteContent = {};
+      if (!contentResult.error && Array.isArray(contentResult.data)) {
+        contentResult.data.forEach((row) => {
+          if (row?.section_key) siteContent[row.section_key] = row.content || {};
+        });
+      }
+      const payload = {
+        projects: projectResult.data || [],
+        settings: settingsResult.data || fallback?.settings || null,
+        siteContent: Object.keys(siteContent).length ? siteContent : (fallback?.siteContent || {}),
+        aboutPhotos: (!photoResult.error && photoResult.data?.length) ? photoResult.data : (fallback?.aboutPhotos || []),
+      };
       render(payload);
       saveCache(payload);
     } catch {
-      render(fallback);
+      if (fallback) render(fallback);
     }
   });
 })();
