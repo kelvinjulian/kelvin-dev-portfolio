@@ -119,6 +119,21 @@
   scrollFrameTasks.add(applySectionTheme);
   applySectionTheme();
   addEventListener('resize', applySectionTheme, { passive: true });
+  const rail = document.querySelector('.section-rail');
+  const railSections = ['.hero', '#services', '#work', '.approach', '#about', '#contact'].map(selector => document.querySelector(selector));
+  const updateRail = () => {
+    if (!rail) return;
+    const y = innerHeight * .5;
+    let index = 0;
+    railSections.forEach((section, i) => { if (section && section.getBoundingClientRect().top <= y) index = i; });
+    rail.querySelector('[data-rail-current]').textContent = String(index + 1).padStart(2, '0');
+    rail.querySelectorAll('.rail-dots i').forEach((dot, i) => dot.classList.toggle('is-active', i === index));
+    const surface = themed.find(section => { const rect = section.getBoundingClientRect(); return rect.top <= y && rect.bottom > y; });
+    rail.classList.toggle('is-dark', Boolean(surface?.matches('#about, .tech-stack, #contact, .marquee-band')));
+  };
+  scrollFrameTasks.add(updateRail);
+  updateRail();
+  addEventListener('resize', updateRail, { passive: true });
 
   // Illustrative, deterministic contribution pattern. Replace this source with site/data/contributions.json when real activity data is available.
   const heatGrid = document.querySelector('[data-contribution-grid]');
@@ -529,7 +544,18 @@
     };
     const attachCaseButton=card=>{
       const title=card.querySelector('.project-title-row h3');
-      if(!title||card.querySelector('[data-case-open]'))return;
+      if(!title)return;
+      if(!card.querySelector('.project-thumbnail')){
+        const thumb=document.createElement('div');thumb.className='project-thumbnail';thumb.setAttribute('aria-hidden','true');
+        const top=document.createElement('span');top.className='thumbnail-bar';
+        const titleText=document.createElement('strong');titleText.textContent=title.textContent;
+        const lines=document.createElement('span');lines.className='thumbnail-lines';
+        thumb.append(top,titleText,lines);card.append(thumb);
+        const cmsImage=card.querySelector('.cms-cover-image');
+        if(cmsImage){const image=cmsImage.cloneNode();image.alt='';thumb.append(image)}
+        projectAssetMapPromise.then(()=>{const file=projectAssetMap[card.dataset.slug]?.cover;if(file)probeProjectImage(card.dataset.slug,file,thumb,'thumbnail-cover')});
+      }
+      if(card.querySelector('[data-case-open]'))return;
       card.style.setProperty('--project-order',String(projectCards().indexOf(card)));
       const button=document.createElement('button');button.type='button';button.className='project-case-open';button.dataset.caseOpen='';button.setAttribute('aria-label',`Open ${title.textContent} project details`);button.textContent='↗';title.insertAdjacentElement('afterend',button);
       if(card.dataset.slug)projectAssetObserver.observe(card);
@@ -740,16 +766,3 @@
   };
   scrollFrameTasks.add(updatePosterFill);
   updatePosterFill();})();
-
-
-
-
-
-
-
-
-
-
-
-
-
