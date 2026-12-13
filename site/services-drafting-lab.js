@@ -67,9 +67,185 @@
   };
 
   /* ==========================================================================
+     0B. Topographic / Magnetic Contour Lines Canvas (TopographicFieldCanvas)
+         16 smooth organic contour curves, 220px damped magnetic warp (0.12),
+         160px Burnt Amber highlight, 32px coarse sampling, 1.2s idle sleep
+     ========================================================================== */
+  const topoCanvas = section.querySelector('[data-topo-canvas]');
+  const topoCtx = topoCanvas?.getContext('2d');
+  let topoW = 0, topoH = 0, topoDpr = 1;
+  let topoRaf = 0;
+  let topoLastMoveAt = 0;
+  let topoPointerIn = false;
+  let topoTargetX = -999, topoTargetY = -999;
+  let topoCurX = -999, topoCurY = -999;
+  let topoStrength = 0;
+  let topoRect = null;
+  const TOPO_LINES = 16;
+  const TOPO_STEP = 32;
+
+  const drawTopoField = () => {
+    if (!topoCtx || !topoW || !topoH) return;
+    topoCtx.clearRect(0, 0, topoW, topoH);
+
+    const warpRadius = 220;
+    const warpRadiusSq = warpRadius * warpRadius;
+    const activeWarp = topoStrength > 0.01 && !reduced.matches;
+    const cols = Math.ceil(topoW / TOPO_STEP) + 2;
+
+    // Optional Burnt Amber radial gradient stroke for displaced segments within 160px
+    let amberGrad = null;
+    if (activeWarp) {
+      amberGrad = topoCtx.createRadialGradient(topoCurX, topoCurY, 8, topoCurX, topoCurY, 165);
+      amberGrad.addColorStop(0, `rgba(200, 109, 31, ${(0.34 * topoStrength).toFixed(3)})`);
+      amberGrad.addColorStop(0.65, `rgba(200, 109, 31, ${(0.18 * topoStrength).toFixed(3)})`);
+      amberGrad.addColorStop(1, 'rgba(200, 109, 31, 0)');
+    }
+
+    for (let li = 0; li < TOPO_LINES; li++) {
+      const frac = (li + 0.5) / TOPO_LINES;
+      const baseY = frac * topoH;
+      const isIndex = li % 4 === 0;
+      const freq1 = 0.0022 + (li % 3) * 0.00045;
+      const freq2 = 0.0051 + (li % 5) * 0.00035;
+      const phase1 = li * 0.85;
+      const phase2 = li * 1.45;
+      const slope = (li - TOPO_LINES * 0.5) * 0.014;
+
+      const ptsX = new Float32Array(cols);
+      const ptsY = new Float32Array(cols);
+      let lineTouched = false;
+
+      for (let ci = 0; ci < cols; ci++) {
+        const x = ci * TOPO_STEP - TOPO_STEP * 0.5;
+        let y =
+          baseY +
+          (x - topoW * 0.5) * slope +
+          Math.sin(x * freq1 + phase1) * 26 +
+          Math.cos(x * freq2 - phase2) * 12;
+
+        if (activeWarp) {
+          const dx = x - topoCurX;
+          const dy = y - topoCurY;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < warpRadiusSq) {
+            const dist = Math.sqrt(dSq) || 1;
+            const falloff = 1 - dist / warpRadius;
+            const smooth = falloff * falloff * (3 - 2 * falloff);
+            const push = smooth * 34 * topoStrength;
+            // Bend smoothly outward/upward like magnetic field lines around a magnet
+            const dirY = dy === 0 ? -1 : dy / dist;
+            y += dirY * push - smooth * 10 * topoStrength;
+            lineTouched = true;
+          }
+        }
+
+        ptsX[ci] = x;
+        ptsY[ci] = y;
+      }
+
+      const traceCurve = () => {
+        topoCtx.beginPath();
+        topoCtx.moveTo(ptsX[0], ptsY[0]);
+        for (let ci = 1; ci < cols - 1; ci++) {
+          const mx = (ptsX[ci] + ptsX[ci + 1]) * 0.5;
+          const my = (ptsY[ci] + ptsY[ci + 1]) * 0.5;
+          topoCtx.quadraticCurveTo(ptsX[ci], ptsY[ci], mx, my);
+        }
+        topoCtx.lineTo(ptsX[cols - 1], ptsY[cols - 1]);
+      };
+
+      // Default warm shaded umber stroke (every 4th line = 1.25px index contour)
+      traceCurve();
+      topoCtx.lineWidth = isIndex ? 1.25 : 1;
+      topoCtx.strokeStyle = isIndex ? 'rgba(24, 22, 20, 0.13)' : 'rgba(24, 22, 20, 0.08)';
+      topoCtx.stroke();
+
+      // Subtle Burnt Amber highlight on displaced segments near cursor
+      if (lineTouched && amberGrad) {
+        topoCtx.lineWidth = isIndex ? 1.6 : 1.3;
+        topoCtx.strokeStyle = amberGrad;
+        topoCtx.stroke();
+      }
+    }
+  };
+
+  const stepTopo = (now) => {
+    topoRaf = 0;
+    if (!inView || reduced.matches || document.hidden) return;
+
+    const targetStrength = topoPointerIn ? 1 : 0;
+    const dx = topoTargetX - topoCurX;
+    const dy = topoTargetY - topoCurY;
+    topoCurX += dx * 0.12;
+    topoCurY += dy * 0.12;
+    topoStrength += (targetStrength - topoStrength) * 0.12;
+
+    drawTopoField();
+
+    const idleElapsed = now - topoLastMoveAt;
+    const settled =
+      Math.abs(dx) < 0.25 &&
+      Math.abs(dy) < 0.25 &&
+      Math.abs(targetStrength - topoStrength) < 0.01;
+
+    // Idle sleep mode: stop redrawing once stationary > 1.2s and damped velocity settles
+    if (!(idleElapsed > 1200 && settled)) {
+      topoRaf = requestAnimationFrame(stepTopo);
+    }
+  };
+
+  const wakeTopo = () => {
+    topoLastMoveAt = performance.now();
+    if (!topoRaf && inView && !reduced.matches) {
+      topoRaf = requestAnimationFrame(stepTopo);
+    }
+  };
+
+  const resizeTopo = () => {
+    if (!topoCanvas || !topoCtx) return;
+    topoDpr = Math.min(window.devicePixelRatio || 1, 2);
+    topoW = Math.max(1, Math.round(section.clientWidth));
+    topoH = Math.max(1, Math.round(section.clientHeight));
+    topoCanvas.width = Math.round(topoW * topoDpr);
+    topoCanvas.height = Math.round(topoH * topoDpr);
+    topoCtx.setTransform(topoDpr, 0, 0, topoDpr, 0, 0);
+    drawTopoField();
+  };
+
+  if (topoCanvas && finePointer.matches && !reduced.matches) {
+    section.addEventListener('pointerenter', (e) => {
+      topoRect = section.getBoundingClientRect();
+      topoPointerIn = true;
+      topoTargetX = e.clientX - topoRect.left;
+      topoTargetY = e.clientY - topoRect.top;
+      if (topoCurX < -500) {
+        topoCurX = topoTargetX;
+        topoCurY = topoTargetY;
+      }
+      wakeTopo();
+    }, { passive: true });
+
+    section.addEventListener('pointermove', (e) => {
+      if (!topoRect) topoRect = section.getBoundingClientRect();
+      topoPointerIn = true;
+      topoTargetX = e.clientX - topoRect.left;
+      topoTargetY = e.clientY - topoRect.top;
+      wakeTopo();
+    }, { passive: true });
+
+    section.addEventListener('pointerleave', () => {
+      topoPointerIn = false;
+      topoRect = null;
+      wakeTopo();
+    });
+  }
+
+  /* ==========================================================================
      1. Adaptive Left Scroll Ruler & Custom Cursor Light-Surface Detection
      ========================================================================== */
   const syncLightChrome = () => {
+    topoRect = null;
     const r = section.getBoundingClientRect();
     const midY = (window.innerHeight || 900) * 0.48;
     document.body.classList.toggle('is-services-light', r.top <= midY && r.bottom >= midY);
@@ -624,6 +800,7 @@
 
   const measureLayout = () => {
     renderAllSeams();
+    resizeTopo();
     resizeStrings();
     if (vpStage) vpMaxW = Math.max(240, Math.round(vpStage.clientWidth - 32));
   };
