@@ -33,8 +33,9 @@
     section.querySelector('[data-card-projects]').textContent = matches.length ? matches.map(project => project.title).join(' / ') : 'Core stack tool';
     const target = section.querySelector('[data-card-logo]'); target.classList.remove('has-logo'); logo(item, target);
   };
-  const balls = selected.map(item => {
-    const ball = document.createElement('button'); ball.type = 'button'; ball.className = 'capsule-ball'; ball.dataset.category = item.category; ball.setAttribute('aria-label', `Open ${item.name} capsule`); ball.style.setProperty('--ball-color', `#${(brands[item.name] || ['', '8bb79b'])[1]}`); logo(item, ball); field.append(ball); return {item,ball};
+  const capsuleColors = ['#347ed1','#d64a42','#e3b938','#8661b9','#3c9a69','#e27c39','#e3e7e1'];
+  const balls = selected.map((item,index) => {
+    const ball = document.createElement('button'); ball.type = 'button'; ball.className = 'capsule-ball'; ball.dataset.category = item.category; ball.setAttribute('aria-label', `Open ${item.name} capsule`); ball.style.setProperty('--ball-color', capsuleColors[index % capsuleColors.length]); logo(item, ball); field.append(ball); return {item,ball};
   });
   renderCard(current);
   fetch('data/projects.fallback.json').then(response => response.ok ? response.json() : null).then(data => { projects = data?.projects?.filter(project => project.is_published) || []; renderCard(current); }).catch(() => {});
@@ -55,7 +56,7 @@
     entry.ball.remove();
     if (!physics) layoutStatic();
     updateMachine();
-    drop.style.setProperty('--drop-color', `#${(brands[entry.item.name] || ['', '8bb79b'])[1]}`);
+    drop.style.setProperty('--drop-color', entry.ball.style.getPropertyValue('--ball-color'));
     drop.classList.remove('is-dropping'); void drop.offsetWidth; if (!reduced) drop.classList.add('is-dropping');
     renderCard(entry.item);
   };
@@ -98,11 +99,16 @@
     if (suppressLeverClick && event.detail !== 0) { suppressLeverClick = false; return; }
     triggerLever(true);
   });
-  balls.forEach(entry => entry.ball.addEventListener('click', () => { if (!entry.ball.dataset.dragged) dispense(entry); delete entry.ball.dataset.dragged; }));
+  const dispenseBall = entry => {
+    if (!entry || (active && entry.item.category !== active)) return;
+    if (!reduced) { lever.classList.add('is-returning'); setLever(1); clearTimeout(leverTimer); leverTimer = setTimeout(returnLever,280); }
+    dispense(entry);
+  };
+  balls.forEach(entry => entry.ball.addEventListener('click', () => { if (!entry.ball.dataset.dragged) dispenseBall(entry); delete entry.ball.dataset.dragged; }));
   updateMachine();
   section.querySelector('[data-stir]').addEventListener('click', () => physics?.stir());
   const layoutStatic = () => {
-    const width = field.clientWidth, height = field.clientHeight, size = Math.min(62, Math.max(35, (width - 24) / 7));
+    const width = field.clientWidth, height = field.clientHeight, size = Math.min(76, Math.max(38, (width - 24) / 6));
     field.style.setProperty('--ball-size', `${size}px`);
     const cols = Math.max(4, Math.floor((width - 20) / size));
     balls.forEach(({ball}, index) => { const row = Math.floor(index / cols), col = index % cols; ball.style.transform = `translate3d(${(width - cols * size) / 2 + col * size}px,${height - size * (row + 1) - 8}px,0)`; });
@@ -115,7 +121,7 @@
     let width, height, radius, walls = [], raf = 0, last = 0;
     const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
     const bounds = () => {
-      width = field.clientWidth; height = field.clientHeight; radius = Math.min(62, Math.max(35, (width - 24) / 7)) / 2;
+      width = field.clientWidth; height = field.clientHeight; radius = Math.min(76, Math.max(38, (width - 24) / 6)) / 2;
       field.style.setProperty('--ball-size', `${radius * 2}px`);
       walls.forEach(wall => Composite.remove(engine.world,wall));
       const wall = (x,y,w,h,angle=0) => Bodies.rectangle(x,y,w,h,{isStatic:true,angle,restitution:.9});
@@ -139,7 +145,7 @@
       balls.forEach(({body}) => { const distance = Math.hypot(body.position.x-x,body.position.y-y); if(distance < radius*2.5) Body.setVelocity(body,{x:clamp(body.velocity.x+dx*.4,-12,12),y:clamp(body.velocity.y+dy*.4,-12,12)}); });
       pointer.x=event.clientX; pointer.y=event.clientY;
     });
-    const finish = event => { if(pointer?.id === event.pointerId) { const target=pointer.target.closest('.capsule-ball'); const dragged=target?.dataset.dragged; if(target && !dragged && event.type==='pointerup') dispense(balls.find(entry=>entry.ball===target)); if(target && dragged) setTimeout(()=>delete target.dataset.dragged,0); pointer=null; } };
+    const finish = event => { if(pointer?.id === event.pointerId) { const target=pointer.target.closest('.capsule-ball'); const dragged=target?.dataset.dragged; if(target && !dragged && event.type==='pointerup') dispenseBall(balls.find(entry=>entry.ball===target)); if(target && dragged) setTimeout(()=>delete target.dataset.dragged,0); pointer=null; } };
     field.addEventListener('pointerup',finish); field.addEventListener('pointercancel',finish);
     const frame = now => {
       if (!visible || document.hidden) { raf=0; return; }
