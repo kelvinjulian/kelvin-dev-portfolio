@@ -134,6 +134,16 @@
   scrollFrameTasks.add(updateRail);
   updateRail();
   addEventListener('resize', updateRail, { passive: true });
+  const darkStart = document.querySelector('#about');
+  const updateDarkSurface = () => {
+    if (darkStart) document.body.style.setProperty('--dark-surface-top', `${darkStart.getBoundingClientRect().top + scrollY - Math.min(96, innerHeight * .12)}px`);
+  };
+  if (darkStart) {
+    new ResizeObserver(updateDarkSurface).observe(document.body);
+    addEventListener('resize', updateDarkSurface, { passive: true });
+    document.fonts?.ready.then(updateDarkSurface);
+    updateDarkSurface();
+  }
 
   // Illustrative, deterministic contribution pattern. Replace this source with site/data/contributions.json when real activity data is available.
   const heatGrid = document.querySelector('[data-contribution-grid]');
@@ -321,6 +331,8 @@
     window.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       cursor.style.opacity = '1'; cursorRing.style.opacity = '1';
+      const surface = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-theme]');
+      document.querySelector('.cursor-layer')?.classList.toggle('is-dark-surface', surface?.dataset.theme === 'dark');
       cursor.style.left = `${e.clientX}px`; cursor.style.top = `${e.clientY}px`;
       cursorRing.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
       const stage = heroStage?.getBoundingClientRect();
@@ -609,7 +621,7 @@
         const text=line.textContent;line.replaceChildren(...[...text].map((char,index)=>{const span=document.createElement('span');span.className='scramble-char';span.dataset.final=char;span.style.setProperty('--scramble-order',String(index));span.textContent=char===' '?' ':char;charSpans.push(span);return span}));
       });
       let frame=0,raf=0;
-      const scramble=()=>{raf=0;if(document.hidden)return;frame++;charSpans.forEach((span,index)=>{const revealAt=Math.floor(index*.45)+5;span.textContent=frame>=revealAt?span.dataset.final:span.dataset.final===' '?' ':alphabet[Math.floor(Math.random()*alphabet.length)]});if(frame<22)raf=requestAnimationFrame(scramble);else{charSpans.forEach(span=>span.textContent=span.dataset.final);document.removeEventListener('visibilitychange',resume)}};
+      const scramble=()=>{raf=0;if(document.hidden)return;frame++;charSpans.forEach((span,index)=>{const revealAt=Math.floor(index*.45)+5;span.textContent=frame>=revealAt?span.dataset.final:span.dataset.final===' '?' ':alphabet[Math.floor(Math.random()*alphabet.length)]});if(frame<22)raf=requestAnimationFrame(scramble);else{charSpans.forEach(span=>span.textContent=span.dataset.final===' '?' ':span.dataset.final);document.removeEventListener('visibilitychange',resume)}};
       const resume=()=>{if(!document.hidden&&!raf&&frame<22)raf=requestAnimationFrame(scramble)};document.addEventListener('visibilitychange',resume);requestAnimationFrame(scramble);
     }
   }),{threshold:.12,rootMargin:'0px 0px -8% 0px'});

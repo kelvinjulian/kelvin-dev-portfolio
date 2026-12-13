@@ -296,6 +296,20 @@ section[data-theme],footer[data-theme]{scroll-margin-top:78px}
 
 
 
+/* One shared light material and a continuous ink surface behind the dark sections. */
+:root{--paper:#EAECE7;--paper2:#EAECE7}
+body{background:#EAECE7}
+.dark-surface{position:absolute;z-index:-1;left:0;right:0;top:var(--dark-surface-top,100%);bottom:0;background:linear-gradient(to bottom,#EAECE7 0,#0F1412 min(96px,12vh),#0F1412 100%);pointer-events:none}
+section{background:transparent!important;border-block:0}
+.site-footer{background:transparent!important}
+.about-section:before,.about-section:after,.site-footer:after{display:none}
+.cursor-layer .cursor-ring{border-color:#1F4D3A}.cursor-layer .cursor-dot{background:#1F4D3A}
+.cursor-layer .cursor-ring.is-labeled{background:#1F4D3A;color:#F9F7F4}.cursor-layer .cursor-dot.is-hovering{background:#F9F7F4}
+.cursor-layer.is-dark-surface .cursor-ring{border-color:#F4B63F}.cursor-layer.is-dark-surface .cursor-dot{background:#F4B63F}
+.cursor-layer.is-dark-surface .cursor-ring.is-labeled{background:#F4B63F;color:#0F1412}.cursor-layer.is-dark-surface .cursor-dot.is-hovering{background:#0F1412}
+.contact-scramble .scramble-char{min-width:0;letter-spacing:0}
+.about-section .about-lead{word-spacing:.04em}
+
 /* Heading readability and small hero labels. */
 .site-header .wordmark,.footer-bottom .wordmark{gap:0}
 .site-header .wordmark .mark-square,.footer-bottom .wordmark .mark-square{margin-left:10px}
