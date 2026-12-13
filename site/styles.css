@@ -358,6 +358,19 @@ section{background:transparent!important;border-block:0}
 @media(max-width:899px){.lanyard-stage{min-height:560px}.about-section .contribution-wrap{margin-top:35px}}
 @media(prefers-reduced-motion:reduce){.lanyard-hinge,.id-card{transform:none!important;will-change:auto}.id-card-inner{transition:none}.id-foil{animation:none}}
 
+/* About / ribbon anchor and elastic card. */
+#about{padding-top:calc(var(--marquee-overlap) + 48px)}
+.about-section .about-heading.poster-title:before{opacity:clamp(0,calc((1 - var(--poster-progress,0)) * 12),1)}
+.about-upper{position:relative}.about-upper-copy{position:relative;z-index:1}.lanyard-stage{isolation:auto}.lanyard-hinge{z-index:2;transform:translate3d(var(--drag-x,0px),var(--drag-y,0px),0) rotate(var(--drag-angle,0deg));transform-origin:50% 0;will-change:auto}
+.lanyard-strap{position:absolute;z-index:0;left:var(--anchor-x,50%);top:var(--anchor-y,-100px);height:var(--strap-length,240px);width:38px;margin-left:-19px;transform-origin:50% 0;transform:rotate(var(--strap-angle,0deg));pointer-events:none}
+.lanyard-anchor{position:absolute;z-index:1;left:var(--anchor-x,50%);top:var(--anchor-y,-100px);width:34px;height:22px;transform:translate(-50%,-50%);border:3px solid #cbd5cc;border-radius:4px 4px 13px 13px;background:linear-gradient(90deg,#68776d,#edf3ed 48%,#65776a);box-shadow:0 3px 8px #0009;pointer-events:none}
+.lanyard-anchor:after{content:'';position:absolute;inset:3px 7px 4px;border:2px solid #49584d;border-radius:2px 2px 8px 8px;background:#203c2a}
+.lanyard-reticle{position:absolute;left:50%;top:115px;width:360px;aspect-ratio:1;transform:translateX(-50%);pointer-events:none;opacity:.28;background:linear-gradient(#93b7a8 0 0) center/1px 100% no-repeat,linear-gradient(90deg,#93b7a8 0 0) center/100% 1px no-repeat,radial-gradient(circle,transparent 33%,#93b7a8 33.2%,transparent 33.7%,transparent 48%,#93b7a8 48.2%,transparent 48.7%,transparent 66%,#93b7a8 66.2%,transparent 66.7%)}
+.id-card{touch-action:none}.id-card:before{content:'DRAG OR CLICK';position:absolute;z-index:5;left:50%;top:-31px;transform:translateX(-50%);padding:4px 7px;border-radius:3px;background:#101a17;color:#d4e9d7;white-space:nowrap;font:8px var(--mono);letter-spacing:.08em;opacity:0;pointer-events:none;transition:opacity .2s}.id-card:hover:before,.id-card:focus-visible:before{opacity:1}
+@media(min-width:900px){.about-upper{grid-template-columns:minmax(0,1fr) minmax(300px,.72fr);gap:clamp(24px,3vw,50px)}.lanyard-stage{justify-content:flex-start;margin-top:calc(-1 * (var(--marquee-overlap) + 48px));padding-left:clamp(0px,3vw,45px);min-height:480px}.lanyard-reticle{left:calc(140px + clamp(0px,3vw,45px));top:70px}.lanyard-strap{height:var(--strap-length,240px)}.lanyard-hinge{padding-top:160px}}
+@media(max-width:899px){#about{padding-top:calc(var(--marquee-overlap) + 28px)}.lanyard-stage{min-height:480px}.lanyard-hinge{padding-top:45px}.lanyard-reticle{top:65px;width:300px}}
+@media(prefers-reduced-motion:reduce){.lanyard-hinge{transform:none!important}.id-card{touch-action:pan-y}.id-card:before{display:none}}
+
 /* Contact stage framing and telemetry. */
 .site-footer .footer-main{width:min(1320px,calc(100% - 2 * clamp(24px,5vw,80px)));max-width:1320px;padding:55px 0 25px}
 .contact-frame,.contact-radar,.contact-telemetry{display:none}.contact-badge .contact-badge-sparkle{inset:50% auto auto 50%;width:27px;height:27px;transform:translate(-50%,-50%);fill:#f4b63f;animation:none}
