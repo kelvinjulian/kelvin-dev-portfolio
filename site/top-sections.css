@@ -1691,7 +1691,7 @@ body {
 }
 .rolling-capsule,
 .chute-bay-capsule {
-  position: fixed;
+  position: absolute;
   left: 0;
   top: 0;
   width: 48px;
@@ -1699,7 +1699,7 @@ body {
   border-radius: 50%;
   overflow: hidden;
   pointer-events: none;
-  z-index: 9000;
+  z-index: 24;
   border: 1px solid rgba(239, 255, 252, 0.66);
   background:
     radial-gradient(ellipse at 32% 15%, #ffffff 0%, rgba(255, 255, 255, 0.8) 3%, transparent 14%),
@@ -2265,6 +2265,69 @@ body:has(.cursor-layer.is-text-input) .cursor-trail {
 .tech-stack .capsule-machine-foot {
   justify-content: flex-start !important;
   gap: 28px !important;
+  padding-top: 28px !important;
+}
+.cabinet-leveling-feet {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  top: 100%;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+.leveling-foot,
+.sidecar-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.sidecar-foot {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+}
+.foot-plate {
+  width: 36px;
+  height: 5px;
+  border-radius: 1px 1px 3px 3px;
+  background: linear-gradient(90deg, #1A201D, #3C4540 48%, #181D1B);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+.sidecar-foot .foot-plate {
+  width: 28px;
+}
+.foot-shaft {
+  position: relative;
+  width: 10px;
+  height: 14px;
+  background: repeating-linear-gradient(180deg, #2F3733 0 2px, #121614 2px 4px);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.16);
+}
+.foot-shaft i {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 18px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: linear-gradient(90deg, #1E2421, #46504B 50%, #1C221F);
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+}
+.foot-pad {
+  width: 32px;
+  height: 6px;
+  border-radius: 3px 3px 5px 5px;
+  background: linear-gradient(180deg, #1C201E 0%, #090B0A 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.85), 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+.sidecar-foot .foot-pad {
+  width: 24px;
 }
 .tech-stack .arcade-zone-marking {
   justify-content: flex-start !important;

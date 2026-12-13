@@ -336,44 +336,57 @@
     const chute = section.querySelector(".capsule-chute");
     const rampSvg = section.querySelector(".arcade-exit-ramp svg");
     const centerline = section.querySelector("#chute-centerline");
-    const chuteRect = chute?.getBoundingClientRect();
-    const trayRect = tray.getBoundingClientRect();
-    if (!chuteRect || !trayRect) {
+    if (!chute || !tray) {
       collect(item);
       return;
     }
-    const tokens = tray.querySelectorAll(".collector-token");
-    let endX = trayRect.left + 28;
-    let endY = trayRect.top + 32;
-    if (tokens.length > 0) {
-      const lastRect = tokens[tokens.length - 1].getBoundingClientRect();
-      endX = lastRect.right + 18;
-      endY = lastRect.top + lastRect.height * 0.5;
-      if (endX > trayRect.right - 24) {
-        endX = trayRect.left + 28;
-        endY = lastRect.bottom + 26;
-      }
-    }
-    const stackedMobile = trayRect.bottom < chuteRect.top || window.innerWidth < 900;
-    const ctm = !stackedMobile && rampSvg && centerline ? rampSvg.getScreenCTM() : null;
-    const chuteLen = ctm && centerline ? centerline.getTotalLength() : 0;
-    const toScreen = (svgPt) => ({
-      x: svgPt.x * ctm.a + svgPt.y * ctm.c + ctm.e,
-      y: svgPt.x * ctm.b + svgPt.y * ctm.d + ctm.f,
+
+    let ctm = null, chuteLen = 0, svgOffX = 0, svgOffY = 0, entryPt = { x: 0, y: 0 }, exitPt = { x: 0, y: 0 }, endX = 0, endY = 0, chuteSplit = 0.25;
+    const toLocal = (svgPt) => ({
+      x: svgPt.x * ctm.a + svgPt.y * ctm.c + svgOffX,
+      y: svgPt.x * ctm.b + svgPt.y * ctm.d + svgOffY,
     });
-    const entryPt = ctm ? toScreen(centerline.getPointAtLength(0)) : { x: chuteRect.left + chuteRect.width * 0.5, y: chuteRect.bottom - 18 };
-    const exitPt = ctm ? toScreen(centerline.getPointAtLength(chuteLen)) : { x: entryPt.x, y: entryPt.y + 42 };
-    const chuteScreenLen = ctm ? chuteLen * Math.hypot(ctm.a, ctm.b) : 42;
-    const floorDist = Math.hypot(endX - exitPt.x, endY - exitPt.y);
-    const totalDistance = Math.max(1, chuteScreenLen + floorDist);
-    const chuteSplit = chuteScreenLen / totalDistance;
+    const measureTrajectory = () => {
+      const secRect = section.getBoundingClientRect();
+      const chuteRect = chute.getBoundingClientRect();
+      const trayRect = tray.getBoundingClientRect();
+      const tokens = tray.querySelectorAll(".collector-token");
+      endX = trayRect.left - secRect.left + 28;
+      endY = trayRect.top - secRect.top + 32;
+      if (tokens.length > 0) {
+        const lastRect = tokens[tokens.length - 1].getBoundingClientRect();
+        endX = lastRect.right - secRect.left + 18;
+        endY = lastRect.top - secRect.top + lastRect.height * 0.5;
+        if (endX > trayRect.right - secRect.left - 24) {
+          endX = trayRect.left - secRect.left + 28;
+          endY = lastRect.bottom - secRect.top + 26;
+        }
+      }
+      const stackedMobile = trayRect.bottom < chuteRect.top || window.innerWidth < 900;
+      ctm = !stackedMobile && rampSvg && centerline ? rampSvg.getScreenCTM() : null;
+      chuteLen = ctm && centerline ? centerline.getTotalLength() : 0;
+      svgOffX = ctm ? ctm.e - secRect.left : 0;
+      svgOffY = ctm ? ctm.f - secRect.top : 0;
+      entryPt = ctm
+        ? toLocal(centerline.getPointAtLength(0))
+        : { x: chuteRect.left - secRect.left + chuteRect.width * 0.5, y: chuteRect.bottom - secRect.top - 18 };
+      exitPt = ctm
+        ? toLocal(centerline.getPointAtLength(chuteLen))
+        : { x: entryPt.x, y: entryPt.y + 42 };
+      const chuteScreenLen = ctm ? chuteLen * Math.hypot(ctm.a, ctm.b) : 42;
+      const floorDist = Math.hypot(endX - exitPt.x, endY - exitPt.y);
+      const totalDistance = Math.max(1, chuteScreenLen + floorDist);
+      chuteSplit = chuteScreenLen / totalDistance;
+    };
+    measureTrajectory();
+    window.addEventListener("resize", measureTrajectory, { passive: true });
 
     const roller = document.createElement("div");
     roller.className = "rolling-capsule";
     roller.setAttribute("aria-hidden", "true");
     roller.style.setProperty("--token-color", colorHex);
     logo(item, roller);
-    document.body.append(roller);
+    section.append(roller);
     const badge = roller.querySelector(".capsule-inner-badge");
 
     // Continuous C1 pixel-distance curve over 1950ms (zero sudden speed jump at chute exit)
@@ -401,7 +414,7 @@
         let x, y;
         if (ctm && s <= chuteSplit) {
           const u = s / Math.max(0.001, chuteSplit);
-          const p = toScreen(centerline.getPointAtLength(chuteLen * u));
+          const p = toLocal(centerline.getPointAtLength(chuteLen * u));
           x = p.x;
           y = p.y;
         } else if (!ctm && s <= chuteSplit) {
@@ -423,6 +436,7 @@
       }
       if (!settled) {
         settled = true;
+        window.removeEventListener("resize", measureTrajectory);
         roller.remove();
         nudgeLastToken();
         collect(item);
