@@ -162,7 +162,6 @@
     { section: document.querySelector('#top .hero') || document.querySelector('.hero'), eyebrow: document.querySelector('.hero .eyebrow'), heading: document.querySelector('.hero .hero-title') },
     { section: document.querySelector('#services'), eyebrow: document.querySelector('#services .section-kicker'), heading: document.querySelector('#services .manifesto-title') },
     { section: document.querySelector('#work'), eyebrow: document.querySelector('#work .section-kicker'), heading: document.querySelector('#work .work-title') },
-    { section: document.querySelector('#process'), eyebrow: document.querySelector('#process .section-kicker'), heading: document.querySelector('#process .approach-heading') },
     { section: document.querySelector('#about'), eyebrow: document.querySelector('#about .section-kicker'), heading: document.querySelector('#about .about-heading') },
     { section: document.querySelector('.tech-stack'), eyebrow: document.querySelector('.tech-stack .orbital-eyebrow'), heading: document.querySelector('.tech-stack .tech-stack-title') },
     { section: document.querySelector('#contact'), eyebrow: document.querySelector('#contact .contact-top'), heading: document.querySelector('#contact .footer-headline') },
@@ -239,14 +238,23 @@
   let targetY = orbY;
   let rafId = 0;
 
+  const smoothstep = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+
   const computeTargetY = () => {
     const vh = window.innerHeight;
     const docH = document.documentElement.scrollHeight;
     const maxScroll = Math.max(1, docH - vh);
-    const prog = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    const sy = window.scrollY;
+    const centerDocY = sy + vh * 0.5;
     const startY = items[0]?.y || 180;
     const endY = items[items.length - 1]?.y || Math.max(startY + 200, docH - 180);
-    return startY + prog * Math.max(100, endY - startY);
+
+    // Smoothly ease from Hero checkpoint at scroll=0 to viewport center, and to Contact checkpoint at maxScroll
+    const topBlend = smoothstep(Math.min(1, sy / 220));
+    const botBlend = smoothstep(Math.min(1, Math.max(0, (sy - (maxScroll - 220)) / 220)));
+    let y = startY + (centerDocY - startY) * topBlend;
+    y = y + (endY - y) * botBlend;
+    return y;
   };
 
   const tick = () => {
@@ -263,11 +271,9 @@
     const docH = Math.max(1, document.documentElement.scrollHeight);
     if (fillBar) fillBar.style.setProperty('--orb-fill', Math.min(1, orbY / docH).toFixed(4));
 
-    const vh = window.innerHeight;
     items.forEach((item, idx) => {
       if (idx === 0 || item.ignited) return;
-      const rect = item.heading.getBoundingClientRect();
-      if (orbY >= item.y - 24 || rect.top <= vh * 0.72) {
+      if (orbY >= item.y - 4) {
         igniteSection(item);
       }
     });
