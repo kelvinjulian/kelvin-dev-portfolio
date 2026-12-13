@@ -36,3 +36,12 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Graphify & temporary Playwright artifacts
+graphify-out/
+site/screenshots/
+screenshots/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/

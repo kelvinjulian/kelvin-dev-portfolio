@@ -18,9 +18,16 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const image = card.querySelector('[data-id-avatar]');
   const fallback = card.querySelector('.id-avatar-fallback');
-  const probe = new Image();
-  probe.onload = () => { image.src = probe.src; image.hidden = false; fallback.hidden = true; };
-  probe.src = 'assets/profile/avatar.jpg';
+  if (image && fallback) {
+    const showPortrait = () => { image.hidden = false; fallback.hidden = true; };
+    const showFallback = () => { image.hidden = true; fallback.hidden = false; };
+    image.addEventListener('load', showPortrait);
+    image.addEventListener('error', showFallback);
+    if (image.complete) {
+      if (image.naturalWidth > 0) showPortrait();
+      else showFallback();
+    }
+  }
   const front = card.querySelector('.id-front'), back = card.querySelector('.id-back');
   let suppressClick = false, drag = null;
   card.addEventListener('click', event => {
