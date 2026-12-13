@@ -21,6 +21,42 @@
       spark.style.setProperty('--spark-color', i % 2 ? '#5fd49a' : '#f4b63f'); button.append(spark); setTimeout(() => spark.remove(), 650);
     }
   });
+  const copyRow = footer.querySelector('[data-copy-email-row]');
+  const copyScrambleEl = footer.querySelector('[data-copy-scramble]');
+  let scrambleTimer = 0, resetScrambleTimer = 0;
+  const scrambleTo = (el, targetText) => {
+    if (!el) return;
+    clearInterval(scrambleTimer);
+    if (reduced) { el.textContent = targetText; return; }
+    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789✓';
+    let step = 0;
+    const total = 10;
+    scrambleTimer = setInterval(() => {
+      step++;
+      if (step >= total) { clearInterval(scrambleTimer); el.textContent = targetText; return; }
+      const reveal = Math.floor((step / total) * targetText.length);
+      el.textContent = targetText.slice(0, reveal) + Array.from({ length: targetText.length - reveal }, () => glyphs[Math.floor(Math.random() * glyphs.length)]).join('');
+    }, 28);
+  };
+  copyRow?.addEventListener('click', async () => {
+    const email = window.CONFIG?.email || '';
+    const original = 'CLICK TO COPY';
+    clearTimeout(resetScrambleTimer);
+    if (!email) {
+      scrambleTo(copyScrambleEl, 'SET IN CMS');
+      resetScrambleTimer = setTimeout(() => scrambleTo(copyScrambleEl, original), 2200);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(email);
+      scrambleTo(copyScrambleEl, 'COPIED ✓');
+      copyRow.dispatchEvent(new CustomEvent('contact-feedback', { bubbles: true, detail: { state: 'COPIED ✓', button: copyRow } }));
+      resetScrambleTimer = setTimeout(() => scrambleTo(copyScrambleEl, original), 2000);
+    } catch {
+      scrambleTo(copyScrambleEl, email);
+      resetScrambleTimer = setTimeout(() => scrambleTo(copyScrambleEl, original), 2200);
+    }
+  });
   if (!matchMedia('(pointer:fine)').matches || reduced) return;
   const radar = footer.querySelector('.contact-radar'), letters = [...footer.querySelectorAll('.footer-echo>span')];
   let pointerFrame = 0, pointerX = 0, pointerY = 0;
@@ -38,14 +74,6 @@
     });
   }, {passive:true});
   footer.addEventListener('pointerleave', () => {if(pointerFrame)cancelAnimationFrame(pointerFrame);pointerFrame=0;resetPointer();});
-  document.querySelectorAll('.contact-card').forEach(card => {
-    card.addEventListener('pointermove', event => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--tilt-x', `${((event.clientY - rect.top) / rect.height - .5) * -6}deg`);
-      card.style.setProperty('--tilt-y', `${((event.clientX - rect.left) / rect.width - .5) * 6}deg`);
-    }, { passive: true });
-    card.addEventListener('pointerleave', () => { card.style.removeProperty('--tilt-x'); card.style.removeProperty('--tilt-y'); });
-  });
   const layer = document.querySelector('.cursor-layer');
   if (!layer) return;
   const trail = document.createElement('div'); trail.className = 'contact-comet'; trail.setAttribute('aria-hidden', 'true');

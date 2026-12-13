@@ -335,13 +335,38 @@ section{background:transparent!important;border-block:0}
 @media(prefers-reduced-motion:reduce){.hero-stage .hero-project{transform:rotate(var(--hero-rotation,0deg))!important;animation:none!important}.hero-title .italic-green:after{animation:none;transform:none}.hero-backdrop{animation:none!important}.hero-stage .hero-project.is-exploring{--hero-lift:0px}}
 
 /* Contact composition. */
-.site-footer .contact-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(40px,6vw,100px);align-items:center;padding:28px 0 44px}
-.site-footer .footer-cta-content{max-width:none;padding:0}.site-footer .footer-headline{margin:0 0 30px;word-spacing:.1em}.site-footer .contact-idea{margin:0;max-width:none}.site-footer .idea-terminal-body h3{letter-spacing:-.015em;word-spacing:.1em}
-.contact-side{display:flex;flex-direction:column;align-items:flex-end;gap:22px;min-width:0}.contact-badge{position:relative;width:125px;height:125px;display:grid;place-items:center;color:#b7c9b0}.contact-badge svg{position:absolute;inset:0;width:100%;height:100%;fill:currentColor;font:700 8px var(--mono);letter-spacing:1.2px;animation:contactBadgeSpin 24s linear infinite}.contact-badge>span{font-size:28px;color:#f4b63f}@keyframes contactBadgeSpin{to{transform:rotate(360deg)}}
-.contact-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;perspective:800px}.contact-card{min-width:0;min-height:135px;border:1px solid #607668;border-radius:10px;background:#18271e;transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .2s,border-color .2s,background .2s}.contact-card:hover,.contact-card:focus-within{border-color:#b7c9b0;background:#203a29}.contact-card>a,.contact-unavailable{height:100%;min-height:135px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px;color:#f9f7f4;font:600 15px var(--display)}.contact-card>a[hidden]{display:none}.contact-card>a:not([hidden])+.contact-unavailable{display:none}.contact-card svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.contact-card b{position:absolute;right:20px;top:18px;font-weight:400;color:#b7c9b0}.contact-unavailable{color:#b7c9b0}.contact-unavailable small{display:block;margin-top:5px;font:10px var(--mono);color:#a5b8aa}
-.site-footer .footer-cols{grid-template-columns:1fr 1fr}.site-footer .footer-cols>.footer-col:nth-child(2){display:none}.site-footer .footer-echo{overflow:visible;line-height:.95;letter-spacing:-.06em;margin:20px 0 28px}.contact-comet{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .15s}.contact-comet.is-visible{opacity:1}.contact-comet i{position:absolute;top:0;left:0;width:8px;height:8px;border-radius:50%;background:#b7c9b0;opacity:.36;will-change:transform}
-@media(max-width:899px){.site-footer .contact-layout{grid-template-columns:1fr;gap:32px}.contact-side{align-items:flex-start}.contact-badge{width:100px;height:100px}.site-footer .footer-echo{font-size:20vw}.contact-card,.contact-card>a,.contact-unavailable{min-height:120px}}
-@media(prefers-reduced-motion:reduce){.contact-badge svg{animation:none}.contact-card{transition:none;transform:none}.contact-comet{display:none}}
+.site-footer .footer-main{padding-top:42px;padding-bottom:20px}
+.site-footer .contact-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(36px,5.5vw,88px);align-items:end;padding:24px 0 28px}
+.site-footer .footer-cta-content{max-width:none;padding:0}.site-footer .footer-headline{margin:0 0 24px;word-spacing:.1em}.site-footer .contact-idea{margin:0;max-width:none}.site-footer .idea-panel{position:relative;overflow:visible}.site-footer .idea-terminal-body h3{letter-spacing:-.015em;word-spacing:.1em}
+.contact-badge{position:absolute;top:-46px;right:-34px;z-index:4;width:104px;height:104px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#121f19ee 42%,#121f1900 72%);color:#b7c9b0;pointer-events:none}.contact-badge svg{position:absolute;inset:0;width:100%;height:100%;fill:currentColor;font:700 8px var(--mono);letter-spacing:1.2px;animation:contactBadgeSpin 24s linear infinite}.contact-badge .contact-badge-sparkle{position:relative;width:20px;height:20px;fill:#f4b63f;animation:none}@keyframes contactBadgeSpin{to{transform:rotate(360deg)}}
+.contact-side{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;padding-bottom:6px}
+.contact-index{display:flex;flex-direction:column;width:100%;border-top:1px solid #ffffff26}
+.contact-index-row{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-areas:"kicker arrow" "main arrow";align-items:center;gap:6px 16px;width:100%;padding:18px 4px;border:0;border-bottom:1px solid #ffffff26;background:transparent;color:#f9f7f4;text-align:left;text-decoration:none;cursor:pointer;transition:transform .24s cubic-bezier(.2,.7,.2,1),border-color .24s ease}
+.contact-index-row--static{grid-template-columns:1fr;grid-template-areas:"kicker" "main";cursor:default}
+.contact-index-kicker{grid-area:kicker;color:#93ad99;font:700 10px/1.2 var(--mono);letter-spacing:.1em}
+.contact-index-main{grid-area:main;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;min-width:0}
+.contact-index-main strong{font:600 clamp(17px,1.5vw,21px)/1.2 var(--display);letter-spacing:-.02em;color:#f9f7f4}
+.contact-index-handle,.contact-index-status{display:inline-flex;align-items:center;gap:7px;color:#b7c9b0;font:11px/1.3 var(--mono);letter-spacing:.05em}
+.contact-index-status i{width:6px;height:6px;border-radius:50%;background:#5fd49a;box-shadow:0 0 8px #5fd49a}
+.contact-index-arrow{grid-area:arrow;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff28;color:#b7c9b0;transition:transform .24s cubic-bezier(.2,.7,.2,1),border-color .24s ease,color .24s ease,box-shadow .24s ease}
+.contact-index-arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.contact-index-row:not(.contact-index-row--static):hover,.contact-index-row:not(.contact-index-row--static):focus-visible{transform:translateX(6px);border-bottom-color:#5fd49a80}
+.contact-index-row:not(.contact-index-row--static):hover .contact-index-arrow,.contact-index-row:not(.contact-index-row--static):focus-visible .contact-index-arrow{transform:translate(2px,-2px);border-color:#5fd49a;color:#5fd49a;box-shadow:0 0 16px #5fd49a40}
+.footer-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;padding:16px 0 8px;border-top:1px solid #ffffff22}
+.footer-bar-nav,.footer-bar-loc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.footer-bar-label{color:#8ea693;font:700 9px/1 var(--mono);letter-spacing:.1em}
+.footer-bar-nav ul{display:flex;flex-wrap:wrap;gap:16px;margin:0;padding:0;list-style:none}
+.footer-bar-nav a{color:#dce6dc;font:12px/1.2 var(--sans);text-decoration:none;transition:color .2s}
+.footer-bar-nav a:hover,.footer-bar-nav a:focus-visible{color:#5fd49a}
+.footer-bar-loc p{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;color:#dce6dc;font:12px/1.2 var(--sans)}
+.footer-bar-loc .footer-status{display:inline-flex;align-items:center;gap:6px;color:#b7c9b0;font:10px/1 var(--mono);letter-spacing:.05em}
+.footer-bar-loc .footer-status i{width:6px;height:6px;border-radius:50%;background:#5fd49a;box-shadow:0 0 8px #5fd49a}
+.site-footer .footer-echo{overflow:visible;line-height:.88;letter-spacing:-.06em;margin:10px 0 14px;opacity:.92;transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+.site-footer.is-visible .footer-echo{opacity:1}
+.site-footer .footer-echo>span:hover{transform:translateY(-8px);text-shadow:0 0 22px #5fd49a80,0 0 10px #f4b63f66}
+.contact-comet{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .15s}.contact-comet.is-visible{opacity:1}.contact-comet i{position:absolute;top:0;left:0;width:8px;height:8px;border-radius:50%;background:#b7c9b0;opacity:.36;will-change:transform}
+@media(max-width:899px){.site-footer .contact-layout{grid-template-columns:1fr;gap:28px;padding:18px 0 22px}.contact-badge{top:-36px;right:-8px;width:82px;height:82px}.contact-badge .contact-badge-sparkle{width:16px;height:16px}.contact-index-row{padding:15px 2px}.footer-bar{flex-direction:column;align-items:flex-start;gap:12px;padding:14px 0 6px}.site-footer .footer-echo{font-size:20vw;margin:8px 0 12px}}
+@media(prefers-reduced-motion:reduce){.contact-badge svg{animation:none}.contact-index-row,.contact-index-arrow{transition:none;transform:none}.contact-comet{display:none}}
 
 /* About / hanging developer pass. */
 .about-upper{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}.about-upper-copy{min-width:0}.about-section .about-heading{max-width:14ch}.about-section .about-matrix-layout{display:block}.about-section .contribution-wrap{margin-top:56px}
