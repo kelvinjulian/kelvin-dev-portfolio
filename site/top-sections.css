@@ -1277,3 +1277,115 @@ body {
     height: 330px;
   }
 }
+
+
+/* 9. Contact (#contact) Warm-Grain Canvas, Framed Blueprint Grid Stage & Modular Pixel Ornaments. */
+.site-footer#contact {
+  position: relative;
+  z-index: 12;
+  background: linear-gradient(180deg, rgba(13, 18, 16, 0) 0%, #141310 110px, #141310 64%, #0B0D0C 100%) !important;
+  padding-top: 72px;
+}
+.site-footer#contact:before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  top: 40px !important;
+  bottom: 0 !important;
+  background-image: var(--film-grain, none) !important;
+  background-repeat: repeat !important;
+  opacity: 0.08 !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+.site-footer#contact .contact-frame {
+  display: none !important;
+}
+.site-footer#contact .footer-main {
+  width: min(1240px, calc(100% - 2 * clamp(20px, 5vw, 72px)));
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 0 24px !important;
+}
+@media (min-width: 900px) {
+  .site-footer#contact .footer-main {
+    width: min(1240px, calc(100% - 140px));
+    padding-left: 0 !important;
+  }
+}
+.contact-blueprint-stage {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto 28px;
+  padding: clamp(24px, 3.6vw, 44px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background-color: rgba(18, 17, 15, 0.72);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 28px 64px rgba(0, 0, 0, 0.45);
+}
+.contact-blueprint-stage .contact-top {
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.contact-blueprint-stage .contact-layout {
+  padding: 26px 0 8px;
+}
+
+/* 4x4 Modular Pixel-Cluster Ornaments */
+.pixel-cluster {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(4, 7px);
+  grid-template-rows: repeat(4, 7px);
+  gap: 3px;
+  pointer-events: none;
+  z-index: 5;
+  animation: pixelFloat 7s ease-in-out infinite alternate;
+}
+.pixel-cluster i {
+  display: block;
+  border-radius: 1.5px;
+}
+.pixel-cluster .px-sage { background: #6E9B87; }
+.pixel-cluster .px-gold { background: #F4B63F; box-shadow: 0 0 8px rgba(244, 182, 63, 0.45); }
+.pixel-cluster .px-cream { background: #E8E2D5; opacity: 0.85; }
+.pixel-cluster .px-terra { background: #B86B4B; }
+.pixel-cluster--tl { top: -18px; left: -18px; }
+.pixel-cluster--tr { top: -16px; right: 28px; animation-delay: -2.2s; }
+.pixel-cluster--bl { bottom: -16px; left: 36px; animation-delay: -4.1s; }
+.pixel-cluster--br { bottom: -18px; right: -18px; animation-delay: -1.3s; }
+@keyframes pixelFloat {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -6px, 0); }
+}
+
+.site-footer#contact .footer-bar {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+.site-footer#contact .footer-echo {
+  color: #F2F4F3;
+}
+@media (max-width: 899px) {
+  .contact-blueprint-stage {
+    padding: 20px 16px;
+  }
+  .pixel-cluster {
+    grid-template-columns: repeat(4, 5px);
+    grid-template-rows: repeat(4, 5px);
+    gap: 2px;
+  }
+  .pixel-cluster--tl { top: -12px; left: -6px; }
+  .pixel-cluster--tr { top: -12px; right: 12px; }
+  .pixel-cluster--bl { bottom: -12px; left: 12px; }
+  .pixel-cluster--br { bottom: -12px; right: -6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixel-cluster {
+    animation: none !important;
+    transform: none !important;
+  }
+}
