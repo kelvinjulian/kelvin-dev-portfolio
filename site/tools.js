@@ -368,28 +368,45 @@
     document.body.append(roller);
     const badge = roller.querySelector(".capsule-inner-badge");
 
-    const dropMs = 280;
-    const rollMs = 720;
+    const dxTotal = endX - startX;
+    const signX = dxTotal === 0 ? 0 : Math.sign(dxTotal);
+    const chuteDropX = stackedMobile ? startX : startX + signX * Math.min(72, Math.abs(dxTotal) * 0.2);
+
+    // Balanced 3-stage C1 velocity curve over 1850ms:
+    // Stage 1 (0..32%): gentle chute pickup | Stage 2 (32..72%): steady track roll | Stage 3 (72..100%): smooth settle
+    const evalCurve = (t) => {
+      if (t <= 0.32) {
+        const u = t / 0.32;
+        return 0.232 * u * u;
+      }
+      if (t <= 0.72) {
+        const u = (t - 0.32) / 0.4;
+        return 0.232 + 0.58 * u;
+      }
+      const u = (t - 0.72) / 0.28;
+      return 0.812 + 0.188 * (1 - Math.pow(1 - u, 2.16));
+    };
+
+    const totalMs = 1850;
     const t0 = performance.now();
     let settled = false;
 
     const frame = (now) => {
-      const elapsed = now - t0;
-      if (elapsed <= dropMs) {
-        const p = Math.min(1, elapsed / dropMs);
-        const eased = p * p;
-        const x = startX;
-        const y = startY + (floorY - startY) * eased;
-        roller.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-        requestAnimationFrame(frame);
-        return;
-      }
-      if (elapsed <= dropMs + rollMs) {
-        const p = Math.min(1, (elapsed - dropMs) / rollMs);
-        const eased = 1 - Math.pow(1 - p, 3);
-        const x = startX + (endX - startX) * eased;
-        const arcLift = Math.sin(p * Math.PI) * (stackedMobile ? -18 : -8);
-        const y = floorY + (endY - floorY) * eased + arcLift;
+      const raw = Math.min(1, (now - t0) / totalMs);
+      if (raw < 1) {
+        const s = evalCurve(raw);
+        let x, y;
+        if (s <= 0.232) {
+          // Stage 1: controlled downward-left descent along the angled exit chute
+          const u = s / 0.232;
+          x = startX + (chuteDropX - startX) * (u * u);
+          y = startY + (floorY - startY) * u;
+        } else {
+          // Stage 2 & 3: smooth roll along floor track to the COLLECTED tray
+          const u = (s - 0.232) / 0.768;
+          x = chuteDropX + (endX - chuteDropX) * u;
+          y = floorY + (endY - floorY) * u;
+        }
         const angleDeg = ((x - startX) / 24) * (180 / Math.PI);
         roller.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg)`;
         if (badge) {

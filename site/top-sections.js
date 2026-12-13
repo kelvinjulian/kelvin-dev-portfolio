@@ -272,8 +272,9 @@
 
     if (pendantLamp && ceilingRail) {
       const lr = pendantLamp.getBoundingClientRect();
+      const collar = pendantLamp.querySelector('.lamp-collar');
       const lampX = lr.left + lr.width * 0.5;
-      const cordDropY = railEndY + 60;
+      const cordDropY = collar ? (collar.getBoundingClientRect().top + window.scrollY) : (railEndY + 46);
       const d = `M ${railX.toFixed(1)} ${curveStartY.toFixed(1)} Q ${railX.toFixed(1)} ${railEndY.toFixed(1)} ${(railX + r).toFixed(1)} ${railEndY.toFixed(1)} L ${lampX.toFixed(1)} ${railEndY.toFixed(1)} L ${lampX.toFixed(1)} ${cordDropY.toFixed(1)}`;
       conduitSvg.setAttribute('width', String(Math.ceil(lampX + 24)));
       conduitSvg.setAttribute('height', String(Math.ceil(cordDropY + 24)));

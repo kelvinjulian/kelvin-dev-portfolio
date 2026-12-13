@@ -1740,7 +1740,7 @@ body {
 }
 @keyframes billiardNudge {
   0% { transform: translateX(0) rotate(var(--pin-rotation)); }
-  40% { transform: translateX(-3px) rotate(calc(var(--pin-rotation) - 4deg)); }
+  40% { transform: translateX(-2.5px) rotate(calc(var(--pin-rotation) - 3deg)); }
   100% { transform: translateX(0) rotate(var(--pin-rotation)); }
 }
 .tech-stack .collector-token {
@@ -2074,6 +2074,10 @@ body:has(.cursor-layer.is-text-input) .cursor-trail {
   pointer-events: none;
   overflow: visible;
 }
+.orb-lamp-conduit path {
+  stroke-linecap: butt !important;
+  stroke-linejoin: round;
+}
 .orb-lamp-conduit .conduit-outer-rim {
   fill: none;
   stroke: rgba(255, 255, 255, 0.14);
@@ -2216,6 +2220,28 @@ body:has(.cursor-layer.is-text-input) .cursor-trail {
 @keyframes moteFloat {
   0% { transform: translate3d(0, 0, 0); opacity: 0.25; }
   100% { transform: translate3d(8px, -18px, 0); opacity: 0.8; }
+}
+.arcade-exit-ramp {
+  position: absolute;
+  right: 22px;
+  bottom: -14px;
+  width: 174px;
+  height: 16px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(180deg, #2B312E 0%, #151917 72%, #0D100F 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.8);
+  clip-path: polygon(14% 0%, 100% 0%, 84% 100%, 0% 100%);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.55);
+}
+.arcade-exit-ramp .exit-ramp-rail {
+  position: absolute;
+  left: 8%;
+  right: 6%;
+  top: 2px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(244, 182, 63, 0.72), rgba(244, 182, 63, 0.22));
 }
 .arcade-zone-marking {
   display: flex;
