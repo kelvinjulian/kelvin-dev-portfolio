@@ -788,19 +788,19 @@
                         </linearGradient>
                       </defs>
                       <!-- Grounded soft directional shadow -->
-                      <path transform="translate(-5,12)" d="M158 0 C158 38 116 92 48 92 L0 92" stroke="rgba(0,0,0,0.62)" stroke-width="52" stroke-linecap="butt" />
-                      <!-- Uniform 48px outer diameter smoked-acrylic cylindrical tube -->
-                      <path d="M158 0 C158 38 116 92 48 92 L0 92" stroke="rgba(255,255,255,0.22)" stroke-width="49.5" stroke-linecap="butt" />
-                      <path d="M158 0 C158 38 116 92 48 92 L0 92" stroke="rgba(18,22,20,0.84)" stroke-width="46.5" stroke-linecap="butt" />
-                      <path d="M158 0 C158 38 116 92 48 92 L0 92" stroke="rgba(8,10,9,0.72)" stroke-width="32" stroke-linecap="butt" />
-                      <!-- Longitudinal cylindrical specular reflection along upper curve -->
-                      <path d="M143 2 C143 34 108 79 48 79 L2 79" stroke="url(#tubeSpecular)" stroke-width="5" stroke-linecap="round" />
+                      <path transform="translate(-5,12)" d="M158 0 L158 24 A68 68 0 0 1 90 92 L66 92" stroke="rgba(0,0,0,0.62)" stroke-width="52" stroke-linecap="butt" />
+                      <!-- Uniform 48px outer diameter smoked-acrylic cylindrical tube (1:1 symmetrical 24px legs) -->
+                      <path d="M158 0 L158 24 A68 68 0 0 1 90 92 L66 92" stroke="rgba(255,255,255,0.22)" stroke-width="48" stroke-linecap="butt" />
+                      <path d="M158 0 L158 24 A68 68 0 0 1 90 92 L66 92" stroke="rgba(18,22,20,0.84)" stroke-width="45" stroke-linecap="butt" />
+                      <path d="M158 0 L158 24 A68 68 0 0 1 90 92 L66 92" stroke="rgba(8,10,9,0.72)" stroke-width="34" stroke-linecap="butt" />
+                      <!-- Exact concentric specular highlight (radius = 68 - 13 = 55) -->
+                      <path d="M145 2 L145 24 A55 55 0 0 1 90 79 L68 79" stroke="url(#tubeSpecular)" stroke-width="5" stroke-linecap="round" />
                       <!-- Top machined gunmetal mounting collar under TAKE OUT -->
                       <rect x="131" y="0" width="54" height="9" rx="2" fill="url(#chuteMetal)" stroke="rgba(255,255,255,0.26)" stroke-width="1" />
                       <!-- Open elliptical brushed-gunmetal & brass-trimmed exit cuff -->
-                      <ellipse cx="0" cy="92" rx="10" ry="25" fill="#070908" stroke="url(#chuteMetal)" stroke-width="4" />
-                      <ellipse cx="-1" cy="92" rx="10" ry="25" fill="none" stroke="rgba(244,182,63,0.85)" stroke-width="1.4" />
-                      <path id="chute-centerline" d="M158 -20 L158 0 C158 38 116 92 48 92 L0 92" />
+                      <ellipse cx="66" cy="92" rx="10" ry="23" fill="#070908" stroke="url(#chuteMetal)" stroke-width="4" />
+                      <ellipse cx="65" cy="92" rx="10" ry="23" fill="none" stroke="rgba(244,182,63,0.85)" stroke-width="1.4" />
+                      <path id="chute-centerline" d="M158 -20 L158 24 A68 68 0 0 1 90 92 L66 92" />
                     </svg>
                   </div>
                 </div>
