@@ -378,16 +378,16 @@
         </div>
       </div>
     </section>
-    <section class="tech-stack section-pad" aria-label="Core technologies" data-theme="light">
+    <section class="tech-stack section-pad" aria-labelledby="tools-heading" data-theme="dark">
       <div class="tech-stack-heading">
         <p class="orbital-eyebrow">CORE STACK</p>
-        <h2 class="tech-stack-title tools-title" data-drop-title>Tools chosen for durability.</h2>
+        <h2 id="tools-heading" class="tech-stack-title">Tools chosen<br>for <em>durability.</em></h2>
         <p class="tech-stack-copy">A growing toolkit for building useful web and mobile products.</p>
       </div>
-      <div class="tech-field" data-tech-field aria-label="Interactive floating technology wordmarks">
-        <span class="tech-wordmark" data-tech-item data-tech-category="frontend" data-code="NX">Next.js <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="frontend" data-code="TS">TypeScript <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="frontend" data-code="TW">Tailwind CSS <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="frontend" data-code="SEO">SEO <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="backend" data-code="PG">PostgreSQL <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="backend" data-code="PR">Prisma <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="mobile" data-code="FL">Flutter <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="backend" data-code="FB">Firebase <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="mobile" data-code="GX">GetX <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="backend" data-code="API">REST API <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="tools" data-code="PWA">PWA <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="backend" data-code="IDB">IndexedDB <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="tools" data-code="OA">Google OAuth <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="frontend" data-code="HTML">HTML <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="frontend" data-code="CSS">CSS <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="frontend" data-code="JS">JavaScript <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="mobile" data-code="D">Dart <small>CONFIRM</small></span><span class="tech-wordmark" data-tech-item data-tech-category="backend" data-code="SQL">SQL <small>CONFIRM</small></span>
-      </div>
-      <div class="tech-legend" aria-label="Technology categories"><span>Frontend</span><span>Mobile</span><span>Backend</span><span>Tools</span></div>
+      <div class="tech-controls"><div class="tech-legend" aria-label="Filter technologies">
+        <button type="button" data-tech-filter="frontend" aria-pressed="false">Frontend</button><button type="button" data-tech-filter="mobile" aria-pressed="false">Mobile</button><button type="button" data-tech-filter="backend" aria-pressed="false">Backend</button><button type="button" data-tech-filter="database" aria-pressed="false">Database</button><button type="button" data-tech-filter="tools" aria-pressed="false">Tools</button>
+      </div><button type="button" class="tech-shake" data-tech-shake>Shake ?</button></div>
+      <div class="tech-field is-static" data-tech-field aria-label="Technology keycap field"></div>
     </section>
 
   </main>
@@ -429,6 +429,7 @@
   <script src="material.js"></script>
   <script src="cells.js"></script>
   <script src="script.js"></script>
+  <script src="tools.js"></script>
 </body>
 
 </html>
