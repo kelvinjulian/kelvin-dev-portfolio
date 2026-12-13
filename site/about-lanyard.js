@@ -1,8 +1,9 @@
 (() => {
   const stage = document.querySelector('[data-lanyard-stage]');
+  const about = document.querySelector('#about');
   const hinge = stage?.querySelector('[data-lanyard-hinge]');
   const card = stage?.querySelector('[data-id-card]');
-  if (!stage || !hinge || !card) return;
+  if (!about || !stage || !hinge || !card) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const image = card.querySelector('[data-id-avatar]');
   const fallback = card.querySelector('.id-avatar-fallback');
@@ -42,6 +43,14 @@
     stickerPositions = stickers.map(el => ({el,x:el.offsetLeft+el.offsetWidth/2,y:el.offsetTop+el.offsetHeight/2}));
   };
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const constrainPosition = (nextX, nextY) => {
+    const section = about.getBoundingClientRect(), rect = card.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2 - x, centerY = rect.top + rect.height / 2 - y;
+    return {
+      x: clamp(nextX, section.left - centerX, section.right - centerX),
+      y: clamp(nextY, section.top - centerY, section.bottom - centerY)
+    };
+  };
   const updateStrap = () => {
     if (!geometry) measure();
     if (!geometry) return;
@@ -50,7 +59,8 @@
     const dy=geometry.clipY+y+(Math.cos(radians)-1)*offset-geometry.anchorY;
     const length=Math.hypot(dx,dy), angle=-Math.atan2(dx,dy)*180/Math.PI;
     strap.style.transform=`rotate(${angle}deg) scaleY(${length/240})`;
-    const tension=Math.min(100,Math.round(Math.hypot(x,y)/320*100));
+    const section=about.getBoundingClientRect();
+    const tension=Math.min(100,Math.round(Math.hypot(x,y)/Math.hypot(section.width,section.height)*100));
     reticle.style.setProperty('--radar-scale',1+tension*.0015);
     const text=`${tension}|${angle.toFixed(1)}|${signed(x)} / ${signed(y)}`;
     if(text!==lastTelemetry){tensionOutput.textContent=`${String(tension).padStart(3,'0')}%`;angleOutput.textContent=`${angle>=0?'+':''}${angle.toFixed(1)}°`;offsetOutput.textContent=`${signed(x)} / ${signed(y)}`;lastTelemetry=text;}
@@ -71,7 +81,10 @@
     const dt = Math.min((now-last)/16.67 || 1, 2); last=now;
     if (!drag) {
       vx += (-x*.035-vx*.12)*dt; vy += (-y*.055-vy*.17)*dt;
-      x += vx*dt; y += vy*dt;
+      const next=constrainPosition(x+vx*dt,y+vy*dt);
+      if(next.x!==x+vx*dt)vx=0;
+      if(next.y!==y+vy*dt)vy=0;
+      x=next.x; y=next.y;
     }
     const desiredRotation=clamp(x*.045+vx*.7,-22,22);
     angularVelocity += ((desiredRotation-rotation)*.045-angularVelocity*.18)*dt;
@@ -87,7 +100,7 @@
     if(reduced.matches || event.button!==0)return;
     suppressClick=false;
     drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,originX:x,originY:y,lastX:event.clientX,lastY:event.clientY,time:performance.now(),moved:false};
-    vx=vy=0;card.setPointerCapture(event.pointerId);
+    vx=vy=0;about.classList.add('is-lanyard-dragging');card.setPointerCapture(event.pointerId);
   });
   card.addEventListener('pointermove',event=>{
     if(reduced.matches)return;
@@ -96,15 +109,15 @@
     if(drag && event.pointerId===drag.id){
       const dx=event.clientX-drag.startX,dy=event.clientY-drag.startY,now=performance.now(),dt=Math.max(8,now-drag.time);
       if(Math.hypot(dx,dy)>=6)drag.moved=true;
-      if(drag.moved){x=clamp(drag.originX+dx,-320,320);y=clamp(drag.originY+dy,-320,320);vx=clamp((event.clientX-drag.lastX)/dt*16,-8,8);vy=clamp((event.clientY-drag.lastY)/dt*16,-8,8);}
+      if(drag.moved){const next=constrainPosition(drag.originX+dx,drag.originY+dy);x=next.x;y=next.y;vx=clamp((event.clientX-drag.lastX)/dt*16,-8,8);vy=clamp((event.clientY-drag.lastY)/dt*16,-8,8);}
       drag.lastX=event.clientX;drag.lastY=event.clientY;drag.time=now;render();
     }
     schedule();
   });
   card.addEventListener('pointerleave',()=>{if(!drag){targetX=targetY=0;schedule();}});
-  const release=event=>{if(!drag||event.pointerId!==drag.id)return;suppressClick=drag.moved;drag=null;targetX=targetY=0;schedule();};
-  card.addEventListener('pointerup',release);card.addEventListener('pointercancel',event=>{release(event);suppressClick=false;});
-  const reset=()=>{cancelAnimationFrame(frame);frame=0;drag=null;x=y=vx=vy=tiltX=tiltY=targetX=targetY=rotation=angularVelocity=0;render();};
+  const release=event=>{if(!drag||event.pointerId!==drag.id)return;suppressClick=drag.moved;drag=null;about.classList.remove('is-lanyard-dragging');targetX=targetY=0;schedule();};
+  card.addEventListener('pointerup',release);card.addEventListener('pointercancel',event=>{release(event);suppressClick=false;});card.addEventListener('lostpointercapture',release);
+  const reset=()=>{cancelAnimationFrame(frame);frame=0;drag=null;about.classList.remove('is-lanyard-dragging');x=y=vx=vy=tiltX=tiltY=targetX=targetY=rotation=angularVelocity=0;render();};
   reduced.addEventListener('change',()=>{if(reduced.matches)reset();else schedule();});
   addEventListener('resize',()=>{measure();render();},{passive:true});
   document.fonts?.ready.then(()=>{measure();render();});

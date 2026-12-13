@@ -359,7 +359,12 @@ section{background:transparent!important;border-block:0}
 @media(prefers-reduced-motion:reduce){.lanyard-hinge,.id-card{transform:none!important;will-change:auto}.id-card-inner{transition:none}.id-foil{animation:none}}
 
 /* About / ribbon anchor and elastic card. */
-#about{padding-top:calc(var(--marquee-overlap) + 48px)}
+#about{padding-top:calc(var(--marquee-overlap) + 48px);overflow:visible}
+#about.is-lanyard-dragging,#about.is-lanyard-dragging *{user-select:none;-webkit-user-select:none}
+#about .lanyard-stage{z-index:60}
+#about .lanyard-strap{z-index:2}
+#about .lanyard-anchor{z-index:3}
+#about .lanyard-hinge{z-index:4}
 .about-section .about-heading.poster-title:before{opacity:clamp(0,calc((1 - var(--poster-progress,0)) * 12),1)}
 .about-upper{position:relative}.about-upper-copy{position:relative;z-index:1}.lanyard-stage{isolation:auto}.lanyard-hinge{z-index:2;transform:translate3d(var(--drag-x,0px),var(--drag-y,0px),0) rotate(var(--drag-angle,0deg));transform-origin:50% 0;will-change:auto}
 .lanyard-strap{position:absolute;z-index:0;left:var(--anchor-x,50%);top:var(--anchor-y,-100px);height:var(--strap-length,240px);width:38px;margin-left:-19px;transform-origin:50% 0;transform:rotate(var(--strap-angle,0deg));pointer-events:none}
