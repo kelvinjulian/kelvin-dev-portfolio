@@ -53,3 +53,12 @@
 @media(max-width:899px){.tech-stack .capsule-machine{width:calc(100% - 48px);margin-right:48px}.capsule-lever{width:48px;top:45%}.capsule-lever-slot{left:10px}.capsule-lever-grip{left:0;width:48px;height:48px}.capsule-lever-caption{width:48px;font-size:6px}.tech-stack .capsule-chute{width:108px;height:88px}.capsule-console-copy strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.capsule-lever.is-returning .capsule-lever-grip,.capsule-lever.is-returning .capsule-lever-shaft{transition:none}}
 
+
+
+/* Cursor states only; native cursors remain available on touch/reduced motion. */
+.cursor-ring.is-hovering:not(.is-labeled):not(.is-hand){width:46px;height:46px}
+.cursor-layer .cursor-ring.is-hand{width:34px;height:34px;border:0;background:transparent;box-shadow:none;overflow:visible;transition:none}
+.cursor-ring .cursor-hand{display:none;width:28px;height:28px;fill:#142019;stroke:#f4b63f;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #0009)}
+.cursor-ring.is-hand .cursor-hand--open,.cursor-ring.is-hand.is-grabbing .cursor-hand--closed{display:block}.cursor-ring.is-hand.is-grabbing .cursor-hand--open{display:none}
+.cursor-ring.is-hand:after{display:none}.cursor-layer:has(.cursor-ring.is-hand) .cursor-dot{visibility:hidden}
+.cursor-pull-badge{display:none;position:absolute;left:27px;top:21px;padding:3px 6px;border:1px solid #f4b63f88;border-radius:8px;background:#121916;color:#f4d28c;font:700 9px var(--mono);white-space:nowrap}.cursor-ring.is-lever .cursor-pull-badge{display:block}

@@ -322,13 +322,14 @@
 
   // Unified fine-pointer dot and lagging labeled ring; touch and reduced-motion stay native.
   const cursorRing = document.querySelector('.cursor-ring');
-  const cursorTarget = node => node instanceof Element ? node.closest('[data-copy-email],.idea-send,.project,.process-row,a,button') : null;
+  const cursorTarget = node => node instanceof Element ? node.closest('[data-cursor="open"],a[href],button,.project,.process-row,.capsule-card,.contact-card') : null;
   const labelFor = target => {
-    if (target.matches('[data-hero-link]')) return 'Explore';
     if (target.matches('[data-copy-email]')) return 'Copy';
     if (target.matches('.idea-send')) return 'Send';
-    if (target.closest('.project')) return 'View';
-    return target.matches('.process-row') ? 'Explore' : 'Open';
+    if (target.matches('[data-hero-link]')) return 'Explore';
+    if (target.matches('[data-cursor="open"]')) return 'View';
+    if (target.matches('a[href]')) return target.closest('.project') ? 'View' : 'Open';
+    return '';
   };
   if (finePointer && !reduceMotion && cursor && cursorRing) {
     document.body.classList.add('has-custom-cursor');
@@ -346,24 +347,36 @@
         document.querySelector('.hero-backdrop')?.style.setProperty('--cursor-shift', `${x * 10}px ${y * 8}px`);
       }
     }, { passive: true });
-    document.addEventListener('pointerover', e => {
-      if (e.pointerType !== 'mouse') return;
-      const target = cursorTarget(e.target);
-      if (!target || target.contains(e.relatedTarget)) return;
-      const label = labelFor(target);
-      cursorRing.dataset.label = label;
-      cursorRing.classList.add('is-labeled');
-      cursor?.classList.add('is-hovering');
+    let handDrag = null;
+    const updateCursorContext = node => {
+      const element = node instanceof Element ? node : null;
+      const hand = handDrag || (element?.closest('[data-lever]') ? 'lever' : element?.closest('[data-capsule-field]') ? 'dome' : null);
+      const target = hand ? null : cursorTarget(element);
+      const label = target ? labelFor(target) : '';
+      cursorRing.classList.toggle('is-hand', Boolean(hand));
+      cursorRing.classList.toggle('is-lever', hand === 'lever');
+      cursorRing.classList.toggle('is-grabbing', Boolean(handDrag));
+      cursorRing.classList.toggle('is-hovering', Boolean(target));
+      cursorRing.classList.toggle('is-labeled', Boolean(label));
+      cursor.classList.toggle('is-hovering', Boolean(label));
+      if (label) cursorRing.dataset.label = label; else cursorRing.removeAttribute('data-label');
+    };
+    document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') updateCursorContext(e.target); });
+    document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse') updateCursorContext(e.relatedTarget); });
+    document.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !(e.target instanceof Element)) return;
+      if (e.target.closest('[data-dispense]:not(:disabled)')) handDrag = 'lever';
+      else if (e.target.closest('[data-capsule-field]')) handDrag = 'dome';
+      if (handDrag) updateCursorContext(e.target);
     });
-    document.addEventListener('pointerout', e => {
-      if (e.pointerType !== 'mouse') return;
-      const target = cursorTarget(e.target);
-      if (target && !target.contains(e.relatedTarget)) {
-        cursorRing.classList.remove('is-labeled'); cursorRing.removeAttribute('data-label');
-        cursor?.classList.remove('is-hovering');
-      }
-    });
-    document.addEventListener('mouseleave', () => { cursor.style.opacity = '0'; cursorRing.classList.remove('is-labeled'); });
+    const releaseHand = e => {
+      if (e.pointerType !== 'mouse' || !handDrag) return;
+      handDrag = null; updateCursorContext(document.elementFromPoint(e.clientX, e.clientY));
+    };
+    document.addEventListener('pointerup', releaseHand);
+    document.addEventListener('pointercancel', releaseHand);
+    window.addEventListener('blur', () => { handDrag = null; updateCursorContext(null); });
+    document.addEventListener('mouseleave', () => { cursor.style.opacity = '0'; cursorRing.style.opacity = '0'; handDrag = null; updateCursorContext(null); });
     document.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       const target = e.target instanceof Element ? e.target.closest('.round-link,.idea-send,.menu-toggle') : null;
