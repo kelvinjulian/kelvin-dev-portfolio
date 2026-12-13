@@ -395,6 +395,19 @@ section{background:transparent!important;border-block:0}
 @media(min-width:900px){.lanyard-stage{padding-left:0}.lanyard-hinge{margin-left:-105px}.lanyard-reticle{left:65px}.lanyard-principle{left:-40px;top:680px}.lanyard-spec-line{left:var(--anchor-x);top:var(--anchor-y);width:45px;height:calc(680px - var(--anchor-y))}.lanyard-telemetry{right:0;top:235px}}
 @media(max-width:899px){.lanyard-stage{min-height:900px}.lanyard-principle{left:50%;top:550px;width:min(280px,90%);transform:translateX(-50%) rotate(-3deg)}.lanyard-spec-line{display:none}.lanyard-telemetry{left:50%;right:auto;top:700px;width:min(280px,90%);transform:translateX(-50%);grid-template-columns:repeat(3,1fr);gap:12px}.lanyard-telemetry .lanyard-coordinates{grid-column:1/-1}.lanyard-telemetry .lanyard-coordinates span{display:inline}.lanyard-reticle{left:50%}}
 
+/* About / readable typography and editorial collage. */
+.about-section .section-kicker{font-size:13px;color:#edf2e9}
+.about-section .about-lead,.about-section .about-details>p{font-size:18px;line-height:1.65}
+.about-section .about-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%}
+.about-section .about-facts span{display:flex;flex-direction:column;gap:8px;min-width:0;font-size:10px;line-height:1.4}
+.about-section .about-facts b{margin:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.lanyard-principle{transform:rotate(-5deg)}
+.lanyard-focus{position:absolute;z-index:1;display:flex;flex-direction:column;gap:12px;width:175px;padding:17px;border:1px solid #91b8a960;border-radius:5px;background:#172b24;color:#d8e8d9;box-shadow:0 12px 28px #0005;transform:rotate(4deg);pointer-events:none}
+.lanyard-focus:before{content:'';width:22px;height:3px;background:#5fd49a;box-shadow:0 0 8px #5fd49a80}.lanyard-focus small{font:9px/1.4 var(--mono);letter-spacing:.06em;color:#a5c2ae}.lanyard-focus strong{font:600 12px/1.5 var(--sans)}
+@media(min-width:1100px){.about-upper-copy{max-width:550px}.lanyard-principle{left:-180px;top:680px}.lanyard-spec-line{left:calc(var(--anchor-x) - 130px);top:var(--anchor-y);width:165px;height:calc(680px - var(--anchor-y))}}
+@media(min-width:900px){.lanyard-focus{right:0;top:55px}.lanyard-telemetry{top:260px}}
+@media(max-width:899px){.lanyard-stage{min-height:1070px}.lanyard-principle{transform:translateX(-50%) rotate(-5deg)}.lanyard-focus{left:50%;top:700px;width:min(280px,90%);transform:translateX(-50%) rotate(4deg)}.lanyard-telemetry{top:880px}.about-section .about-facts{gap:10px}}
+
 /* Contact stage framing and telemetry. */
 .site-footer .footer-main{width:min(1320px,calc(100% - 2 * clamp(24px,5vw,80px)));max-width:1320px;padding:55px 0 25px}
 .contact-frame,.contact-radar,.contact-telemetry{display:none}.contact-badge .contact-badge-sparkle{inset:50% auto auto 50%;width:27px;height:27px;transform:translate(-50%,-50%);fill:#f4b63f;animation:none}
