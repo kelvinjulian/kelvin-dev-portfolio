@@ -128,15 +128,17 @@
     railSections.forEach((section, i) => { if (section && section.getBoundingClientRect().top <= y) index = i; });
     rail.querySelector('[data-rail-current]').textContent = String(index + 1).padStart(2, '0');
     rail.querySelectorAll('.rail-dots i').forEach((dot, i) => dot.classList.toggle('is-active', i === index));
-    const surface = themed.find(section => { const rect = section.getBoundingClientRect(); return rect.top <= y && rect.bottom > y; });
-    rail.classList.toggle('is-dark', Boolean(surface?.matches('#about, .tech-stack, #contact, .marquee-band')));
+    const marquee = document.querySelector('.marquee-band')?.getBoundingClientRect();
+    const railBounds = rail.getBoundingClientRect();
+    rail.classList.toggle('is-crossing-marquee', Boolean(marquee && railBounds.bottom > marquee.top && railBounds.top < marquee.bottom));
+    rail.classList.toggle('is-dark', Boolean(marquee && railBounds.top >= marquee.bottom));
   };
   scrollFrameTasks.add(updateRail);
   updateRail();
   addEventListener('resize', updateRail, { passive: true });
   const darkStart = document.querySelector('#about');
   const updateDarkSurface = () => {
-    if (darkStart) document.body.style.setProperty('--dark-surface-top', `${darkStart.getBoundingClientRect().top + scrollY - Math.min(96, innerHeight * .12)}px`);
+    if (darkStart) document.body.style.setProperty('--dark-surface-top', `${darkStart.getBoundingClientRect().top + scrollY}px`);
   };
   if (darkStart) {
     new ResizeObserver(updateDarkSurface).observe(document.body);
