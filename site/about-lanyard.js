@@ -29,18 +29,30 @@
     }
   }
   const front = card.querySelector('.id-front'), back = card.querySelector('.id-back');
+  const flipHint = stage.querySelector('[data-id-flip-hint]');
   let suppressClick = false, drag = null;
-  card.addEventListener('click', event => {
-    if (suppressClick && event.detail !== 0) { suppressClick = false; return; }
+  const toggleFlip = () => {
     const flipped = card.getAttribute('aria-pressed') !== 'true';
     card.setAttribute('aria-pressed', String(flipped));
     card.setAttribute('aria-label', flipped ? 'Flip developer ID card to show portrait' : 'Flip developer ID card to show technical details');
     front.setAttribute('aria-hidden', String(flipped)); back.setAttribute('aria-hidden', String(!flipped));
+  };
+  card.addEventListener('click', event => {
+    if (suppressClick && event.detail !== 0) { suppressClick = false; return; }
+    toggleFlip();
   });
+  flipHint?.addEventListener('click', () => toggleFlip());
   const ribbon = document.querySelector('.marquee-ribbon');
   const clip = stage.querySelector('.lanyard-clip');
   let frame = 0, visible = false, last = 0, x = 0, y = 0, vx = 0, vy = 0;
   let tiltX = 0, tiltY = 0, targetX = 0, targetY = 0, rotation = 0, angularVelocity = 0;
+  let entranceDone = reduced.matches, entranceActive = false, entranceStart = 0;
+  let entranceFlip = reduced.matches ? 0 : 180, entranceFlipVel = 0;
+  if (!reduced.matches) {
+    y = -48;
+    rotation = -8;
+    stage.classList.add('is-id-awaiting-entrance');
+  }
   const strap = stage.querySelector('[data-lanyard-strap]');
   const watermark = stage.querySelector('[data-lanyard-watermark]');
   const orbit = stage.querySelector('[data-lanyard-orbit]');
@@ -86,7 +98,7 @@
     hinge.style.setProperty('--drag-y', `${y.toFixed(2)}px`);
     hinge.style.setProperty('--drag-angle', `${rotation.toFixed(2)}deg`);
     card.style.setProperty('--id-rx', `${tiltX.toFixed(2)}deg`);
-    card.style.setProperty('--id-ry', `${tiltY.toFixed(2)}deg`);
+    card.style.setProperty('--id-ry', `${(tiltY + entranceFlip).toFixed(2)}deg`);
     card.style.setProperty('--id-sx', `${(-tiltY * 0.9).toFixed(2)}px`);
     card.style.setProperty('--id-sy', `${(tiltX * 0.9).toFixed(2)}px`);
     updateStrap();
@@ -94,17 +106,48 @@
   const paint = now => {
     frame = 0;
     if (!visible || document.hidden || reduced.matches) return;
-    const dt = Math.min((now-last)/16.67 || 1, 2); last=now;
-    if (!drag) {
+    const rawSec = (now - last) / 1000;
+    const dtSec = clamp(rawSec || 0.016, 0.004, 0.032);
+    const dt = dtSec * 60;
+    last = now;
+
+    if (entranceActive && !drag) {
+      // 1. Underdamped vertical drop & lanyard catch (stiffness: 140, damping: 14)
+      vy += (-y * 140 - vy * 14) * dtSec;
+      y += vy * dtSec;
+      // 2. Smooth 180deg -> 0deg back-to-front spin
+      entranceFlipVel += (-entranceFlip * 64 - entranceFlipVel * 12) * dtSec;
+      entranceFlip += entranceFlipVel * dtSec;
+      // 3. Damped pendulum sway (-8deg -> +5deg -> -2.5deg -> +1deg -> 0deg over ~1.4s)
+      angularVelocity += (-rotation * 36 - angularVelocity * 3.8) * dtSec;
+      rotation += angularVelocity * dtSec;
+
+      const settled = (now - entranceStart > 1450) || (
+        Math.abs(y) < 0.25 && Math.abs(vy) < 1 &&
+        Math.abs(entranceFlip) < 0.25 && Math.abs(entranceFlipVel) < 1 &&
+        Math.abs(rotation) < 0.15 && Math.abs(angularVelocity) < 0.5
+      );
+      if (settled) {
+        entranceActive = false;
+        entranceDone = true;
+        y = 0; vy = 0;
+        entranceFlip = 0; entranceFlipVel = 0;
+        rotation = 0; angularVelocity = 0;
+      }
+    } else if (!drag) {
       vx += (-x*.035-vx*.12)*dt; vy += (-y*.055-vy*.17)*dt;
       const next=constrainPosition(x+vx*dt,y+vy*dt);
       if(next.x!==x+vx*dt)vx=0;
       if(next.y!==y+vy*dt)vy=0;
       x=next.x; y=next.y;
+      const desiredRotation=clamp(x*.045+vx*.7,-22,22);
+      angularVelocity += ((desiredRotation-rotation)*.045-angularVelocity*.18)*dt;
+      rotation += angularVelocity*dt;
+    } else {
+      const desiredRotation=clamp(x*.045+vx*.7,-22,22);
+      angularVelocity += ((desiredRotation-rotation)*.045-angularVelocity*.18)*dt;
+      rotation += angularVelocity*dt;
     }
-    const desiredRotation=clamp(x*.045+vx*.7,-22,22);
-    angularVelocity += ((desiredRotation-rotation)*.045-angularVelocity*.18)*dt;
-    rotation += angularVelocity*dt;
     tiltX += (targetX-tiltX)*.14*dt; tiltY += (targetY-tiltY)*.14*dt;
     const motion=drag && performance.now()-drag.time>80 ? 0 : vx;
     orbitSpeed += (clamp(motion*.055,-.5,.5)-orbitSpeed)*.08*dt;
@@ -115,10 +158,45 @@
     frame=requestAnimationFrame(paint);
   };
   const schedule=()=>{if(!frame&&visible&&!document.hidden&&!reduced.matches){last=performance.now();frame=requestAnimationFrame(paint);}};
+  const triggerEntrance = () => {
+    if (entranceDone || entranceActive || reduced.matches) return;
+    entranceActive = true;
+    entranceStart = performance.now();
+    y = -48; vy = 80;
+    rotation = -8; angularVelocity = 34;
+    entranceFlip = 180; entranceFlipVel = -140;
+    stage.classList.remove('is-id-awaiting-entrance');
+    stage.classList.add('is-id-entered');
+    measure();
+    schedule();
+  };
+  const entranceObserver = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      triggerEntrance();
+      entranceObserver.disconnect();
+    }
+  }, { threshold: 0.25 });
+  entranceObserver.observe(stage);
   const observer=new IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting);if(visible){updateStrap();schedule();}else{cancelAnimationFrame(frame);frame=0;}},{threshold:.01});
   observer.observe(stage);
+  // Cursor proximity 3D tilt (±10deg) around the stage after entrance completes
+  stage.addEventListener('pointermove', event => {
+    if (reduced.matches || drag || !entranceDone || event.pointerType !== 'mouse') return;
+    const rect = card.getBoundingClientRect();
+    const nx = clamp((event.clientX - (rect.left + rect.width * 0.5)) / (rect.width * 0.85), -1, 1);
+    const ny = clamp((event.clientY - (rect.top + rect.height * 0.5)) / (rect.height * 0.85), -1, 1);
+    targetY = nx * 10;
+    targetX = -ny * 10;
+    card.style.setProperty('--light-x', `${((nx + 1) * 50).toFixed(1)}%`);
+    card.style.setProperty('--light-y', `${((ny + 1) * 50).toFixed(1)}%`);
+    schedule();
+  }, { passive: true });
+  stage.addEventListener('pointerleave', () => {
+    if (!drag) { targetX = 0; targetY = 0; schedule(); }
+  });
   card.addEventListener('pointerdown', event => {
     if(reduced.matches || event.button!==0)return;
+    if (entranceActive) { entranceActive = false; entranceDone = true; entranceFlip = 0; entranceFlipVel = 0; }
     suppressClick=false;
     drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,originX:x,originY:y,lastX:event.clientX,lastY:event.clientY,time:performance.now(),moved:false};
     vx=vy=0;about.classList.add('is-lanyard-dragging');card.setPointerCapture(event.pointerId);
@@ -138,7 +216,7 @@
   card.addEventListener('pointerleave',()=>{if(!drag){targetX=targetY=0;schedule();}});
   const release=event=>{if(!drag||event.pointerId!==drag.id)return;suppressClick=drag.moved;drag=null;about.classList.remove('is-lanyard-dragging');targetX=targetY=0;schedule();};
   card.addEventListener('pointerup',release);card.addEventListener('pointercancel',event=>{release(event);suppressClick=false;});card.addEventListener('lostpointercapture',release);
-  const reset=()=>{cancelAnimationFrame(frame);frame=0;drag=null;about.classList.remove('is-lanyard-dragging');x=y=vx=vy=tiltX=tiltY=targetX=targetY=rotation=angularVelocity=orbitAngle=orbitSpeed=charmAngle=charmVelocity=0;render();};
+  const reset=()=>{cancelAnimationFrame(frame);frame=0;drag=null;about.classList.remove('is-lanyard-dragging');stage.classList.remove('is-id-awaiting-entrance');entranceActive=false;entranceDone=true;entranceFlip=entranceFlipVel=0;x=y=vx=vy=tiltX=tiltY=targetX=targetY=rotation=angularVelocity=orbitAngle=orbitSpeed=charmAngle=charmVelocity=0;render();};
   reduced.addEventListener('change',()=>{if(reduced.matches)reset();else schedule();});
   addEventListener('resize',()=>{measure();render();},{passive:true});
   document.fonts?.ready.then(()=>{measure();render();});

@@ -1,0 +1,405 @@
+/* ============================================================================
+   Top Navigation Bar — Adaptive Hardware Telemetry Console
+   At top (scrollY < 40px): full-width aligned with left scroll ruler (72px / 48px)
+   Scrolled (scrollY >= 40px): floating recessed console bar (max-w 920px, blur 12px)
+   Zone-reactive LEDs: Amber (#E59838) in Hero/Services, Emerald (#4ADE80) in Work/About/Stack
+   ============================================================================ */
+
+#site-nav.site-header.nav-console {
+  --nav-accent: #E59838;
+  --nav-accent-glow: rgba(229, 152, 56, 0.72);
+  position: fixed !important;
+  top: 0 !important;
+  left: 50% !important;
+  transform: translate3d(-50%, 0, 0) !important;
+  translate: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 70px !important;
+  padding: 0 48px 0 72px !important;
+  display: grid !important;
+  grid-template-columns: 1fr auto 1fr !important;
+  align-items: center !important;
+  gap: 18px !important;
+  z-index: 120 !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(243, 239, 230, 0.06) !important;
+  background: rgba(11, 13, 12, 0.42) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  box-shadow: none !important;
+  color: #F3EFE6 !important;
+  transition:
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 300ms ease,
+    background-color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease !important;
+  will-change: transform, width, top, background-color;
+}
+
+#site-nav.site-header.nav-console[data-zone="emerald"] {
+  --nav-accent: #4ADE80;
+  --nav-accent-glow: rgba(74, 222, 128, 0.72);
+}
+
+/* Floating Recessed Hardware Console State (scrollY >= 40px) */
+#site-nav.site-header.nav-console.is-console-floating {
+  top: 12px !important;
+  width: min(920px, calc(100% - 32px)) !important;
+  max-width: 920px !important;
+  height: 54px !important;
+  padding: 0 20px !important;
+  border-radius: 6px !important;
+  background: rgba(16, 15, 13, 0.86) !important;
+  backdrop-filter: blur(12px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
+  border: 1px solid rgba(243, 239, 230, 0.1) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(243, 239, 230, 0.06) !important;
+}
+
+/* Corner Registration Marks (+) visible in Floating Console Mode */
+.nav-reg {
+  position: absolute;
+  font: 600 9px/1 var(--mono);
+  color: rgba(243, 239, 230, 0.24);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.nav-reg--tl { top: 2px; left: 4px; }
+.nav-reg--tr { top: 2px; right: 4px; }
+.nav-reg--bl { bottom: 2px; left: 4px; }
+.nav-reg--br { bottom: 2px; right: 4px; }
+
+#site-nav.is-console-floating .nav-reg {
+  opacity: 1;
+}
+
+/* Left Brand Mark — Tactile Mechanical Keycap + Pulsing Pixel Square */
+#site-nav .nav-brand-key {
+  justify-self: start;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 6px 10px !important;
+  border-radius: 4px;
+  border: 1px solid rgba(243, 239, 230, 0.1);
+  background: rgba(24, 21, 18, 0.45);
+  box-shadow: inset 0 -1.5px 0 rgba(0, 0, 0, 0.5);
+  text-decoration: none;
+  font: 700 13.5px/1 var(--mono) !important;
+  letter-spacing: 0.1em !important;
+  color: #F3EFE6 !important;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+#site-nav .nav-brand-key:hover {
+  border-color: rgba(243, 239, 230, 0.28);
+  background: rgba(34, 30, 26, 0.72);
+  transform: translate3d(0, -1px, 0);
+}
+
+#site-nav .nav-brand-key .wordmark-dot {
+  color: var(--nav-accent) !important;
+  transition: color 260ms ease;
+}
+
+#site-nav .nav-brand-key .mark-square {
+  width: 7px !important;
+  height: 7px !important;
+  margin-left: 0 !important;
+  border-radius: 1px !important;
+  background: var(--nav-accent) !important;
+  box-shadow: 0 0 8px var(--nav-accent-glow);
+  transition: background-color 260ms ease, box-shadow 260ms ease, transform 180ms ease;
+}
+
+#site-nav .nav-brand-key:hover .mark-square {
+  animation: navPixelPulse 480ms ease;
+}
+
+@keyframes navPixelPulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.42); }
+  100% { transform: scale(1); }
+}
+
+/* Center Navigation Links — 01 SERVICES · 02 WORK · 03 ABOUT · 04 CONTACT */
+#site-nav .main-nav {
+  justify-self: center;
+  display: flex !important;
+  align-items: center !important;
+  gap: clamp(18px, 2.2vw, 32px) !important;
+}
+
+#site-nav.is-console-floating .main-nav {
+  gap: 20px !important;
+}
+
+#site-nav .main-nav a.nav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  text-decoration: none;
+  font: 600 11px/1 var(--mono) !important;
+  letter-spacing: 0.12em !important;
+  color: #9C9488 !important;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: color 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+#site-nav .main-nav a.nav-item small {
+  font: 600 9.5px/1 var(--mono);
+  color: rgba(156, 148, 136, 0.58);
+  transition: color 160ms ease;
+}
+
+#site-nav .main-nav a.nav-item span {
+  display: inline-block;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#site-nav .main-nav a.nav-item:hover span {
+  transform: translate3d(0, -1px, 0);
+}
+
+/* Mechanical expanding underline on hover & active */
+#site-nav .main-nav a.nav-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--nav-accent) !important;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease;
+}
+
+#site-nav .main-nav a.nav-item:hover::after,
+#site-nav .main-nav a.nav-item.is-active::after {
+  transform: scaleX(1);
+}
+
+/* 4px Active Section Status LED Dot */
+#site-nav .nav-led {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(156, 148, 136, 0.24);
+  transition: background-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+#site-nav .main-nav a.nav-item:hover,
+#site-nav .main-nav a.nav-item:focus-visible,
+#site-nav .main-nav a.nav-item.is-active {
+  color: #F3EFE6 !important;
+}
+
+#site-nav .main-nav a.nav-item.is-active small {
+  color: var(--nav-accent) !important;
+}
+
+#site-nav .main-nav a.nav-item.is-active .nav-led {
+  background: var(--nav-accent);
+  box-shadow: 0 0 8px var(--nav-accent-glow);
+  transform: scale(1.25);
+}
+
+/* Right Telemetry Status Pill — BDG Live Time + OPEN FOR WORK */
+#site-nav .nav-telemetry-pill {
+  justify-self: end;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 6px 11px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(74, 222, 128, 0.25) !important;
+  background: rgba(14, 20, 17, 0.65) !important;
+  text-decoration: none;
+  font: 600 10px/1 var(--mono) !important;
+  letter-spacing: 0.08em !important;
+  color: #D7DED9 !important;
+  white-space: nowrap;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+#site-nav .nav-telemetry-pill:hover {
+  border-color: rgba(74, 222, 128, 0.6) !important;
+  background: rgba(20, 32, 26, 0.85) !important;
+  color: #F3EFE6 !important;
+  transform: translate3d(0, -1px, 0);
+}
+
+#site-nav .nav-telemetry-pill .status-led {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ADE80 !important;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.85) !important;
+  flex: none;
+}
+
+#site-nav .nav-telemetry-pill .status-led::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid rgba(74, 222, 128, 0.7);
+  animation: availabilityRing 2.4s ease-out infinite;
+}
+
+#site-nav .nav-bdg-time {
+  color: #9C9488;
+}
+
+#site-nav .nav-pill-sep {
+  opacity: 0.35;
+}
+
+#site-nav .nav-pill-state {
+  color: #4ADE80;
+  font-weight: 700;
+}
+
+/* Keep floating 920px console super crisp without crowding */
+#site-nav.is-console-floating .nav-pill-sep,
+#site-nav.is-console-floating .nav-pill-state {
+  display: none;
+}
+
+/* Mobile Hardware Menu Toggle Button (< 768px) */
+#site-nav .nav-mobile-btn {
+  display: none !important;
+}
+
+@media (max-width: 1023px) {
+  #site-nav.site-header.nav-console {
+    padding: 0 24px !important;
+  }
+  #site-nav .nav-pill-sep,
+  #site-nav .nav-pill-state {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  #site-nav.site-header.nav-console {
+    grid-template-columns: 1fr auto !important;
+    height: 60px !important;
+    padding: 0 16px !important;
+  }
+  #site-nav.site-header.nav-console.is-console-floating {
+    top: 10px !important;
+    width: calc(100% - 24px) !important;
+    height: 52px !important;
+    padding: 0 14px !important;
+  }
+  #site-nav .main-nav,
+  #site-nav .nav-telemetry-pill {
+    display: none !important;
+  }
+  #site-nav .nav-mobile-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    height: 34px !important;
+    padding: 0 11px !important;
+    border-radius: 4px !important;
+    border: 1px solid rgba(243, 239, 230, 0.2) !important;
+    background: rgba(24, 21, 18, 0.85) !important;
+    color: #F3EFE6 !important;
+    font: 700 10.5px/1 var(--mono) !important;
+    letter-spacing: 0.1em !important;
+    cursor: pointer;
+  }
+  #site-nav .nav-mobile-btn span {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    transform: none !important;
+    margin: 0 !important;
+  }
+  #site-nav .nav-mobile-btn .mob-btn-close {
+    display: none !important;
+  }
+  body.menu-open #site-nav .nav-mobile-btn {
+    border-color: #E59838 !important;
+    color: #E59838 !important;
+  }
+  body.menu-open #site-nav .nav-mobile-btn .mob-btn-open {
+    display: none !important;
+  }
+  body.menu-open #site-nav .nav-mobile-btn .mob-btn-close {
+    display: inline !important;
+  }
+}
+
+/* Full-Screen Dark-Espresso Mobile Drawer (#181512) */
+.menu-overlay.nav-drawer {
+  background: #181512 !important;
+  background-image: radial-gradient(rgba(243, 239, 230, 0.06) 1.25px, transparent 1.25px) !important;
+  background-size: 28px 28px !important;
+  color: #F3EFE6 !important;
+  top: 0 !important;
+  padding-top: 96px !important;
+  z-index: 115 !important;
+}
+
+.menu-overlay.nav-drawer .menu-overlay-links > a {
+  border-color: rgba(243, 239, 230, 0.1) !important;
+  color: #F3EFE6 !important;
+}
+
+.menu-overlay.nav-drawer .menu-overlay-links > a small {
+  color: #E59838 !important;
+}
+
+.drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.drawer-action-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 11px 16px;
+  border-radius: 5px;
+  border: 1px solid #3A3127;
+  background: #221D18;
+  color: #E59838 !important;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+}
+
+.drawer-action-btn:hover {
+  border-color: #E59838;
+  background: #2B241E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #site-nav.site-header.nav-console,
+  #site-nav .main-nav a.nav-item {
+    transition: none !important;
+  }
+  #site-nav .nav-telemetry-pill .status-led::after {
+    animation: none !important;
+  }
+}

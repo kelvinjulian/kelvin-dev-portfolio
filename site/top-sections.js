@@ -161,7 +161,7 @@
   const anchors = [
     { section: document.querySelector('#top .hero') || document.querySelector('.hero'), eyebrow: document.querySelector('.hero .eyebrow'), heading: document.querySelector('.hero .hero-title') },
     { section: document.querySelector('#services'), eyebrow: document.querySelector('#services .section-kicker'), heading: document.querySelector('#services .manifesto-title') },
-    { section: document.querySelector('#work'), eyebrow: document.querySelector('#work .section-kicker'), heading: document.querySelector('#work .work-title') },
+    { section: document.querySelector('#work'), eyebrow: document.querySelector('#work .section-kicker'), heading: document.querySelector('#work .work-title'), isOverheadPcb: true },
     { section: document.querySelector('#about'), eyebrow: document.querySelector('#about .section-kicker'), heading: document.querySelector('#about .about-heading') },
     { section: document.querySelector('.tech-stack'), eyebrow: document.querySelector('.tech-stack .orbital-eyebrow'), heading: document.querySelector('.tech-stack .tech-stack-title'), isToolsTerminus: true },
     { section: document.querySelector('#contact'), eyebrow: document.querySelector('#contact .contact-top'), heading: document.querySelector('#contact .footer-headline'), noRailCheckpoint: true },
@@ -221,23 +221,45 @@
 
     let cp = null;
     let beam = null;
+    let pcb = null;
     if (!a.noRailCheckpoint && !a.isToolsTerminus) {
       cp = document.createElement('div');
       cp.className = 'orb-checkpoint';
       cp.innerHTML = '<span class="orb-checkpoint-spark"></span>';
       cpHost.appendChild(cp);
 
-      beam = document.createElement('div');
-      beam.className = 'orb-pulse-beam';
-      beamHost.appendChild(beam);
+      if (a.isOverheadPcb) {
+        h.classList.add('is-radial-fill');
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('class', 'orb-pcb-trace');
+        svg.setAttribute('aria-hidden', 'true');
+        const track = document.createElementNS(svgNS, 'path');
+        track.setAttribute('class', 'pcb-track');
+        const surge = document.createElementNS(svgNS, 'path');
+        surge.setAttribute('class', 'pcb-surge');
+        const via = document.createElementNS(svgNS, 'circle');
+        via.setAttribute('class', 'pcb-via');
+        via.setAttribute('r', '2');
+        const dropNode = document.createElementNS(svgNS, 'circle');
+        dropNode.setAttribute('class', 'pcb-drop-node');
+        dropNode.setAttribute('r', '2');
+        svg.append(track, surge, via, dropNode);
+        beamHost.appendChild(svg);
+        pcb = { svg, track, surge, via, dropNode, len: 300 };
+      } else {
+        beam = document.createElement('div');
+        beam.className = 'orb-pulse-beam';
+        beamHost.appendChild(beam);
+      }
     }
 
     if (reduced.matches || window.innerWidth < 900) {
       h.classList.add('is-title-filled');
       cp?.classList.add('is-ignited');
+      pcb?.svg.classList.add('is-energized');
     }
 
-    return { ...a, idx, cp, beam, y: 0, beamW: 80, ignited: reduced.matches || window.innerWidth < 900 };
+    return { ...a, idx, cp, beam, pcb, y: 0, beamW: 80, ignited: reduced.matches || window.innerWidth < 900 };
   });
 
   if ((reduced.matches || window.innerWidth < 900) && toolsSection) {
@@ -312,6 +334,37 @@
 
     items.forEach(item => {
       if (item.noRailCheckpoint || item.isToolsTerminus) return;
+      if (item.pcb) {
+        const ebRect = (item.eyebrow || item.heading).getBoundingClientRect();
+        const dropY = ebRect.top + window.scrollY - 10;
+        const busY = dropY - 16;
+        const centerX = ebRect.left + ebRect.width * 0.5;
+        item.y = busY;
+        item.cp.style.transform = `translate3d(0, ${busY.toFixed(1)}px, 0)`;
+
+        const padTop = 8;
+        const svgTop = busY - padTop;
+        const svgH = 34;
+        const localBusY = padTop;
+        const localDropY = padTop + 16;
+        const d = `M ${railX.toFixed(1)} ${localBusY.toFixed(1)} L ${centerX.toFixed(1)} ${localBusY.toFixed(1)} L ${centerX.toFixed(1)} ${localDropY.toFixed(1)}`;
+        item.pcb.svg.style.top = `${svgTop.toFixed(1)}px`;
+        item.pcb.svg.setAttribute('width', String(Math.ceil(centerX + 16)));
+        item.pcb.svg.setAttribute('height', String(svgH));
+        item.pcb.track.setAttribute('d', d);
+        item.pcb.surge.setAttribute('d', d);
+        item.pcb.via.setAttribute('cx', centerX.toFixed(1));
+        item.pcb.via.setAttribute('cy', localBusY.toFixed(1));
+        item.pcb.dropNode.setAttribute('cx', centerX.toFixed(1));
+        item.pcb.dropNode.setAttribute('cy', localDropY.toFixed(1));
+
+        const len = item.pcb.surge.getTotalLength?.() || Math.max(100, centerX - railX + 16);
+        item.pcb.len = len;
+        item.pcb.surge.style.strokeDasharray = `${len.toFixed(1)}`;
+        item.pcb.surge.style.strokeDashoffset = item.ignited ? '0' : `${len.toFixed(1)}`;
+        return;
+      }
+
       const rect = item.heading.getBoundingClientRect();
       item.y = rect.top + window.scrollY + rect.height * 0.5;
       item.beamW = Math.max(24, rect.left - railX - 12);
@@ -372,13 +425,25 @@
 
   const igniteSection = item => {
     if (item.ignited) return;
+    if (item.pcb) measureCheckpoints();
     item.ignited = true;
     item.cp?.classList.add('is-ignited', 'is-sparking');
-    if (item.eyebrow) item.eyebrow.classList.add('is-orb-illuminated');
+    if (item.eyebrow && !item.pcb) item.eyebrow.classList.add('is-orb-illuminated');
 
     if (reduced.matches || window.innerWidth < 900) {
       item.heading.classList.add('is-title-filled');
       if (item.isToolsTerminus) toolsSection?.classList.add('is-lit');
+      return;
+    }
+
+    if (item.pcb) {
+      void item.pcb.surge.getBoundingClientRect();
+      item.pcb.svg.classList.add('is-energized');
+      item.pcb.surge.style.strokeDashoffset = '0';
+      setTimeout(() => {
+        if (item.eyebrow) item.eyebrow.classList.add('is-orb-illuminated');
+        item.heading.classList.add('is-title-filled');
+      }, 420);
       return;
     }
 

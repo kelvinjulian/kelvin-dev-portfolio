@@ -48,15 +48,15 @@
     const closeSlab = (contour) =>
       isTop ? `${contour} L ${w} ${h} L 0 ${h} Z` : `${contour} L ${w} 0 L 0 0 Z`;
 
-    // 2-Tone unified paths: 12px #5A574E Muted Taupe-Olive bridge + #BEB5A6 Putty slab + 1px #DED6C8 catchlight
+    // 2-Tone unified paths: 12px #26211C warm-bronze bridge + #181512 Smoked Espresso slab + 1px #3A3127 catchlight
     const bridgeD = closeSlab(buildContour(isTop ? -bridgeStep : bridgeStep));
     const slabD = closeSlab(buildContour(0));
     const rimD = buildContour(0.5);
 
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.innerHTML = isTop
-      ? `<path d="${bridgeD}" fill="#5A574E" /><path d="${slabD}" fill="#BEB5A6" /><path d="${rimD}" fill="none" stroke="#DED6C8" stroke-width="1" />`
-      : `<path d="${bridgeD}" fill="#5A574E" /><path d="${slabD}" fill="#BEB5A6" />`;
+      ? `<path d="${bridgeD}" fill="#26211C" /><path d="${slabD}" fill="#181512" /><path d="${rimD}" fill="none" stroke="#3A3127" stroke-width="1" />`
+      : `<path d="${bridgeD}" fill="#26211C" /><path d="${slabD}" fill="#181512" />`;
   };
 
   const renderAllSeams = () => {
@@ -186,6 +186,7 @@
     if (specTagsEl) {
       specTagsEl.innerHTML = meta.specs.map((s) => `<span>${s}</span>`).join('');
     }
+    strings.forEach((s) => drawString(s));
   };
 
   tabs.forEach((tab, idx) => {
@@ -196,18 +197,19 @@
   });
 
   /* ==========================================================================
-     4. Elastic String Dividers + GPU-Only Magnetic CTA & 3D Stage Tilt
-        Proximity deflection within 90px (max ±14px) + damped spring release
+     4. Dock Switch Top Elastic Strings + GPU-Only Magnetic CTA & 3D Stage Tilt
+        Repels away from cursor within 72px (max ±10px), damped spring release
         (stiffness 0.18, damping 0.78), auto-sleeping when settled (vel < 0.05)
      ========================================================================== */
-  const selectorEl = section.querySelector('.services-selector');
+  const dockEl = section.querySelector('.services-dock');
   const dividerEls = [...section.querySelectorAll('[data-elastic-divider]')];
-  const strings = dividerEls.map((canvas) => ({
+  const strings = dividerEls.map((canvas, idx) => ({
     canvas,
+    tab: canvas.closest('[data-service-tab]'),
+    idx,
     ctx: canvas.getContext('2d'),
     w: 1,
-    h: 36,
-    offsetMidY: 0,
+    h: 24,
     cx: 0.5,
     targetCx: 0.5,
     y: 0,
@@ -218,8 +220,8 @@
 
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let stringRaf = 0;
-  const STRING_PROXIMITY = 90;
-  const STRING_MAX_DEFLECT = 14;
+  const STRING_PROXIMITY = 72;
+  const STRING_MAX_DEFLECT = 10;
   const STRING_STIFFNESS = 0.18;
   const STRING_DAMPING = 0.78;
 
@@ -228,16 +230,19 @@
     s.ctx.clearRect(0, 0, s.w, s.h);
     const midY = s.h * 0.5;
     const clampedY = Math.max(-STRING_MAX_DEFLECT, Math.min(STRING_MAX_DEFLECT, s.y));
+    const isAct = s.idx === activeIndex;
     s.ctx.beginPath();
     s.ctx.moveTo(0, midY);
-    // Quadratic Bezier apex is at midY + ctrlOffset * 0.5, so *2 yields exact ±14px visual curve
     s.ctx.quadraticCurveTo(s.cx * s.w, midY + clampedY * 2, s.w, midY);
     if (s.flash > 0.03) {
-      const a = 0.24 + s.flash * 0.76;
-      s.ctx.strokeStyle = `rgba(200, 109, 31, ${a.toFixed(3)})`;
-      s.ctx.lineWidth = 1 + s.flash * 0.85;
+      const a = 0.45 + s.flash * 0.55;
+      s.ctx.strokeStyle = `rgba(229, 152, 56, ${a.toFixed(3)})`;
+      s.ctx.lineWidth = 1.4 + s.flash * 0.9;
+    } else if (isAct) {
+      s.ctx.strokeStyle = 'rgba(229, 152, 56, 0.88)';
+      s.ctx.lineWidth = 1.8;
     } else {
-      s.ctx.strokeStyle = 'rgba(24, 22, 20, 0.16)';
+      s.ctx.strokeStyle = '#332C24';
       s.ctx.lineWidth = 1;
     }
     s.ctx.stroke();
@@ -246,9 +251,8 @@
   const resizeStrings = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     strings.forEach((s) => {
-      s.w = Math.max(1, Math.round(s.canvas.clientWidth || 320));
-      s.h = Math.max(36, Math.round(s.canvas.clientHeight || 36));
-      s.offsetMidY = s.canvas.offsetTop + s.h * 0.5;
+      s.w = Math.max(1, Math.round(s.canvas.clientWidth || 240));
+      s.h = Math.max(24, Math.round(s.canvas.clientHeight || 24));
       s.canvas.width = Math.round(s.w * dpr);
       s.canvas.height = Math.round(s.h * dpr);
       s.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -288,13 +292,13 @@
     if (active) stringRaf = requestAnimationFrame(stepStrings);
   };
 
-  if (selectorEl && !reduced.matches) {
-    let selRect = null;
-    let lastLocalY = null;
+  if (dockEl && !reduced.matches) {
+    let tabRects = null;
+    let lastClientY = null;
 
     const releaseAllStrings = () => {
-      selRect = null;
-      lastLocalY = null;
+      tabRects = null;
+      lastClientY = null;
       let needsWake = false;
       for (let i = 0; i < strings.length; i++) {
         if (strings[i].targetY !== 0) {
@@ -305,34 +309,33 @@
       if (needsWake) wakeStrings();
     };
 
-    selectorEl.addEventListener('pointerenter', () => {
-      selRect = selectorEl.getBoundingClientRect();
-      lastLocalY = null;
-      strings.forEach((s) => { s.offsetMidY = s.canvas.offsetTop + s.h * 0.5; });
+    dockEl.addEventListener('pointerenter', () => {
+      tabRects = strings.map((s) => (s.tab || s.canvas).getBoundingClientRect());
+      lastClientY = null;
     }, { passive: true });
 
-    selectorEl.addEventListener('pointermove', (e) => {
-      if (!selRect) selRect = selectorEl.getBoundingClientRect();
-      const localY = e.clientY - selRect.top;
-      const dy = lastLocalY === null ? 0 : localY - lastLocalY;
-      const prevY = lastLocalY === null ? localY : lastLocalY;
-      lastLocalY = localY;
-      const normX = Math.max(0.08, Math.min(0.92, (e.clientX - selRect.left) / Math.max(1, selRect.width)));
+    dockEl.addEventListener('pointermove', (e) => {
+      if (!tabRects) tabRects = strings.map((s) => (s.tab || s.canvas).getBoundingClientRect());
+      const dy = lastClientY === null ? 0 : e.clientY - lastClientY;
+      const prevY = lastClientY === null ? e.clientY : lastClientY;
+      lastClientY = e.clientY;
       let needsWake = false;
 
       for (let i = 0; i < strings.length; i++) {
         const s = strings[i];
-        const midY = s.offsetMidY;
-        const diffY = midY - localY;
+        const r = tabRects[i];
+        if (!r) continue;
+        const inX = e.clientX >= r.left - 12 && e.clientX <= r.right + 12;
+        const lineY = r.top;
+        const diffY = lineY - e.clientY;
         const absDist = Math.abs(diffY);
 
-        if (absDist < STRING_PROXIMITY) {
+        if (inX && absDist < STRING_PROXIMITY) {
           const strength = 1 - absDist / STRING_PROXIMITY;
-          s.targetCx = normX;
+          s.targetCx = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / Math.max(1, r.width)));
           s.targetY = (diffY === 0 ? 1 : Math.sign(diffY)) * strength * STRING_MAX_DEFLECT;
-          // Extra crisp pluck impulse when cursor crosses directly across the string
-          if ((prevY <= midY && localY >= midY) || (prevY >= midY && localY <= midY)) {
-            s.vy += Math.max(-9, Math.min(9, dy * 0.42));
+          if ((prevY <= lineY && e.clientY >= lineY) || (prevY >= lineY && e.clientY <= lineY)) {
+            s.vy += Math.max(-8, Math.min(8, dy * 0.4));
             s.flash = 1;
           }
           needsWake = true;
@@ -344,7 +347,7 @@
       if (needsWake) wakeStrings();
     }, { passive: true });
 
-    selectorEl.addEventListener('pointerleave', releaseAllStrings);
+    dockEl.addEventListener('pointerleave', releaseAllStrings);
   }
 
   const inquiryTag = section.querySelector('.inquiry-hw-tag');

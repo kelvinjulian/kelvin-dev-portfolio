@@ -8,13 +8,15 @@
   z-index: 10;
   background-color: #121614 !important;
   background-image: none !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
   padding-top: clamp(96px, 8.5vw, 136px) !important;
-  padding-bottom: clamp(64px, 6vw, 96px) !important;
+  padding-bottom: 156px !important;
   overflow-x: clip !important;
   overflow-y: visible !important;
 }
 
-/* Ultra-subtle matte gallery grain (opacity 0.03, no Hero 24px square grid) */
+/* Ultra-subtle matte gallery grain (opacity 0.03, uniform across full #work height) */
 #work.work-section.work-cartridge-deck::before {
   content: "";
   position: absolute;
@@ -24,6 +26,10 @@
   opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
+}
+
+#work.work-section.work-cartridge-deck::after {
+  display: none !important;
 }
 
 #work.work-section.work-cartridge-deck > * {

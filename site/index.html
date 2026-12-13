@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="hero-pixel-workspace.css">
   <link rel="stylesheet" href="services-drafting-lab.css">
   <link rel="stylesheet" href="work-cartridge-deck.css">
+  <link rel="stylesheet" href="nav-console.css">
 </head>
 
 <body>
@@ -41,23 +42,44 @@
           d="M7 12V8a1.5 1.5 0 0 1 3 0v3-5a1.5 1.5 0 0 1 3 0v5-4a1.5 1.5 0 0 1 3 0v4-2a1.5 1.5 0 0 1 3 0v5c0 4.2-2.4 7-6.5 7h-.8c-2 0-3.5-.8-4.5-2.5L4 14a1.7 1.7 0 0 1 2.6-2.1L9 14" />
       </svg><span class="cursor-pull-badge">Pull</span></div>
   </div>
-  <header class="site-header" id="site-nav">
-    <a class="wordmark" href="#top" aria-label="Kelvin home">KELVIN<span class="wordmark-dot">.</span>DEV<span
-        class="mark-square"></span></a>
+  <header class="site-header nav-console" id="site-nav" data-zone="amber">
+    <span class="nav-reg nav-reg--tl" aria-hidden="true">+</span>
+    <span class="nav-reg nav-reg--tr" aria-hidden="true">+</span>
+    <span class="nav-reg nav-reg--bl" aria-hidden="true">+</span>
+    <span class="nav-reg nav-reg--br" aria-hidden="true">+</span>
+
+    <a class="wordmark nav-brand-key" href="#top" data-nav-top aria-label="Kelvin Julian — back to top">
+      <span class="brand-text">KELVIN<span class="wordmark-dot">.</span>DEV</span>
+      <span class="mark-square" aria-hidden="true"></span>
+    </a>
+
     <nav class="main-nav" aria-label="Main navigation">
-      <a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a>
+      <a class="nav-item" href="#services" data-nav-section="services"><i class="nav-led" aria-hidden="true"></i><small>01</small><span>SERVICES</span></a>
+      <a class="nav-item" href="#work" data-nav-section="work"><i class="nav-led" aria-hidden="true"></i><small>02</small><span>WORK</span></a>
+      <a class="nav-item" href="#about" data-nav-section="about"><i class="nav-led" aria-hidden="true"></i><small>03</small><span>ABOUT</span></a>
+      <a class="nav-item" href="#contact" data-nav-section="contact"><i class="nav-led" aria-hidden="true"></i><small>04</small><span>CONTACT</span></a>
     </nav>
-    <a class="availability" href="#contact" data-site-availability><i></i> <span>Available for projects</span></a>
-    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"
-      aria-controls="full-menu"><span></span><span></span></button>
+
+    <a class="availability nav-telemetry-pill" href="#contact" data-site-availability>
+      <i class="status-led" aria-hidden="true"></i>
+      <span class="nav-bdg-time" data-nav-clock>BDG • --:-- WIB</span>
+      <span class="nav-pill-sep" aria-hidden="true">/</span>
+      <span class="nav-pill-state">OPEN FOR WORK</span>
+    </a>
+
+    <button class="menu-toggle nav-mobile-btn" type="button" aria-label="Open menu" aria-expanded="false"
+      aria-controls="full-menu">
+      <span class="mob-btn-open">[ MENU // ≡ ]</span>
+      <span class="mob-btn-close">[ CLOSE // × ]</span>
+    </button>
   </header>
-  <div class="menu-overlay" id="full-menu" aria-hidden="true" inert>
+  <div class="menu-overlay nav-drawer" id="full-menu" aria-hidden="true" inert>
     <nav class="menu-overlay-links" aria-label="Full screen navigation">
-      <a href="#work" data-menu-index="0"><small>01</small><span>Selected work</span><b><svg
+      <a href="#services" data-menu-index="0"><small>01</small><span>Services</span><b><svg
             class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path d="M4 12 12 4M5 4h7v7" />
           </svg></b></a>
-      <a href="#services" data-menu-index="1"><small>02</small><span>What I do</span><b><svg
+      <a href="#work" data-menu-index="1"><small>02</small><span>Selected work</span><b><svg
             class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path d="M4 12 12 4M5 4h7v7" />
           </svg></b></a>
@@ -65,10 +87,14 @@
             class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path d="M4 12 12 4M5 4h7v7" />
           </svg></b></a>
-      <a href="#contact" data-menu-index="3"><small>04</small><span>Say hello</span><b><svg
+      <a href="#contact" data-menu-index="3"><small>04</small><span>Contact</span><b><svg
             class="icon-arrow icon-arrow-ne" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path d="M4 12 12 4M5 4h7v7" />
           </svg></b></a>
+      <div class="drawer-actions">
+        <a class="drawer-action-btn" href="mailto:kelvinjulian.dev@gmail.com">EMAIL DIRECT ↗</a>
+        <a class="drawer-action-btn" href="https://github.com/kelvinjulian" target="_blank" rel="noreferrer">GITHUB ↗</a>
+      </div>
       <p>SOFTWARE DEVELOPER · BANDUNG, INDONESIA</p>
     </nav>
   </div>
@@ -157,118 +183,62 @@
       </div>
     </section>
 
-    <section class="manifesto section-pad services-workbench" id="services" data-theme="light">
+    <section class="manifesto section-pad services-workbench" id="services" data-theme="dark">
       <svg class="elevated-seam-svg elevated-seam-svg--top" data-seam-svg="top" shape-rendering="crispEdges" aria-hidden="true"></svg>
       <div class="services-pixel-cursor" data-services-cursor aria-hidden="true">
         <svg viewBox="0 0 18 18" shape-rendering="crispEdges">
-          <path d="M1 1h2v2h2v2h2v2h2v2h2v2h-4v3H7v-3H5v-2H3V9H1V1Z" fill="#F5F2EB" />
-          <path d="M2 2h1v2h2v2h2v2h2v2h2v1H7v3H6v-3H4V9H2V2Z" fill="#181614" />
-          <rect x="11" y="12" width="3" height="3" fill="#C86D1F" />
+          <path d="M1 1h2v2h2v2h2v2h2v2h2v2h-4v3H7v-3H5v-2H3V9H1V1Z" fill="#181512" />
+          <path d="M2 2h1v2h2v2h2v2h2v2h2v1H7v3H6v-3H4V9H2V2Z" fill="#F3EFE6" />
+          <rect x="11" y="12" width="3" height="3" fill="#E59838" />
         </svg>
       </div>
-      <div class="workbench-container">
-        <!-- Left Column (5/12): Editorial Headline + Interactive Service Selector + Deliverable Spec -->
-        <div class="workbench-left">
-          <div class="section-kicker reveal"><span>02 / WHAT I DO</span><span>FULL-STACK PRODUCT STUDIO</span></div>
-          <div class="xray-headline-wrap" data-xray-wrap>
-            <div class="xray-lens" data-xray-lens aria-hidden="true">
-              <span class="xray-baseline xray-baseline--top">CAP</span>
-              <span class="xray-baseline xray-baseline--bot">BASE</span>
-              <span class="xray-coord" data-xray-coord>X:000 Y:000</span>
-            </div>
-            <h2 class="manifesto-title services-title"><span>Good software</span><span>should make</span><span
-                class="manifesto-last"><i>life</i> <b>simpler.</b><svg class="services-underline" viewBox="0 0 280 20"
-                  aria-hidden="true">
-                  <path pathLength="1" d="M4 14C68 4 190 20 274 7" />
-                </svg></span></h2>
-          </div>
-
-          <div class="services-selector" role="tablist" aria-label="Capabilities">
-            <canvas class="elastic-divider" data-elastic-divider aria-hidden="true"></canvas>
-
-            <button type="button" class="service-tab is-active" role="tab" aria-selected="true" data-service-tab="0">
-              <span class="service-tab-head">
-                <span class="service-tab-index">01 //</span>
-                <span class="service-tab-title">Web development</span>
-                <span class="service-tab-arrow" aria-hidden="true">→</span>
-              </span>
-              <span class="service-tab-desc">Company profiles, landing pages, and web platforms built to be fast, responsive, and easy to use.</span>
-            </button>
-
-            <canvas class="elastic-divider" data-elastic-divider aria-hidden="true"></canvas>
-
-            <button type="button" class="service-tab" role="tab" aria-selected="false" data-service-tab="1">
-              <span class="service-tab-head">
-                <span class="service-tab-index">02 //</span>
-                <span class="service-tab-title">Mobile applications</span>
-                <span class="service-tab-arrow" aria-hidden="true">→</span>
-              </span>
-              <span class="service-tab-desc">Thoughtful mobile experiences that make everyday tasks feel simple and intuitive.</span>
-            </button>
-
-            <canvas class="elastic-divider" data-elastic-divider aria-hidden="true"></canvas>
-
-            <button type="button" class="service-tab" role="tab" aria-selected="false" data-service-tab="2">
-              <span class="service-tab-head">
-                <span class="service-tab-index">03 //</span>
-                <span class="service-tab-title">Business systems</span>
-                <span class="service-tab-arrow" aria-hidden="true">→</span>
-              </span>
-              <span class="service-tab-desc">Dashboards, internal tools, and connected systems that help teams work smarter.</span>
-            </button>
-
-            <canvas class="elastic-divider" data-elastic-divider aria-hidden="true"></canvas>
-
-            <button type="button" class="service-tab" role="tab" aria-selected="false" data-service-tab="3">
-              <span class="service-tab-head">
-                <span class="service-tab-index">04 //</span>
-                <span class="service-tab-title">Interface implementation</span>
-                <span class="service-tab-arrow" aria-hidden="true">→</span>
-              </span>
-              <span class="service-tab-desc">Turning a considered design into a polished, accessible, responsive product.</span>
-            </button>
-
-            <canvas class="elastic-divider" data-elastic-divider aria-hidden="true"></canvas>
-          </div>
-
-          <!-- Live Deliverable Spec Readout (morphs with active service) -->
-          <div class="deliverable-spec" data-deliverable-spec>
-            <div class="spec-tags" data-spec-tags>
-              <span>STACK: NEXT.JS / REACT</span>
-              <span>TARGET: &lt;1.2S LCP</span>
-              <span>RESPONSIVE 320PX–4K</span>
-            </div>
-            <div class="workbench-actions">
-              <a class="inquiry-hw-tag" href="#contact">LAUNCH PROJECT INQUIRY <span aria-hidden="true">↗</span></a>
-              <a class="text-link" href="#work">A LOOK AT MY WORK <b><svg class="icon-arrow icon-arrow-se"
-                    viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <path d="M4 4 12 12M5 12h7V5" />
-                  </svg></b></a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Column (7/12): Full-Scale Frameless Live Interactive Prototype Stage -->
-        <div class="workbench-right">
-          <div class="proto-stage" data-proto-stage>
-            <span class="proto-reg proto-reg--tl" aria-hidden="true">+</span>
-            <span class="proto-reg proto-reg--tr" aria-hidden="true">+</span>
-            <span class="proto-reg proto-reg--bl" aria-hidden="true">+</span>
-            <span class="proto-reg proto-reg--br" aria-hidden="true">+</span>
-            <span class="proto-ruler proto-ruler--top" aria-hidden="true"></span>
-            <span class="proto-ruler proto-ruler--bottom" aria-hidden="true"></span>
-            <span class="proto-watermark" data-proto-watermark aria-hidden="true">01</span>
-
-            <div class="proto-stage-head">
-              <div class="proto-head-left">
-                <span class="proto-kicker">THOUGHTFUL DIGITAL CRAFT</span>
-                <span class="proto-active-tag" data-proto-tag>01 // RESPONSIVE RIG</span>
+      <div class="console-shell">
+        <!-- Tier 1: Full-Width Split Header Row -->
+        <header class="console-header">
+          <div class="console-header-left">
+            <div class="section-kicker reveal"><span>02 / WHAT I DO</span><span>HARDWARE CONSOLE // STUDIO</span></div>
+            <div class="xray-headline-wrap" data-xray-wrap>
+              <div class="xray-lens" data-xray-lens aria-hidden="true">
+                <span class="xray-baseline xray-baseline--top">CAP</span>
+                <span class="xray-baseline xray-baseline--bot">BASE</span>
+                <span class="xray-coord" data-xray-coord>X:000 Y:000</span>
               </div>
-              <button type="button" class="auto-demo-switch" data-auto-demo aria-pressed="false">
-                <span class="demo-led" aria-hidden="true"></span>
-                <span>AUTO-DEMO</span>
-              </button>
+              <h2 class="manifesto-title services-title"><span>Good software</span><span>should make</span><span
+                  class="manifesto-last"><i>life</i> <b>simpler.</b><svg class="services-underline" viewBox="0 0 280 20"
+                    aria-hidden="true">
+                    <path pathLength="1" d="M4 14C68 4 190 20 274 7" />
+                  </svg></span></h2>
             </div>
+          </div>
+
+          <div class="console-header-right">
+            <p class="console-statement">Thoughtful web, mobile, and internal systems engineered for clarity, speed, and everyday usability.</p>
+            <div class="workbench-actions">
+              <a class="inquiry-hw-tag" href="#contact">[ LAUNCH PROJECT INQUIRY <span aria-hidden="true">↗</span> ]</a>
+            </div>
+          </div>
+        </header>
+
+        <!-- Tier 2: Wide Center Interactive Console Stage (Locked 460px Fixed Height) -->
+        <div class="proto-stage" data-proto-stage>
+          <span class="proto-reg proto-reg--tl" aria-hidden="true">+</span>
+          <span class="proto-reg proto-reg--tr" aria-hidden="true">+</span>
+          <span class="proto-reg proto-reg--bl" aria-hidden="true">+</span>
+          <span class="proto-reg proto-reg--br" aria-hidden="true">+</span>
+          <span class="proto-ruler proto-ruler--top" aria-hidden="true"></span>
+          <span class="proto-ruler proto-ruler--bottom" aria-hidden="true"></span>
+          <span class="proto-watermark" data-proto-watermark aria-hidden="true">01</span>
+
+          <div class="proto-stage-head">
+            <div class="proto-head-left">
+              <span class="proto-kicker">THOUGHTFUL DIGITAL CRAFT // ACTIVE MODULE:</span>
+              <span class="proto-active-tag" data-proto-tag>01 // RESPONSIVE RIG</span>
+            </div>
+            <button type="button" class="auto-demo-switch" data-auto-demo aria-pressed="false">
+              <span class="demo-led" aria-hidden="true"></span>
+              <span>AUTO-DEMO</span>
+            </button>
+          </div>
 
             <!-- Panel 0: 01 // Web development — Interactive Responsive Rig -->
             <div class="proto-panel is-active" data-proto-panel="0" role="tabpanel">
@@ -452,7 +422,53 @@
                 <span class="proto-caption">DRAG P1 / P2 HANDLES TO RESHAPE EASING</span>
               </div>
             </div>
-          </div>
+        </div>
+
+        <!-- Tier 3: 4-Column Horizontal Tactile Hardware Switch Dock -->
+        <div class="services-dock" role="tablist" aria-label="Capabilities">
+          <button type="button" class="dock-switch is-active" role="tab" aria-selected="true" data-service-tab="0">
+            <canvas class="dock-elastic-line" data-elastic-divider aria-hidden="true"></canvas>
+            <span class="dock-switch-top">
+              <span class="dock-index">01 //</span>
+              <span class="dock-led" aria-hidden="true"></span>
+            </span>
+            <span class="dock-title">Web development</span>
+            <span class="dock-desc">Company profiles, landing pages, and web platforms built to be fast, responsive, and easy to use.</span>
+            <span class="dock-stack">NEXT.JS / REACT</span>
+          </button>
+
+          <button type="button" class="dock-switch" role="tab" aria-selected="false" data-service-tab="1">
+            <canvas class="dock-elastic-line" data-elastic-divider aria-hidden="true"></canvas>
+            <span class="dock-switch-top">
+              <span class="dock-index">02 //</span>
+              <span class="dock-led" aria-hidden="true"></span>
+            </span>
+            <span class="dock-title">Mobile applications</span>
+            <span class="dock-desc">Thoughtful mobile experiences that make everyday tasks feel simple and intuitive.</span>
+            <span class="dock-stack">FLUTTER / NATIVE</span>
+          </button>
+
+          <button type="button" class="dock-switch" role="tab" aria-selected="false" data-service-tab="2">
+            <canvas class="dock-elastic-line" data-elastic-divider aria-hidden="true"></canvas>
+            <span class="dock-switch-top">
+              <span class="dock-index">03 //</span>
+              <span class="dock-led" aria-hidden="true"></span>
+            </span>
+            <span class="dock-title">Business systems</span>
+            <span class="dock-desc">Dashboards, internal tools, and connected systems that help teams work smarter.</span>
+            <span class="dock-stack">NODE / POSTGRES</span>
+          </button>
+
+          <button type="button" class="dock-switch" role="tab" aria-selected="false" data-service-tab="3">
+            <canvas class="dock-elastic-line" data-elastic-divider aria-hidden="true"></canvas>
+            <span class="dock-switch-top">
+              <span class="dock-index">04 //</span>
+              <span class="dock-led" aria-hidden="true"></span>
+            </span>
+            <span class="dock-title">Interface implementation</span>
+            <span class="dock-desc">Turning a considered design into a polished, accessible, responsive product.</span>
+            <span class="dock-stack">CSS / MOTION</span>
+          </button>
         </div>
       </div>
       <svg class="elevated-seam-svg elevated-seam-svg--bottom" data-seam-svg="bottom" shape-rendering="crispEdges" aria-hidden="true"></svg>
@@ -828,6 +844,7 @@
                 </span>
               </button>
             </div>
+            <button type="button" class="id-flip-hint" data-id-flip-hint>[ CLICK CARD TO FLIP ↻ ]</button>
           </div>
         </div>
         <div class="about-matrix-layout">
@@ -1133,6 +1150,7 @@
   <script src="hero-pixel-workspace.js"></script>
   <script src="services-drafting-lab.js"></script>
   <script src="work-cartridge-deck.js"></script>
+  <script src="nav-console.js"></script>
 </body>
 
 </html>
