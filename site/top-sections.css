@@ -1389,3 +1389,60 @@ body {
     transform: none !important;
   }
 }
+
+
+/* 10. Full-Bleed Edge-to-Edge Layout & Locked Proportions on Wide/Zoomed-Out Viewports. */
+.section-pad,
+.hero,
+.tech-stack,
+.site-footer#contact .footer-main {
+  width: 100% !important;
+  max-width: none !important;
+  padding-inline: clamp(24px, 5vw, 96px) !important;
+  box-sizing: border-box;
+}
+@media (min-width: 900px) {
+  .section-pad,
+  .hero,
+  .tech-stack,
+  .site-footer#contact .footer-main {
+    padding-left: clamp(78px, 6vw, 112px) !important;
+    padding-right: clamp(28px, 5vw, 96px) !important;
+  }
+}
+
+.about-content,
+.tech-stack .capsule-layout,
+.contact-blueprint-stage {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* Lock Gashapon cabinet proportions on wide screens & add watermark breathing room */
+@media (min-width: 900px) {
+  .tech-stack .capsule-machine {
+    width: calc(100% - 100px) !important;
+    max-width: 680px !important;
+    justify-self: end !important;
+    margin-left: auto !important;
+    margin-right: 100px !important;
+  }
+  .about-upper {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 520px) !important;
+    gap: clamp(40px, 5vw, 96px) !important;
+  }
+}
+.tech-stack .capsule-filters {
+  margin-bottom: 50px !important;
+}
+.editorial-reveal {
+  padding-top: 24px !important;
+}
+.editorial-outline {
+  top: 10px !important;
+}
+
+/* Clean 2-line wrap on Contact heading at wide widths */
+.site-footer#contact .footer-headline {
+  max-width: 15ch;
+}
