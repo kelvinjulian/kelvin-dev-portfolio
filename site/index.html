@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 
 <head>
@@ -16,6 +16,7 @@
     href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="capsule.css">
 </head>
 
 <body>
@@ -415,16 +416,28 @@
       </div>
     </section>
     <section class="tech-stack section-pad" aria-labelledby="tools-heading" data-theme="dark">
-      <div class="tech-stack-heading"><div>
-        <p class="orbital-eyebrow">CORE STACK</p>
-        <h2 id="tools-heading" class="tech-stack-title">Tools chosen<br>for <em>durability.</em></h2>
-        <p class="tech-stack-copy">A growing toolkit for building useful web and mobile products.</p></div>
-        <aside class="tech-inspector" aria-label="Token inspector"><div class="tech-inspector-head"><span>● &nbsp; TOKEN INSPECTOR</span><span>LIVE / 01</span></div><div class="tech-inspector-body" aria-live="polite"><span class="tech-inspector-prompt">&gt; INSPECT STACK</span><strong data-inspector-name>Explore the stack.</strong><p data-inspector-detail>Hover, focus, or tap a token to see its details.</p></div></aside>
+      <div class="capsule-layout">
+        <div class="capsule-content">
+          <p class="orbital-eyebrow">CORE STACK <span> / 01—38</span></p>
+          <h2 id="tools-heading" class="tech-stack-title">Tools chosen<br>for <em>durability.</em></h2>
+          <p class="capsule-intro">Good things are built with good tools. Pick a category, then see what comes out.</p>
+          <div class="capsule-filters" aria-label="Filter technologies">
+            <button type="button" data-tech-filter="" aria-pressed="true">All</button><button type="button" data-tech-filter="frontend" aria-pressed="false">Frontend</button><button type="button" data-tech-filter="mobile" aria-pressed="false">Mobile</button><button type="button" data-tech-filter="backend" aria-pressed="false">Backend</button><button type="button" data-tech-filter="database" aria-pressed="false">Database</button><button type="button" data-tech-filter="tools" aria-pressed="false">Tools</button>
+          </div>
+          <button class="capsule-dispense" type="button" data-dispense><span class="capsule-button-icon" aria-hidden="true">↘</span><span>DISPENSE TECH<small>PRESS FOR A LITTLE SURPRISE</small></span><span aria-hidden="true">↗</span></button>
+          <div class="capsule-card" aria-live="polite" aria-atomic="true">
+            <div class="capsule-card-top"><span>✳ &nbsp; OPENED CAPSULE CARD</span><span>NO. <b data-card-number>01</b></span></div>
+            <div class="capsule-card-body"><div class="capsule-card-logo" data-card-logo></div><div><span class="capsule-card-category" data-card-category>FRONTEND</span><h3 data-card-name>TypeScript</h3><p data-card-note>Typed foundations for dependable interfaces.</p></div></div>
+            <div class="capsule-card-projects"><span>FOUND IN /</span> <strong data-card-projects>Loading projects…</strong></div>
+          </div>
+        </div>
+        <div class="capsule-machine" aria-label="Developer capsule dispenser">
+          <div class="capsule-machine-label"><span>THE DEVELOPER COLLECTION</span><span>● &nbsp; READY TO PLAY</span></div>
+          <div class="capsule-dome"><div class="capsule-field" data-capsule-field aria-label="Technology capsules: drag to stir or select one to open"></div><div class="capsule-glass" aria-hidden="true"></div><div class="capsule-dome-caption" aria-hidden="true">A LITTLE TOOL FOR BIG IDEAS <span>✳</span></div></div>
+          <div class="capsule-machine-base"><div class="capsule-base-copy"><span>CAPSULE LAB</span><strong>Pick your<br>possibility<span>®</span></strong><small>DESIGNED TO BUILD / 2026</small></div><button type="button" class="capsule-stir" data-stir aria-label="Stir capsules"><span>↻</span><small>STIR</small></button><div class="capsule-chute"><span>YOUR TECH AWAITS</span><div class="capsule-drop" data-capsule-drop aria-hidden="true"><i></i><b></b></div></div></div>
+          <div class="capsule-machine-foot"><span>● &nbsp; BUILT TO LAST</span><span>TURN IDEAS INTO THINGS &nbsp; ↗</span></div>
+        </div>
       </div>
-      <div class="tech-controls"><div class="tech-legend" aria-label="Filter technologies">
-        <button type="button" data-tech-filter="frontend" aria-pressed="false">Frontend</button><button type="button" data-tech-filter="mobile" aria-pressed="false">Mobile</button><button type="button" data-tech-filter="backend" aria-pressed="false">Backend</button><button type="button" data-tech-filter="database" aria-pressed="false">Database</button><button type="button" data-tech-filter="tools" aria-pressed="false">Tools</button>
-      </div><button type="button" class="tech-shake" data-tech-shake><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-3l-3 3M4 17h3l3-3M4 7h3l10 10h3M17 4l3 3-3 3M17 14l3 3-3 3"/></svg> Shake</button></div>
-      <div class="tech-field is-static" data-tech-field aria-label="Interactive technology badges"></div>
     </section>
 
   </main>

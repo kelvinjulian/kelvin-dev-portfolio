@@ -1,132 +1,111 @@
-﻿(() => {
+(() => {
   const section = document.querySelector('.tech-stack');
-  const field = section?.querySelector('[data-tech-field]');
-  if (!field) return;
+  const field = section?.querySelector('[data-capsule-field]');
+  if (!field || !window.TECH_DATA) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobile = matchMedia('(max-width: 760px)');
-  const filters = [...section.querySelectorAll('[data-tech-filter]')];
-  const shake = section.querySelector('[data-tech-shake]');
-  let items = [], activeFilter = '', physics = null, visible = false, attempted = false, groups = null, projects = [], inspectedItem = null;
-  const inspectorName = section.querySelector('[data-inspector-name]'), inspectorDetail = section.querySelector('[data-inspector-detail]');
-  const inspect = item => {
-    inspectedItem = item;
-    if (!item) { inspectorName.textContent = 'Explore the stack.'; inspectorDetail.textContent = 'Hover, focus, or tap a token to see its details.'; return; }
-    const name = item.dataset.techName, category = item.dataset.techCategory;
-    const project = projects.find(entry => entry.tags?.some(tag => tag.toLowerCase() === name.toLowerCase()));
-    inspectorName.textContent = name;
-    inspectorDetail.textContent = `${category.charAt(0).toUpperCase() + category.slice(1)} • ${project ? `Used in ${project.title}` : 'No project listed yet'}`;
-  };
-  fetch('data/projects.fallback.json').then(response => response.ok ? response.json() : null).then(data => { projects = data?.projects?.filter(project => project.is_published) || []; if(inspectedItem)inspect(inspectedItem); }).catch(() => {});
-  const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-  // Simple Icons slug, authentic brand color and collider shape.
   const brands = {
-    'HTML':['html5','E34F26','pill'],'CSS':['css','663399','pill'],'JavaScript':['javascript','F7DF1E','pill'],'TypeScript':['typescript','3178C6','pill'],'React':['react','61DAFB','pill'],'Next.js':['nextdotjs','FFFFFF','pill'],'Tailwind CSS':['tailwindcss','06B6D4','pill'],'Vite':['vite','BD34FE','hex'],
-    'Flutter':['flutter','02569B','pill'],'Dart':['dart','0175C2','pill'],'GetX':['','9B59B6','pill'],'React Native':['react','61DAFB','pill'],'Kotlin':['kotlin','7F52FF','pill'],'Android':['android','3DDC84','square'],'Swift':['swift','F05138','pill'],'Expo':['expo','FFFFFF','square'],
-    'Node.js':['nodedotjs','5FA04E','hex'],'Express':['express','FFFFFF','pill'],'Laravel':['laravel','FF2D20','pill'],'PHP':['php','777BB4','pill'],'Python':['python','3776AB','square'],'REST API':['','F59E0B','square'],'GraphQL':['graphql','E10098','hex'],'Firebase':['firebase','FFCA28','circle'],'Supabase':['supabase','3ECF8E','circle'],
-    'PostgreSQL':['postgresql','4169E1','circle'],'MySQL':['mysql','4479A1','circle'],'MongoDB':['mongodb','47A248','circle'],'SQLite':['sqlite','48A9DC','circle'],'Firestore':['firebase','FFCA28','circle'],'Prisma':['prisma','65C9D5','hex'],'SQL':['','E59B45','square'],
-    'Git':['git','F05032','circle'],'GitHub':['github','FFFFFF','circle'],'Docker':['docker','2496ED','circle'],'Linux':['linux','FCC624','hex'],'Vercel':['vercel','FFFFFF','square'],'Postman':['postman','FF6C37','square'],'Figma':['figma','F24E1E','circle'],'Playwright':['playwright','2EAD33','square']
+    HTML:['html5','e34f26'], CSS:['css','663399'], JavaScript:['javascript','e4bf2d'], TypeScript:['typescript','3178c6'], React:['react','61dafb'], 'Next.js':['nextdotjs','555555'], 'Tailwind CSS':['tailwindcss','06b6d4'], Vite:['vite','bd34fe'],
+    Flutter:['flutter','02569b'], Dart:['dart','0175c2'], GetX:['','9b59b6'], 'React Native':['react','61dafb'], Kotlin:['kotlin','7f52ff'], Android:['android','3ddc84'], Swift:['swift','f05138'], Expo:['expo','555555'],
+    'Node.js':['nodedotjs','5fa04e'], Express:['express','777777'], Laravel:['laravel','ff2d20'], PHP:['php','777bb4'], Python:['python','3776ab'], 'REST API':['','d99c45'], GraphQL:['graphql','e10098'], Firebase:['firebase','efb72b'], Supabase:['supabase','3ecf8e'],
+    PostgreSQL:['postgresql','4169e1'], MySQL:['mysql','4479a1'], MongoDB:['mongodb','47a248'], SQLite:['sqlite','48a9dc'], Firestore:['firebase','efb72b'], Prisma:['prisma','65a9b5'], SQL:['','e59b45'],
+    Git:['git','f05032'], GitHub:['github','666666'], Docker:['docker','2496ed'], Linux:['linux','d5b12b'], Vercel:['vercel','666666'], Postman:['postman','ff6c37'], Figma:['figma','f24e1e'], Playwright:['playwright','2ead33']
   };
-  const priority = ['React','TypeScript','Flutter','Python','PostgreSQL','Git','Node.js','Firebase','Docker','Laravel','Supabase','Figma','Tailwind CSS','GraphQL','Vite','JavaScript','Next.js','Linux'];
-  const render = data => {
-    const selected = Object.entries(data).flatMap(([category,names]) => names.map(name => ({category,name})));
-    selected.sort((a,b) => (priority.indexOf(a.name)<0?100:priority.indexOf(a.name)) - (priority.indexOf(b.name)<0?100:priority.indexOf(b.name)));
-    items = selected.slice(0,mobile.matches?18:36).map(({name,category}) => {
-      const [slug,color,shape] = brands[name] || ['', 'A8C6B2', 'pill'];
-      const tile = document.createElement('div'); tile.className = `tech-wordmark tech-token--${shape}`;
-      tile.dataset.techItem = ''; tile.dataset.techCategory = category; tile.dataset.techName = name; tile.dataset.shape = shape;
-      tile.style.setProperty('--brand', `#${color}`); tile.setAttribute('aria-label', `Inspect ${name}`); tile.setAttribute('role','button'); tile.tabIndex=0;
-      tile.addEventListener('pointerenter', event => { if(event.pointerType==='mouse') inspect(tile); });
-      tile.addEventListener('pointerleave', event => { if(event.pointerType==='mouse' && document.activeElement!==tile) inspect(null); });
-      tile.addEventListener('focus', () => inspect(tile)); tile.addEventListener('blur', () => inspect(null));
-      tile.addEventListener('click', () => inspect(tile)); tile.addEventListener('keydown', event => { if(event.key==='Enter'||event.key===' '){event.preventDefault();inspect(tile);} });
-      const logo = document.createElement('span'); logo.className = 'tech-token-logo'; logo.setAttribute('aria-hidden','true');
-      const fallback = document.createElement('span'); fallback.className = 'tech-token-fallback';
-      fallback.textContent = name.replace(/[^a-z0-9 ]/gi,'').split(' ').map(word=>word[0]).join('').slice(0,2).toUpperCase(); logo.append(fallback);
-      if(slug){const img=document.createElement('img');img.alt='';img.draggable=false;img.addEventListener('load',()=>logo.classList.add('has-logo'));img.addEventListener('error',()=>img.remove());img.src=`https://cdn.simpleicons.org/${slug}/${color}`;logo.append(img);}
-      const label=document.createElement('span');label.className='tech-token-label';label.textContent=name;tile.append(logo,label);
-      return tile;
-    });
-    field.replaceChildren(...items); applyFilter();
+  const notes = {frontend:'Building clear, resilient interfaces for the web.',mobile:'Creating approachable experiences for mobile screens.',backend:'Supporting dependable application logic and services.',database:'Keeping application data structured and accessible.',tools:'Helping the development workflow stay reliable.'};
+  const entries = Object.entries(window.TECH_DATA).flatMap(([category, names]) => names.map(name => ({category,name})));
+  const selected = entries.filter(entry => !['Expo','SQL'].includes(entry.name));
+  const filters = [...section.querySelectorAll('[data-tech-filter]')];
+  const drop = section.querySelector('[data-capsule-drop]');
+  let active = '', projects = [], current = entries.find(item => item.name === 'TypeScript') || entries[0], physics, visible = false;
+  const initials = name => name.replace(/[^a-z0-9 ]/gi,'').split(' ').map(word => word[0]).join('').slice(0,2).toUpperCase();
+  const logo = (item, container) => {
+    container.replaceChildren();
+    const fallback = document.createElement('span'); fallback.className = 'ball-fallback'; fallback.textContent = initials(item.name); container.append(fallback);
+    const [slug, color] = brands[item.name] || ['', '8bb79b'];
+    if (slug) { const img = document.createElement('img'); img.alt = ''; img.draggable = false; img.src = `https://cdn.simpleicons.org/${slug}/${color}`; img.onload = () => container.classList.add('has-logo'); img.onerror = () => img.remove(); container.append(img); }
   };
-  const applyFilter = () => {
-    filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.techFilter === activeFilter)));
-    items.forEach(item => { item.classList.toggle('is-dimmed', Boolean(activeFilter && item.dataset.techCategory !== activeFilter)); item.classList.toggle('is-selected', item.dataset.techCategory === activeFilter); });
+  const renderCard = item => {
+    current = item;
+    section.querySelector('[data-card-name]').textContent = item.name;
+    section.querySelector('[data-card-category]').textContent = item.category.toUpperCase();
+    section.querySelector('[data-card-note]').textContent = item.name === 'TypeScript' ? 'Typed foundations for dependable interfaces.' : notes[item.category];
+    section.querySelector('[data-card-number]').textContent = String(entries.indexOf(item) + 1).padStart(2,'0');
+    const matches = projects.filter(project => project.tags?.some(tag => tag.toLowerCase() === item.name.toLowerCase()));
+    section.querySelector('[data-card-projects]').textContent = matches.length ? matches.map(project => project.title).join(' / ') : 'No published project listed yet';
+    const target = section.querySelector('[data-card-logo]'); target.classList.remove('has-logo'); logo(item, target);
   };
-  filters.forEach(button => button.addEventListener('click', () => { activeFilter = activeFilter === button.dataset.techFilter ? '' : button.dataset.techFilter; applyFilter(); }));
-  shake.addEventListener('click', () => physics?.burst());
+  const balls = selected.map(item => {
+    const ball = document.createElement('button'); ball.type = 'button'; ball.className = 'capsule-ball'; ball.dataset.category = item.category; ball.setAttribute('aria-label', `Open ${item.name} capsule`); ball.style.setProperty('--ball-color', `#${(brands[item.name] || ['', '8bb79b'])[1]}`); logo(item, ball); field.append(ball); return {item,ball};
+  });
+  renderCard(current);
+  fetch('data/projects.fallback.json').then(response => response.ok ? response.json() : null).then(data => { projects = data?.projects?.filter(project => project.is_published) || []; renderCard(current); }).catch(() => {});
+  const dispense = item => {
+    if (!item) return;
+    drop.style.setProperty('--drop-color', `#${(brands[item.name] || ['', '8bb79b'])[1]}`);
+    drop.classList.remove('is-dropping'); void drop.offsetWidth; if (!reduced) drop.classList.add('is-dropping');
+    renderCard(item);
+};
+  filters.forEach(button => button.addEventListener('click', () => { active = button.dataset.techFilter; filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button))); balls.forEach(({item,ball}) => ball.classList.toggle('is-dimmed', Boolean(active && item.category !== active))); }));
+  section.querySelector('[data-dispense]').addEventListener('click', () => { const pool = balls.filter(({item}) => !active || item.category === active); dispense(pool[Math.floor(Math.random() * pool.length)]?.item); });
+  balls.forEach(({item,ball}) => ball.addEventListener('click', () => { if (!ball.dataset.dragged) dispense(item); delete ball.dataset.dragged; }));
+  section.querySelector('[data-stir]').addEventListener('click', () => physics?.stir());
+  const layoutStatic = () => {
+    const width = field.clientWidth, height = field.clientHeight, size = Math.min(62, Math.max(35, (width - 24) / 7));
+    field.style.setProperty('--ball-size', `${size}px`);
+    const cols = Math.max(4, Math.floor((width - 20) / size));
+    balls.forEach(({ball}, index) => { const row = Math.floor(index / cols), col = index % cols; ball.style.transform = `translate3d(${(width - cols * size) / 2 + col * size}px,${height - size * (row + 1) - 8}px,0)`; });
+  };
+  layoutStatic();
   const initPhysics = () => {
-    if (!window.Matter || reduced || !items.length || physics) return;
-    const { Engine, Bodies, Body, Composite } = window.Matter;
-    const engine = Engine.create(); engine.gravity.x = 0; engine.gravity.y = 0;
-    let width = field.clientWidth, height = field.clientHeight, walls = [], raf = 0, last = 0;
-    const pointer = {active:false,x:0,y:0}, bodies = [];
-    const sizes = items.map(item => ({w:item.offsetWidth,h:item.offsetHeight}));
-    field.classList.replace('is-static','is-physics');
-    const bounds=()=>{
-      width=field.clientWidth;height=field.clientHeight;walls.forEach(w=>Composite.remove(engine.world,w));
-      walls=[Bodies.rectangle(width/2,-30,width+120,60,{isStatic:true}),Bodies.rectangle(width/2,height+30,width+120,60,{isStatic:true}),Bodies.rectangle(-30,height/2,60,height+120,{isStatic:true}),Bodies.rectangle(width+30,height/2,60,height+120,{isStatic:true})];Composite.add(engine.world,walls);
+    if (!window.Matter || reduced || physics) return;
+    const {Engine, Bodies, Body, Composite} = window.Matter;
+    const engine = Engine.create(); engine.gravity.y = .7;
+    let width, height, radius, walls = [], raf = 0, last = 0;
+    const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+    const bounds = () => {
+      width = field.clientWidth; height = field.clientHeight; radius = Math.min(62, Math.max(35, (width - 24) / 7)) / 2;
+      field.style.setProperty('--ball-size', `${radius * 2}px`);
+      walls.forEach(wall => Composite.remove(engine.world,wall));
+      const wall = (x,y,w,h,angle=0) => Bodies.rectangle(x,y,w,h,{isStatic:true,angle,restitution:.9});
+      walls = [wall(width/2,height+20,width+80,40),wall(-20,height/2,40,height+80),wall(width+20,height/2,40,height+80),wall(width/2,-20,width,40),wall(27,32,40,145,Math.PI/4),wall(width-27,32,40,145,-Math.PI/4)];
+      Composite.add(engine.world,walls);
+      balls.forEach(({body}) => { if (body) { Body.scale(body,radius/body.circleRadius,radius/body.circleRadius); Body.setPosition(body,{x:clamp(body.position.x,radius,width-radius),y:clamp(body.position.y,radius,height-radius)}); } });
     };
     bounds();
-    const cols=mobile.matches?3:Math.max(3,Math.floor(width/170)), rows=Math.ceil(items.length/cols);
-    items.forEach((item,index)=>{
-      const {w,h}=sizes[index], shape=item.dataset.shape;
-      const radius=Math.hypot(w,h)/2+4;
-      const x=clamp((index%cols+.5)*width/cols,radius,width-radius), y=clamp((Math.floor(index/cols)+.5)*height/rows,radius,height-radius);
-      const options={restitution:.88,friction:.02,frictionAir:.002,chamfer:{radius:shape==='pill'?h/2:13}};
-      const body=shape==='circle'?Bodies.circle(x,y,w/2,{restitution:.88,friction:.02,frictionAir:.002}):shape==='hex'?Bodies.polygon(x,y,6,w/2,{restitution:.88,friction:.02,frictionAir:.002}):Bodies.rectangle(x,y,w,h,options);
-      bodies.push(body);Composite.add(engine.world,body);Body.setVelocity(body,{x:Math.sin(index*2.4)*.7,y:Math.cos(index*1.7)*.7});
-      item.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();item.setPointerCapture(event.pointerId);item.dataset.dragging='true';item._drag={id:event.pointerId,x:event.clientX,y:event.clientY,t:performance.now(),vx:0,vy:0};Body.setAngularVelocity(body,0);});
-      item.addEventListener('pointermove',event=>{
-        const drag=item._drag;if(!drag||drag.id!==event.pointerId)return;
-        const now=performance.now(),dt=Math.max(1,now-drag.t),rect=field.getBoundingClientRect();
-        drag.vx=clamp((event.clientX-drag.x)/dt*16,-12,12);drag.vy=clamp((event.clientY-drag.y)/dt*16,-12,12);drag.x=event.clientX;drag.y=event.clientY;drag.t=now;
-        const radius=Math.hypot(w,h)/2;Body.setPosition(body,{x:clamp(event.clientX-rect.left,radius,width-radius),y:clamp(event.clientY-rect.top,radius,height-radius)});Body.setVelocity(body,{x:0,y:0});
-      });
-      const finish=event=>{const drag=item._drag;if(!drag||drag.id!==event.pointerId)return;Body.setVelocity(body,{x:drag.vx,y:drag.vy});Body.setAngularVelocity(body,drag.vx*.01);item._drag=null;delete item.dataset.dragging;};
-      item.addEventListener('pointerup',finish);item.addEventListener('pointercancel',finish);item.addEventListener('lostpointercapture',finish);
+    balls.forEach((entry,index) => {
+      const cols = Math.max(4,Math.floor((width-20)/(radius*2)));
+      const body = Bodies.circle(radius + 10 + index%cols * radius*2, height - radius - 8 - Math.floor(index/cols)*radius*2, radius, {restitution:.85,friction:.03,frictionAir:.008});
+      entry.body = body; Composite.add(engine.world,body);
     });
-    const move=event=>{if(event.pointerType!=='mouse')return;const r=field.getBoundingClientRect();pointer.x=event.clientX-r.left;pointer.y=event.clientY-r.top;pointer.active=true;};
-    const leave=()=>{pointer.active=false};field.addEventListener('pointermove',move,{passive:true});field.addEventListener('pointerleave',leave);
-    const burst=()=>bodies.forEach(body=>{const angle=Math.random()*Math.PI*2,speed=4+Math.random()*5;Body.setVelocity(body,{x:Math.cos(angle)*speed,y:Math.sin(angle)*speed});Body.setAngularVelocity(body,(Math.random()-.5)*.08);});
-    const frame=now=>{
-      if(!visible||document.hidden){raf=0;return;}
-      const dt=Math.min(24,now-last||16.67);last=now;
-      const selected=activeFilter ? items.filter(item=>item.dataset.techCategory===activeFilter) : [];
-      bodies.forEach((body,index)=>{
-        if(items[index]._drag)return;
-        const dx=body.position.x-pointer.x,dy=body.position.y-pointer.y,d=Math.hypot(dx,dy);
-        if(pointer.active&&d<125&&d>1)Body.applyForce(body,body.position,{x:dx/d*.00012,y:dy/d*.00012});
-        let tx=width/2,ty=height/2,strength=.000000015;
-        if(selected.includes(items[index])){const n=selected.indexOf(items[index]),angle=n*Math.PI*2/selected.length,radius=Math.min(width,height)*.25;tx+=Math.cos(angle)*radius;ty+=Math.sin(angle)*radius;strength=.0000003;}
-        Body.applyForce(body,body.position,{x:(tx-body.position.x)*strength*body.mass,y:(ty-body.position.y)*strength*body.mass});
-      });
-      Engine.update(engine,dt);
-      bodies.forEach((body,index)=>{
-        const {w,h}=sizes[index],hw=(Math.abs(Math.cos(body.angle))*w+Math.abs(Math.sin(body.angle))*h)/2,hh=(Math.abs(Math.sin(body.angle))*w+Math.abs(Math.cos(body.angle))*h)/2;
-        const x=clamp(body.position.x,hw+2,width-hw-2),y=clamp(body.position.y,hh+2,height-hh-2);
-        const hitX=x!==body.position.x,hitY=y!==body.position.y;
-        if(hitX||hitY){const v={...body.velocity};Body.setPosition(body,{x,y});Body.setVelocity(body,{x:hitX?-v.x*.85:v.x,y:hitY?-v.y*.85:v.y});}
-        items[index].style.transform=`translate3d(${x-w/2}px,${y-h/2}px,0) rotate(${body.angle}rad)`;
+    let pointer = null;
+    field.addEventListener('pointerdown', event => { if (event.button !== 0) return; pointer = {id:event.pointerId,x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,target:event.target}; field.setPointerCapture(event.pointerId); });
+    field.addEventListener('pointermove', event => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      const rect = field.getBoundingClientRect(), x = event.clientX-rect.left, y = event.clientY-rect.top;
+      const dx = event.clientX-pointer.x, dy = event.clientY-pointer.y;
+      if (Math.hypot(event.clientX-pointer.startX,event.clientY-pointer.startY)>5) { const target = pointer.target.closest('.capsule-ball'); if(target) target.dataset.dragged = 'true'; }
+      balls.forEach(({body}) => { const distance = Math.hypot(body.position.x-x,body.position.y-y); if(distance < radius*2.5) Body.setVelocity(body,{x:clamp(body.velocity.x+dx*.4,-12,12),y:clamp(body.velocity.y+dy*.4,-12,12)}); });
+      pointer.x=event.clientX; pointer.y=event.clientY;
+    });
+    const finish = event => { if(pointer?.id === event.pointerId) { const target=pointer.target.closest('.capsule-ball'); const dragged=target?.dataset.dragged; if(target && dragged) setTimeout(()=>delete target.dataset.dragged,0); pointer=null; } };
+    field.addEventListener('pointerup',finish); field.addEventListener('pointercancel',finish);
+    const frame = now => {
+      if (!visible || document.hidden) { raf=0; return; }
+      Engine.update(engine,Math.min(24,now-last || 16.67)); last=now;
+      balls.forEach(({ball,body}) => {
+        let x=clamp(body.position.x,radius,width-radius), y=clamp(body.position.y,radius,height-radius);
+        // Project centres back inside the rounded upper corners as a final escape guard.
+        const corner = Math.min(130,width/2), cx=x<corner?corner:x>width-corner?width-corner:x;
+        if(y<corner && cx!==x){const dx=x-cx,dy=y-corner,dist=Math.hypot(dx,dy),limit=corner-radius;if(dist>limit){x=cx+dx/dist*limit;y=corner+dy/dist*limit;}}
+        if(x!==body.position.x || y!==body.position.y){Body.setPosition(body,{x,y});Body.setVelocity(body,{x:body.velocity.x*.5,y:Math.abs(body.velocity.y)*.5});}
+        ball.style.transform=`translate3d(${x-radius}px,${y-radius}px,0)`;
       });
       raf=requestAnimationFrame(frame);
     };
-    const start=()=>{if(visible&&!document.hidden&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}};
-    const resize=new ResizeObserver(bounds);resize.observe(field);document.addEventListener('visibilitychange',start);
-    physics={burst,start,destroy:()=>{cancelAnimationFrame(raf);raf=0;resize.disconnect();document.removeEventListener('visibilitychange',start);field.removeEventListener('pointermove',move);field.removeEventListener('pointerleave',leave);field.classList.replace('is-physics','is-static');}};
-    start();
+    const start = () => {if(visible && !document.hidden && !raf){last=performance.now();raf=requestAnimationFrame(frame);}};
+    physics = {start,stir:()=>balls.forEach(({body}) => {Body.setVelocity(body,{x:(Math.random()-.5)*12,y:-6-Math.random()*8});Body.setAngularVelocity(body,(Math.random()-.5)*.1);})};
+    new ResizeObserver(bounds).observe(field); document.addEventListener('visibilitychange',start); start();
   };
-  const loadMatter = () => {
-    if(attempted||reduced)return;attempted=true;
-    const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js';script.async=true;
-    script.onload=initPhysics;script.onerror=()=>{field.classList.add('is-static')};document.head.append(script);
-  };
-  const observer=new IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting);if(visible){loadMatter();physics?.start()}},{rootMargin:'240px'});observer.observe(field);
-  if (window.TECH_DATA && typeof window.TECH_DATA === 'object') {
-    groups = window.TECH_DATA;
-    render(groups);
-    if (attempted && window.Matter) initPhysics();
-  } else {
-    field.textContent = 'Technology list is temporarily unavailable.';
-  }
-  mobile.addEventListener('change',()=>{if(!groups)return;physics?.destroy();physics=null;render(groups);if(window.Matter&&!reduced)initPhysics()});
+  new ResizeObserver(() => { if (!physics) layoutStatic(); }).observe(field);
+  const observer = new IntersectionObserver(entries => { visible=entries.some(entry=>entry.isIntersecting); if(visible){ if(!reduced && !window.Matter && !field.dataset.loading){field.dataset.loading='true';const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js';script.onload=initPhysics;document.head.append(script);} else if(window.Matter) initPhysics(); physics?.start(); } },{rootMargin:'240px'});
+  observer.observe(field);
 })();
