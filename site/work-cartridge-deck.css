@@ -555,6 +555,37 @@
   }
 }
 
+/* Mobile (<= 768px / 375px–430px): Edge-to-edge swipe carousel with visible left/right card peek */
+@media (max-width: 768px) {
+  #work.work-cartridge-deck .project-list.deck-arc {
+    width: 100vw !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: calc(50% - 50vw) !important;
+    padding: 16px 12vw 22px !important;
+    gap: 10px;
+    scroll-padding-inline: 12vw;
+  }
+  #work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge {
+    flex: 0 0 76vw !important;
+    max-width: 330px !important;
+    height: 256px !important;
+    transform: scale(0.91) !important;
+    opacity: 0.76 !important;
+    filter: brightness(0.76) saturate(0.9);
+  }
+  #work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge[data-flank="prev"] {
+    transform: translateX(8px) scale(0.91) !important;
+  }
+  #work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge[data-flank="next"] {
+    transform: translateX(-8px) scale(0.91) !important;
+  }
+  #work.work-cartridge-deck .project-list.deck-arc > .project.deck-cartridge.is-center {
+    transform: translateX(0) scale(1) !important;
+    opacity: 1 !important;
+    filter: brightness(1) saturate(1.04);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .work-cartridge-deck .project-list.deck-arc {
     transform: none !important;

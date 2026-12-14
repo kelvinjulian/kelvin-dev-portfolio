@@ -354,7 +354,7 @@
       return;
     }
 
-    let ctm = null, chuteLen = 0, svgOffX = 0, svgOffY = 0, entryPt = { x: 0, y: 0 }, exitPt = { x: 0, y: 0 }, endX = 0, endY = 0, chuteSplit = 0.25;
+    let ctm = null, chuteLen = 0, svgOffX = 0, svgOffY = 0, entryPt = { x: 0, y: 0 }, exitPt = { x: 0, y: 0 }, endX = 0, endY = 0, chuteSplit = 0.25, downwardMobileTrack = false;
     const toLocal = (svgPt) => ({
       x: svgPt.x * ctm.a + svgPt.y * ctm.c + svgOffX,
       y: svgPt.x * ctm.b + svgPt.y * ctm.d + svgOffY,
@@ -382,11 +382,20 @@
       svgOffY = ctm ? ctm.f - secRect.top : 0;
       entryPt = ctm
         ? toLocal(centerline.getPointAtLength(0))
-        : { x: chuteRect.left - secRect.left + chuteRect.width * 0.5, y: chuteRect.bottom - secRect.top - 18 };
+        : { x: chuteRect.left - secRect.left + chuteRect.width * 0.5, y: chuteRect.top - secRect.top + chuteRect.height * 0.55 };
       exitPt = ctm
         ? toLocal(centerline.getPointAtLength(chuteLen))
-        : { x: entryPt.x, y: entryPt.y + 42 };
-      const chuteScreenLen = ctm ? chuteLen * Math.hypot(ctm.a, ctm.b) : 42;
+        : { x: entryPt.x, y: chuteRect.bottom - secRect.top + 14 };
+
+      // On mobile stacked layouts where the collector tray sits above the machine,
+      // keep the capsule rolling strictly downward along the exit ramp instead of flying upward.
+      downwardMobileTrack = !ctm && endY < exitPt.y;
+      if (downwardMobileTrack) {
+        endX = Math.max(24, entryPt.x - Math.min(96, secRect.width * 0.24));
+        endY = exitPt.y + 52;
+      }
+
+      const chuteScreenLen = ctm ? chuteLen * Math.hypot(ctm.a, ctm.b) : Math.max(24, exitPt.y - entryPt.y);
       const floorDist = Math.hypot(endX - exitPt.x, endY - exitPt.y);
       const totalDistance = Math.max(1, chuteScreenLen + floorDist);
       chuteSplit = chuteScreenLen / totalDistance;
@@ -416,7 +425,7 @@
       return 0.7965 + 0.2035 * (1 - Math.pow(1 - u, 2.12));
     };
 
-    const totalMs = 1950;
+    const totalMs = !ctm ? 1250 : 1950;
     const t0 = performance.now();
     let settled = false;
 
@@ -433,14 +442,21 @@
         } else if (!ctm && s <= chuteSplit) {
           const u = s / Math.max(0.001, chuteSplit);
           x = entryPt.x;
-          y = entryPt.y + (exitPt.y - entryPt.y) * u;
+          y = entryPt.y + (exitPt.y - entryPt.y) * (u * u);
         } else {
           const u = (s - chuteSplit) / Math.max(0.001, 1 - chuteSplit);
           x = exitPt.x + (endX - exitPt.x) * u;
-          y = exitPt.y + (endY - exitPt.y) * u;
+          y = downwardMobileTrack
+            ? exitPt.y + (endY - exitPt.y) * (1 - Math.pow(1 - u, 1.85))
+            : exitPt.y + (endY - exitPt.y) * u;
         }
-        const angleDeg = ((x - entryPt.x) / 24) * (180 / Math.PI);
+        const angleDeg = downwardMobileTrack
+          ? (-Math.hypot(x - entryPt.x, y - entryPt.y) / 22) * (180 / Math.PI)
+          : ((x - entryPt.x) / 24) * (180 / Math.PI);
         roller.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg)`;
+        if (downwardMobileTrack) {
+          roller.style.opacity = raw > 0.8 ? String(Math.max(0, (1 - raw) / 0.2)) : "1";
+        }
         if (badge) {
           badge.style.setProperty("--badge-counter-rot", `${(-angleDeg).toFixed(1)}deg`);
         }
@@ -643,7 +659,8 @@
   const layoutStatic = () => {
     const width = field.clientWidth,
       height = field.clientHeight,
-      size = Math.min(76, Math.max(38, (width - 24) / 6));
+      minBall = window.innerWidth <= 768 ? 30 : 38,
+      size = Math.min(76, Math.max(minBall, (width - 20) / (window.innerWidth <= 768 ? 7 : 6)));
     field.style.setProperty("--ball-size", `${size}px`);
     const cols = Math.max(4, Math.floor((width - 20) / size));
     balls.forEach(({ ball }, index) => {
@@ -668,7 +685,8 @@
     const bounds = () => {
       width = field.clientWidth;
       height = field.clientHeight;
-      radius = Math.min(76, Math.max(38, (width - 24) / 6)) / 2;
+      const minBall = window.innerWidth <= 768 ? 30 : 38;
+      radius = Math.min(76, Math.max(minBall, (width - 20) / (window.innerWidth <= 768 ? 7 : 6))) / 2;
       field.style.setProperty("--ball-size", `${radius * 2}px`);
       walls.forEach((wall) => Composite.remove(engine.world, wall));
       const wall = (x, y, w, h, angle = 0) =>

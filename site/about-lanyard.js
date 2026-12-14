@@ -39,6 +39,7 @@
   };
   card.addEventListener('click', event => {
     if (suppressClick && event.detail !== 0) { suppressClick = false; return; }
+    if (entranceActive) { entranceActive = false; entranceDone = true; entranceFlip = 0; entranceFlipVel = 0; }
     toggleFlip();
   });
   flipHint?.addEventListener('click', () => toggleFlip());
@@ -195,14 +196,14 @@
     if (!drag) { targetX = 0; targetY = 0; schedule(); }
   });
   card.addEventListener('pointerdown', event => {
-    if(reduced.matches || event.button!==0)return;
+    if(reduced.matches || event.button!==0 || window.innerWidth<=768)return;
     if (entranceActive) { entranceActive = false; entranceDone = true; entranceFlip = 0; entranceFlipVel = 0; }
     suppressClick=false;
     drag={id:event.pointerId,startX:event.clientX,startY:event.clientY,originX:x,originY:y,lastX:event.clientX,lastY:event.clientY,time:performance.now(),moved:false};
     vx=vy=0;about.classList.add('is-lanyard-dragging');card.setPointerCapture(event.pointerId);
   });
   card.addEventListener('pointermove',event=>{
-    if(reduced.matches)return;
+    if(reduced.matches || window.innerWidth<=768)return;
     const rect=card.getBoundingClientRect(), px=clamp((event.clientX-rect.left)/rect.width,0,1),py=clamp((event.clientY-rect.top)/rect.height,0,1);
     if(event.pointerType==='mouse'||drag){targetY=(px-.5)*16;targetX=(.5-py)*12;card.style.setProperty('--light-x',`${px*100}%`);card.style.setProperty('--light-y',`${py*100}%`);}
     if(drag && event.pointerId===drag.id){
