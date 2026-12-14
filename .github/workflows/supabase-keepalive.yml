@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  ping-supabase:
+  ping-project:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,23 +21,52 @@ jobs:
           SECRET_URL: ${{ secrets.SUPABASE_URL }}
           SECRET_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          set -euo pipefail
+          node - <<'EOF'
+          const fs = require('node:fs');
 
-          URL="${SECRET_URL:-$(sed -nE 's/.*window\.SUPABASE_URL[[:space:]]*=[[:space:]]*["'\'']([^"'\'']+)["'\''].*/\1/p' site/config.js | head -n 1)}"
-          KEY="${SECRET_KEY:-$(sed -nE 's/.*window\.SUPABASE_ANON_KEY[[:space:]]*=[[:space:]]*["'\'']([^"'\'']+)["'\''].*/\1/p' site/config.js | head -n 1)}"
+          const configText = fs.readFileSync('site/config.js', 'utf8');
+          const matchConfig = (key) => {
+            const match = configText.match(new RegExp(`window\\.${key}\\s*=\\s*["']([^"']+)["']`));
+            return match ? match[1].trim() : '';
+          };
 
-          URL="${URL%/}"
+          const url = (process.env.SECRET_URL || matchConfig('SUPABASE_URL')).replace(/\/+$/, '');
+          const apiKey = (process.env.SECRET_KEY || matchConfig('SUPABASE_ANON_KEY')).trim();
 
-          if [[ -z "${URL}" || -z "${KEY}" ]]; then
-            echo "Error: Missing SUPABASE_URL or SUPABASE_ANON_KEY (checked GitHub Secrets and site/config.js)." >&2
-            exit 1
-          fi
+          if (!url || !apiKey) {
+            console.error('Error: Missing SUPABASE_URL or SUPABASE_ANON_KEY (checked GitHub Secrets and site/config.js).');
+            process.exit(1);
+          }
 
-          echo "Pinging ${URL}/rest/v1/settings?select=id&limit=1 ..."
-          response=$(curl --fail --silent --show-error \
-            --max-time 20 \
-            -H "apikey: ${KEY}" \
-            -H "Accept: application/json" \
-            "${URL}/rest/v1/settings?select=id&limit=1")
+          const endpoint = `${url}/rest/v1/settings?select=*&limit=1`;
+          const headers = {
+            apikey: apiKey,
+            Accept: 'application/json',
+          };
 
-          echo "Supabase keep-alive succeeded. Response: ${response}"
+          // Only attach Bearer header for legacy JWT anon keys (eyJ...);
+          // newer sb_publishable_ keys fail PostgREST JWT Bearer validation.
+          if (apiKey.startsWith('eyJ')) {
+            headers.Authorization = `Bearer ${apiKey}`;
+          }
+
+          (async () => {
+            const res = await fetch(endpoint, {
+              method: 'GET',
+              headers,
+              signal: AbortSignal.timeout(20000),
+            });
+            const body = await res.text();
+
+            if (!res.ok) {
+              console.error(`Supabase keep-alive failed with HTTP ${res.status} ${res.statusText}`);
+              if (body) console.error(`Response body: ${body.slice(0, 500)}`);
+              process.exit(1);
+            }
+
+            console.log(`Supabase keep-alive succeeded (HTTP ${res.status}) -> ${endpoint}`);
+          })().catch((err) => {
+            console.error(`Supabase keep-alive request error: ${err.message}`);
+            process.exit(1);
+          });
+          EOF
