@@ -1,31 +1,43 @@
-name: Supabase Free project keep-alive
+name: Supabase Keep-Alive
 
 on:
   schedule:
-    - cron: '17 6 * * *'
+    # Runs every 3 days at 02:00 UTC to prevent free-tier inactivity pausing
+    - cron: '0 2 */3 * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  ping-project:
+  ping-supabase:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
     steps:
-      - name: Check Supabase secrets
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ping Supabase REST API (read-only)
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SECRET_URL: ${{ secrets.SUPABASE_URL }}
+          SECRET_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          test -n "$SUPABASE_URL" || { echo "Missing SUPABASE_URL repository secret"; exit 1; }
-          test -n "$SUPABASE_ANON_KEY" || { echo "Missing SUPABASE_ANON_KEY repository secret"; exit 1; }
-      - name: Query the public projects endpoint
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-        run: |
-          curl --fail --silent --show-error \
-            --header "apikey: $SUPABASE_ANON_KEY" \
-            --header "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            "$SUPABASE_URL/rest/v1/projects?select=id&limit=1"
+          set -euo pipefail
+
+          URL="${SECRET_URL:-$(sed -nE 's/.*window\.SUPABASE_URL[[:space:]]*=[[:space:]]*["'\'']([^"'\'']+)["'\''].*/\1/p' site/config.js | head -n 1)}"
+          KEY="${SECRET_KEY:-$(sed -nE 's/.*window\.SUPABASE_ANON_KEY[[:space:]]*=[[:space:]]*["'\'']([^"'\'']+)["'\''].*/\1/p' site/config.js | head -n 1)}"
+
+          URL="${URL%/}"
+
+          if [[ -z "${URL}" || -z "${KEY}" ]]; then
+            echo "Error: Missing SUPABASE_URL or SUPABASE_ANON_KEY (checked GitHub Secrets and site/config.js)." >&2
+            exit 1
+          fi
+
+          echo "Pinging ${URL}/rest/v1/settings?select=id&limit=1 ..."
+          response=$(curl --fail --silent --show-error \
+            --max-time 20 \
+            -H "apikey: ${KEY}" \
+            -H "Accept: application/json" \
+            "${URL}/rest/v1/settings?select=id&limit=1")
+
+          echo "Supabase keep-alive succeeded. Response: ${response}"
