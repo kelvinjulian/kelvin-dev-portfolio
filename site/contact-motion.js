@@ -21,41 +21,75 @@
       spark.style.setProperty('--spark-color', i % 2 ? '#5fd49a' : '#f4b63f'); button.append(spark); setTimeout(() => spark.remove(), 650);
     }
   });
-  const copyRow = footer.querySelector('[data-copy-email-row]');
-  const copyScrambleEl = footer.querySelector('[data-copy-scramble]');
-  let scrambleTimer = 0, resetScrambleTimer = 0;
-  const scrambleTo = (el, targetText) => {
-    if (!el) return;
-    clearInterval(scrambleTimer);
-    if (reduced) { el.textContent = targetText; return; }
-    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789✓';
-    let step = 0;
-    const total = 10;
-    scrambleTimer = setInterval(() => {
-      step++;
-      if (step >= total) { clearInterval(scrambleTimer); el.textContent = targetText; return; }
-      const reveal = Math.floor((step / total) * targetText.length);
-      el.textContent = targetText.slice(0, reveal) + Array.from({ length: targetText.length - reveal }, () => glyphs[Math.floor(Math.random() * glyphs.length)]).join('');
-    }, 28);
-  };
-  copyRow?.addEventListener('click', async () => {
-    const email = window.CONFIG?.email || '';
-    const original = 'CLICK TO COPY';
-    clearTimeout(resetScrambleTimer);
-    if (!email) {
-      scrambleTo(copyScrambleEl, 'SET IN CMS');
-      resetScrambleTimer = setTimeout(() => scrambleTo(copyScrambleEl, original), 2200);
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(email);
-      scrambleTo(copyScrambleEl, 'COPIED ✓');
-      copyRow.dispatchEvent(new CustomEvent('contact-feedback', { bubbles: true, detail: { state: 'COPIED ✓', button: copyRow } }));
-      resetScrambleTimer = setTimeout(() => scrambleTo(copyScrambleEl, original), 2000);
-    } catch {
-      scrambleTo(copyScrambleEl, email);
-      resetScrambleTimer = setTimeout(() => scrambleTo(copyScrambleEl, original), 2200);
-    }
+  const copyButtons = [...footer.querySelectorAll('[data-copy-contact], [data-copy-email-row]')];
+  const seenCopyButtons = new Set();
+  copyButtons.forEach((btn) => {
+    if (seenCopyButtons.has(btn)) return;
+    seenCopyButtons.add(btn);
+    const scrambleEl = btn.querySelector('[data-copy-scramble]') || btn;
+    let scrambleTimer = 0, resetTimer = 0;
+
+    const scrambleTo = (targetText) => {
+      clearInterval(scrambleTimer);
+      if (reduced) { scrambleEl.textContent = targetText; return; }
+      const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789✓';
+      let step = 0;
+      const total = 10;
+      scrambleTimer = setInterval(() => {
+        step++;
+        if (step >= total) { clearInterval(scrambleTimer); scrambleEl.textContent = targetText; return; }
+        const reveal = Math.floor((step / total) * targetText.length);
+        scrambleEl.textContent = targetText.slice(0, reveal) + Array.from({ length: targetText.length - reveal }, () => glyphs[Math.floor(Math.random() * glyphs.length)]).join('');
+      }, 28);
+    };
+
+    const resolveCopyValue = () => {
+      if (btn.dataset.copyValue) return btn.dataset.copyValue.trim();
+      const kind = btn.dataset.copyContact;
+      if (kind === 'email' && window.CONFIG?.email) return window.CONFIG.email;
+      if (kind === 'whatsapp' && window.CONFIG?.whatsappNumber) return `+${window.CONFIG.whatsappNumber}`;
+      const row = btn.closest('.contact-index-row');
+      return row?.querySelector('.contact-index-main strong')?.textContent?.trim() || '';
+    };
+
+    btn.addEventListener('click', async () => {
+      const value = resolveCopyValue();
+      const original = 'COPY';
+      clearTimeout(resetTimer);
+      if (!value) {
+        scrambleTo('SET IN CMS');
+        resetTimer = setTimeout(() => scrambleTo(original), 2200);
+        return;
+      }
+      const markCopied = () => {
+        btn.classList.add('is-copied');
+        scrambleTo('COPIED ✓');
+        btn.dispatchEvent(new CustomEvent('contact-feedback', { bubbles: true, detail: { state: 'COPIED ✓', button: btn } }));
+        resetTimer = setTimeout(() => {
+          btn.classList.remove('is-copied');
+          scrambleTo(original);
+        }, 2000);
+      };
+      try {
+        await navigator.clipboard.writeText(value);
+        markCopied();
+      } catch {
+        try {
+          const helper = document.createElement('textarea');
+          helper.value = value;
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          document.body.append(helper);
+          helper.select();
+          document.execCommand('copy');
+          helper.remove();
+          markCopied();
+        } catch {
+          scrambleTo(value);
+          resetTimer = setTimeout(() => scrambleTo(original), 2200);
+        }
+      }
+    });
   });
   if (!matchMedia('(pointer:fine)').matches || reduced) return;
   const radar = footer.querySelector('.contact-radar'), letters = [...footer.querySelectorAll('.footer-echo>span')];

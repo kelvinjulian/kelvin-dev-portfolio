@@ -344,6 +344,14 @@ section{background:transparent!important;border-block:0}
 .contact-index{display:flex;flex-direction:column;width:100%;border-top:1px solid #ffffff26}
 .contact-index-row{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-areas:"kicker arrow" "main arrow";align-items:center;gap:6px 16px;width:100%;padding:18px 4px;border:0;border-bottom:1px solid #ffffff26;background:transparent;color:#f9f7f4;text-align:left;text-decoration:none;cursor:pointer;transition:transform .24s cubic-bezier(.2,.7,.2,1),border-color .24s ease}
 .contact-index-row--static{grid-template-columns:1fr;grid-template-areas:"kicker" "main";cursor:default}
+.contact-index-row--action,.contact-index-row--email{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:default}
+.contact-index-row--action[hidden]{display:none}
+.contact-direct-link,.contact-email-direct{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px;color:inherit;text-decoration:none;cursor:pointer}
+.contact-direct-link .contact-index-main strong,.contact-email-direct .contact-index-main strong{word-break:break-word;transition:color .2s ease}
+.contact-direct-link:hover .contact-index-main strong,.contact-direct-link:focus-visible .contact-index-main strong,.contact-email-direct:hover .contact-index-main strong,.contact-email-direct:focus-visible .contact-index-main strong{color:#5fd49a}
+.contact-copy-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:74px;height:36px;padding:0 12px;border:1px solid #ffffff30;border-radius:4px;background:rgba(255,255,255,.04);color:#dce6dc;font:700 10px/1 var(--mono);letter-spacing:.12em;cursor:pointer;transition:border-color .2s ease,background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.contact-copy-btn:hover,.contact-copy-btn:focus-visible{border-color:#5fd49a;background:rgba(95,212,154,.12);color:#5fd49a;outline:none}
+.contact-copy-btn.is-copied{border-color:#5fd49a;background:rgba(95,212,154,.2);color:#5fd49a;box-shadow:0 0 14px rgba(95,212,154,.28)}
 .contact-index-kicker{grid-area:kicker;color:#93ad99;font:700 10px/1.2 var(--mono);letter-spacing:.1em}
 .contact-index-main{grid-area:main;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;min-width:0}
 .contact-index-main strong{font:600 clamp(17px,1.5vw,21px)/1.2 var(--display);letter-spacing:-.02em;color:#f9f7f4}

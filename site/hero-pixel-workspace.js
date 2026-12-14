@@ -225,7 +225,11 @@
   let kW = 0, kH = 0, pxSize = 14, pxGap = 4, kOrigX = 0, kOrigY = 0;
   let pixels = [];
   const SCENE_COUNT = 4;
+  const PRESET_KEY_TO_SCENE = { identity: 0, craft: 1, code: 2, pulse: 3 };
+  const DEFAULT_SCENE_NAMES = ['IDENTITY', 'CRAFT', 'CODE', 'PULSE'];
+  let sceneOrder = [0, 1, 2, 3];
   let activeScene = 0; // 0 = IDENTITY (KJ), 1 = CRAFT, 2 = CODE, 3 = PULSE
+  let userSelectedScene = false;
   let kRaf = 0;
   let isHeroVisible = true;
   let kPointer = { x: -999, y: -999, nx: 0.5, ny: 0.5, active: false, vx: 0, vy: 0, lastCol: -99, lastRow: -99, lastWakeAt: 0 };
@@ -605,8 +609,9 @@
     if (activeScene === 0) {
       identityActivatedAt = performance.now() * 0.001;
     }
-    sceneBtns.forEach((btn, i) => {
-      const active = i === activeScene;
+    sceneBtns.forEach((btn) => {
+      const btnScene = Number(btn.dataset.scene || 0);
+      const active = btnScene === activeScene;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
     });
@@ -901,17 +906,68 @@
 
     kStage.addEventListener('click', (e) => {
       const r = kCanvas.getBoundingClientRect();
-      playTick(580 + activeScene * 70, 20);
-      setActiveScene(activeScene + 1, { x: e.clientX - r.left, y: e.clientY - r.top });
+      userSelectedScene = true;
+      const pos = Math.max(0, sceneOrder.indexOf(activeScene));
+      const nextScene = sceneOrder[(pos + 1) % SCENE_COUNT];
+      playTick(580 + nextScene * 70, 20);
+      setActiveScene(nextScene, { x: e.clientX - r.left, y: e.clientY - r.top });
     });
   }
 
   sceneBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
+      userSelectedScene = true;
       const idx = Number(btn.dataset.scene || 0);
       playTick(500 + idx * 80, 20);
       setActiveScene(idx);
     });
+  });
+
+  const applyDefaultPresetConfig = (presetKey, modeLabels = null) => {
+    const normalized = String(presetKey || 'identity').trim().toLowerCase();
+    const defaultIdx = Object.prototype.hasOwnProperty.call(PRESET_KEY_TO_SCENE, normalized)
+      ? PRESET_KEY_TO_SCENE[normalized]
+      : 0;
+    sceneOrder = [defaultIdx, ...[0, 1, 2, 3].filter((id) => id !== defaultIdx)];
+
+    const customNames = Array.isArray(modeLabels)
+      ? modeLabels.map((lbl, i) => {
+          const parts = String(lbl || '').split('//');
+          return (parts.length > 1 ? parts.slice(1).join('//') : parts[0]).trim() || DEFAULT_SCENE_NAMES[i];
+        })
+      : DEFAULT_SCENE_NAMES;
+
+    sceneBtns.forEach((btn, slotIdx) => {
+      const sceneId = sceneOrder[slotIdx] ?? slotIdx;
+      btn.dataset.scene = String(sceneId);
+      const labelSpan = btn.querySelector('span:last-child');
+      const name = customNames[sceneId] || DEFAULT_SCENE_NAMES[sceneId];
+      if (labelSpan) labelSpan.textContent = `0${slotIdx + 1} // ${name}`;
+    });
+
+    if (!userSelectedScene) {
+      activeScene = defaultIdx;
+      if (activeScene === 0) identityActivatedAt = performance.now() * 0.001;
+      sceneBtns.forEach((btn) => {
+        const active = Number(btn.dataset.scene || 0) === activeScene;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      if (pixels.length) {
+        const t0 = performance.now() * 0.001;
+        for (let i = 0; i < pixels.length; i++) {
+          const p = pixels[i];
+          const init = sampleSceneTarget(activeScene, p.c, p.r, t0);
+          p.cr = init.r; p.cg = init.g; p.cb = init.b; p.ca = init.a;
+        }
+        if (reduced.matches) drawKineticStaticReduced();
+      }
+    }
+  };
+
+  applyDefaultPresetConfig(window.__HERO_DEFAULT_PRESET || 'identity', window.__HERO_MODE_LABELS || null);
+  document.addEventListener('portfolio:hero-preset-config', (e) => {
+    applyDefaultPresetConfig(e.detail?.preset, e.detail?.labels);
   });
 
   exploreCta?.addEventListener('click', (e) => {

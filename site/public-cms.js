@@ -15,6 +15,15 @@
     catch { return ''; }
   };
   const emailValue = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value || '') ? value : '';
+  const gmailComposeUrl = value => {
+    const clean = emailValue(value);
+    return clean ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(clean)}` : '';
+  };
+  const whatsappDigits = value => String(value || '').replace(/\D/g, '');
+  const whatsappUrl = value => {
+    const digits = whatsappDigits(value);
+    return digits.length >= 7 ? `https://wa.me/${digits}` : '';
+  };
   const element = (tag, className, value) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -47,15 +56,43 @@
     }
 
     const email = emailValue(settings.email);
+    const gmailHref = gmailComposeUrl(email);
+    const waDigits = whatsappDigits(settings.whatsapp_number);
+    const waHref = whatsappUrl(settings.whatsapp_number);
     if (email) { window.CONFIG = { ...(window.CONFIG || {}), email }; }
+    if (waDigits) { window.CONFIG = { ...(window.CONFIG || {}), whatsappNumber: waDigits }; }
     document.querySelectorAll('[data-site-email]').forEach(contact => {
-      if (!email) return;
+      if (!email || !gmailHref) return;
       contact.hidden = false;
       contact.classList.remove('is-placeholder');
-      contact.href = `mailto:${email}`;
+      contact.href = gmailHref;
+      contact.target = '_blank';
+      contact.rel = 'noopener';
+      contact.dataset.mailto = `mailto:${email}`;
       const label = contact.querySelector('[data-footer-email]');
       if (label) text(label, email);
-      else if (contact.firstChild?.nodeType === Node.TEXT_NODE) contact.firstChild.textContent = email + ' ';
+    });
+    document.querySelectorAll('[data-footer-email]').forEach(label => {
+      if (email) text(label, email);
+    });
+    const emailCopyBtn = document.querySelector('[data-copy-contact="email"]');
+    if (emailCopyBtn && email) emailCopyBtn.dataset.copyValue = email;
+
+    const waCopyBtn = document.querySelector('[data-copy-contact="whatsapp"]');
+    if (waCopyBtn) waCopyBtn.dataset.copyValue = waDigits ? `+${waDigits}` : '';
+    document.querySelectorAll('[data-whatsapp-link]').forEach(link => {
+      if (waHref) {
+        link.href = waHref;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.hidden = false;
+        const handle = link.querySelector('[data-whatsapp-handle]');
+        if (handle) text(handle, `+${waDigits}`);
+      } else {
+        link.href = '#contact';
+        link.removeAttribute('target');
+        link.removeAttribute('rel');
+      }
     });
     const location = document.querySelector('.hero-footer > div:first-child b');
     if (location && typeof settings.location === 'string') text(location, settings.location);
@@ -76,20 +113,52 @@
 
     const socialUrls = {
       github: httpsUrl(settings.github_url),
-      linkedin: httpsUrl(settings.linkedin_url),
       instagram: httpsUrl(settings.instagram_url),
-      resume: httpsUrl(settings.resume_url),
-      email: email ? `mailto:${email}` : ''
+      whatsapp: waHref,
+      email: gmailHref
     };
+    const extractHandle = (rawUrl, fallback) => {
+      try {
+        const seg = new URL(rawUrl).pathname.split('/').filter(Boolean)[0];
+        return seg ? `@${seg.replace(/^@/, '')}` : fallback;
+      } catch {
+        return fallback;
+      }
+    };
+
     document.querySelectorAll('[data-social]').forEach(link => {
-      const href = socialUrls[link.dataset.social] || '';
-      if (!href) return;
+      const key = link.dataset.social;
+      const href = socialUrls[key] || '';
+      const row = link.closest('[data-social-row]');
+      if (!href) {
+        if (key === 'instagram') {
+          if (row) row.hidden = true;
+          else link.hidden = true;
+        }
+        return;
+      }
       link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener';
       link.hidden = false;
+      if (row) row.hidden = false;
+
+      if (key === 'github') {
+        const handle = extractHandle(href, href);
+        const handleEl = link.querySelector('[data-github-handle]');
+        if (handleEl) text(handleEl, handle);
+        const copyBtn = row?.querySelector('[data-copy-contact="github"]');
+        if (copyBtn) copyBtn.dataset.copyValue = handle;
+      }
+      if (key === 'instagram') {
+        const handle = extractHandle(href, href);
+        const handleEl = link.querySelector('[data-instagram-handle]');
+        if (handleEl) text(handleEl, handle);
+        const copyBtn = row?.querySelector('[data-copy-contact="instagram"]');
+        if (copyBtn) copyBtn.dataset.copyValue = handle;
+      }
       const label = link.querySelector('[data-social-label]');
-      if (label && link.dataset.social === 'linkedin') text(label, 'LinkedIn');
-      if (label && link.dataset.social === 'instagram') text(label, 'Instagram');
-      if (label && link.dataset.social === 'resume') text(label, 'Resume / CV');
+      if (label && key === 'instagram') text(label, 'Instagram');
     });
   };
 
@@ -219,11 +288,15 @@
     const heroFooterItems = document.querySelectorAll('.hero-footer > div b');
     if (heroFooterItems[0] && hero.telemetry_based_in) text(heroFooterItems[0], hero.telemetry_based_in);
     if (heroFooterItems[1] && hero.telemetry_what_i_do) text(heroFooterItems[1], hero.telemetry_what_i_do);
-    if (Array.isArray(hero.mode_labels)) {
-      document.querySelectorAll('.kinetic-scene-btn > span:last-child').forEach((el, idx) => {
-        if (hero.mode_labels[idx]) text(el, hero.mode_labels[idx]);
-      });
-    }
+    const heroPreset = typeof hero.default_kinetic_preset === 'string' && hero.default_kinetic_preset
+      ? hero.default_kinetic_preset.toLowerCase()
+      : 'identity';
+    const heroModeLabels = Array.isArray(hero.mode_labels) ? hero.mode_labels : null;
+    window.__HERO_DEFAULT_PRESET = heroPreset;
+    window.__HERO_MODE_LABELS = heroModeLabels;
+    document.dispatchEvent(new CustomEvent('portfolio:hero-preset-config', {
+      detail: { preset: heroPreset, labels: heroModeLabels },
+    }));
 
     // 02 Services
     const svc = getSec('services');

@@ -11,7 +11,7 @@
   form?.addEventListener('submit',event=>{
     event.preventDefault();const email=window.CONFIG?.email||'',idea=input?.value.trim()||'';if(!idea)return;
     const subject='An idea for a digital product',body=`Hi Kelvin,\n\n${idea}\n\n— Sent from kelvin.dev`;let opened=false;
-    if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){try{const mailWindow=window.open(`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,'_blank');if(mailWindow){mailWindow.opener=null;opened=true}}catch{}}
+    if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){try{const gmailUrl=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;const mailWindow=window.open(gmailUrl,'_blank','noopener');if(mailWindow){mailWindow.opener=null;opened=true}}catch{}}
     const finish=copied=>{if(status)status.textContent=opened?'Idea ready to send.':copied?'Idea copied / ready to send.':'Could not copy automatically. Your idea is ready to select and copy.';if(opened||copied)form.dispatchEvent(new CustomEvent('contact-feedback',{bubbles:true,detail:{state:opened?'DRAFT ✓':'COPIED ✓',button:form.querySelector('.idea-send')}}));};
     if(opened){finish(false);return}
     (async()=>{try{await navigator.clipboard.writeText(`${subject}\n\n${body}`);finish(true)}catch{try{const helper=document.createElement('textarea');helper.value=`${subject}\n\n${body}`;helper.style.position='fixed';helper.style.opacity='0';document.body.append(helper);helper.select();const copied=document.execCommand('copy');helper.remove();finish(copied)}catch{finish(false)}}})();

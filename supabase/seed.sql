@@ -5,7 +5,7 @@
 
 -- 1. Singleton Settings
 insert into public.settings (
-  id, available_for_projects, availability_text, email, location,
+  id, available_for_projects, availability_text, email, whatsapp_number, location,
   github_url, linkedin_url, instagram_url, resume_url
 )
 values (
@@ -13,6 +13,7 @@ values (
   true,
   'Available for projects',
   'kelvinjulian.dev@gmail.com',
+  '',
   'Bandung, Indonesia',
   'https://github.com/kelvinjulian',
   '',
@@ -40,6 +41,7 @@ values
     "telemetry_based_in": "BANDUNG, INDONESIA",
     "telemetry_what_i_do": "WEB · MOBILE · DIGITAL SYSTEMS",
     "telemetry_lets_build": "SOMETHING MEANINGFUL",
+    "default_kinetic_preset": "identity",
     "mode_labels": ["01 // IDENTITY", "02 // CRAFT", "03 // CODE", "04 // PULSE"]
   }'::jsonb),
 

@@ -59,6 +59,7 @@ create table if not exists public.settings (
   available_for_projects boolean not null default true,
   availability_text text not null default 'Available for projects',
   email text not null default '',
+  whatsapp_number text not null default '',
   location text not null default 'Bandung, Indonesia',
   github_url text not null default '',
   linkedin_url text not null default '',
@@ -66,6 +67,9 @@ create table if not exists public.settings (
   resume_url text not null default '',
   updated_at timestamptz not null default now()
 );
+
+alter table public.settings
+  add column if not exists whatsapp_number text not null default '';
 
 alter table public.settings
   add column if not exists updated_at timestamptz not null default now();

@@ -20,6 +20,7 @@
         telemetry_based_in: 'BANDUNG, INDONESIA',
         telemetry_what_i_do: 'WEB · MOBILE · DIGITAL SYSTEMS',
         telemetry_lets_build: 'SOMETHING MEANINGFUL',
+        default_kinetic_preset: 'identity',
         mode_labels: ['01 // IDENTITY', '02 // CRAFT', '03 // CODE', '04 // PULSE'],
       },
       services: {
@@ -71,11 +72,10 @@
       available_for_projects: true,
       availability_text: 'Available for projects',
       email: 'kelvinjulian.dev@gmail.com',
+      whatsapp_number: '',
       location: 'Bandung, Indonesia',
       github_url: 'https://github.com/kelvinjulian',
-      linkedin_url: '',
       instagram_url: '',
-      resume_url: '',
     },
     aboutPhotos: [
       {

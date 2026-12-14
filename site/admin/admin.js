@@ -223,12 +223,33 @@
     const data = { ...defaultSectionFor(sectionKey), ...(siteContentMap[sectionKey] || {}) };
     contentFields.replaceChildren();
 
+    const HERO_PRESET_OPTIONS = [
+      { value: 'identity', label: 'IDENTITY — KJ Monogram' },
+      { value: 'craft', label: 'CRAFT — Pixel Craft' },
+      { value: 'code', label: 'CODE — Matrix Rain' },
+      { value: 'pulse', label: 'PULSE — Audio Equalizer' },
+    ];
+
     Object.entries(data).forEach(([fieldKey, val]) => {
-      const labelText = fieldKey.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      const labelText = fieldKey === 'default_kinetic_preset'
+        ? 'Default Kinetic Pixel Preset (Option #1)'
+        : fieldKey.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
       const wrapper = make('label', '');
       wrapper.append(document.createTextNode(labelText));
 
-      if (typeof val === 'string') {
+      if (sectionKey === 'hero' && fieldKey === 'default_kinetic_preset') {
+        const sel = document.createElement('select');
+        sel.name = fieldKey;
+        const currentVal = String(val || 'identity').toLowerCase();
+        HERO_PRESET_OPTIONS.forEach((opt) => {
+          const option = document.createElement('option');
+          option.value = opt.value;
+          option.textContent = opt.label;
+          if (opt.value === currentVal) option.selected = true;
+          sel.append(option);
+        });
+        wrapper.append(sel, make('small', '', 'Sets the initial active Hero LED Matrix state & places it as Option #1 on page load.'));
+      } else if (typeof val === 'string') {
         const isLong = val.length > 72 || fieldKey.includes('bio') || fieldKey.includes('sub') || fieldKey.includes('desc');
         if (isLong) {
           wrapper.classList.add('span-two');
@@ -284,7 +305,7 @@
     setBusy(button, true, 'Saving…');
     try {
       const payload = {};
-      contentFields.querySelectorAll('input, textarea').forEach((el) => {
+      contentFields.querySelectorAll('input, textarea, select').forEach((el) => {
         if (el.dataset.jsonField === 'true') {
           try { payload[el.name] = JSON.parse(el.value); }
           catch { throw new Error(`Invalid JSON in field "${el.name}".`); }
@@ -758,7 +779,8 @@
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email address.');
       const record = { id: 1, available_for_projects: settingsForm.elements.namedItem('available_for_projects').checked };
       for (const key of ['availability_text', 'email', 'location']) record[key] = String(values.get(key) || '').trim();
-      for (const key of ['github_url', 'linkedin_url', 'instagram_url', 'resume_url']) {
+      record.whatsapp_number = String(values.get('whatsapp_number') || '').replace(/\D/g, '');
+      for (const key of ['github_url', 'instagram_url']) {
         const value = String(values.get(key) || '').trim();
         if (value && !safeUrl(value)) throw new Error(`${key.replace('_url', '')} must use HTTPS.`);
         record[key] = safeUrl(value);
