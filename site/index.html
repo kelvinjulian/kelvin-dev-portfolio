@@ -716,21 +716,6 @@
               <path d="M4 12 12 4M5 4h7v7" />
             </svg></b></a>
       </div>
-      <dialog class="case-panel" data-case-panel aria-labelledby="case-title">
-        <button class="case-close" type="button" data-case-close aria-label="Close project details">×</button>
-        <div class="case-panel-body">
-          <div class="case-art" data-case-art></div>
-          <div class="case-copy">
-            <p class="case-meta" data-case-meta></p>
-            <h3 id="case-title" data-case-title></h3>
-            <p data-case-description></p>
-            <div class="case-tags" data-case-tags></div>
-            <div class="case-links" data-case-links></div>
-            <nav class="case-pagination" aria-label="Project navigation"><button type="button"
-                data-case-prev>Previous</button><button type="button" data-case-next>Next</button></nav>
-          </div>
-        </div>
-      </dialog>
     </section>
 
     <div class="cell-boundary" aria-hidden="true" data-boundary data-from="paper" data-to="green"></div>
@@ -1122,6 +1107,22 @@
           </svg></a></div>
     </div>
   </footer>
+  <div class="case-backdrop" data-case-backdrop hidden aria-hidden="true"></div>
+  <dialog class="case-panel" data-case-panel aria-labelledby="case-title" aria-modal="true">
+    <button class="case-close" type="button" data-case-close aria-label="Close project details">×</button>
+    <div class="case-panel-body">
+      <div class="case-art" data-case-art></div>
+      <div class="case-copy">
+        <p class="case-meta" data-case-meta></p>
+        <h3 id="case-title" data-case-title></h3>
+        <p data-case-description></p>
+        <div class="case-tags" data-case-tags></div>
+        <div class="case-links" data-case-links></div>
+        <nav class="case-pagination" aria-label="Project navigation"><button type="button"
+            data-case-prev>Previous</button><button type="button" data-case-next>Next</button></nav>
+      </div>
+    </div>
+  </dialog>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js" defer></script>
   <script src="data/default-content.js" defer></script>
   <script src="config.js" defer></script>

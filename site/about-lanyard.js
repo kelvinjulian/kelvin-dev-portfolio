@@ -175,8 +175,8 @@
       triggerEntrance();
       entranceObserver.disconnect();
     }
-  }, { threshold: 0.25 });
-  entranceObserver.observe(stage);
+  }, { threshold: 0.55, rootMargin: '0px 0px -15% 0px' });
+  entranceObserver.observe(card);
   const observer=new IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting);if(visible){updateStrap();schedule();}else{cancelAnimationFrame(frame);frame=0;}},{threshold:.01});
   observer.observe(stage);
   // Cursor proximity 3D tilt (±10deg) around the stage after entrance completes

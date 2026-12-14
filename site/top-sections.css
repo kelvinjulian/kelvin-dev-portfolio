@@ -249,7 +249,8 @@
 #work .work-end a {
   color: var(--top-ink) !important;
 }
-#work .work-title em {
+#work .work-title:not(.is-orb-mask-ready) em,
+#work .work-title .orb-heading-solid em {
   color: var(--top-sage) !important;
   -webkit-text-fill-color: var(--top-sage) !important;
 }
@@ -1928,13 +1929,14 @@ body {
 /* 12. Unified Marigold + Dark Matte Glass Custom Cursor System */
 .cursor-layer {
   --cursor-scale: 1;
-  z-index: 9999 !important;
+  pointer-events: none !important;
+  z-index: 2147483000 !important;
 }
 .cursor-trail {
   position: fixed;
   inset: 0;
-  z-index: 9998;
-  pointer-events: none;
+  z-index: 2147482999 !important;
+  pointer-events: none !important;
   opacity: 0;
   transition: opacity 0.18s ease;
 }

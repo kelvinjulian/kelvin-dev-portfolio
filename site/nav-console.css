@@ -13,10 +13,10 @@ main#top {
   margin-top: 0 !important;
 }
 
-/* 1.5 Stacking Hierarchy: Electric Rail (35) < Green Marquee Ribbon (45) < Header (90) < Cursor (100) */
+/* 1.5 Stacking Hierarchy: Electric Rail (35) < Green Marquee Ribbon (45) < Header (90) < Case Modal (10050-10060) < Cursor (2147483000) */
 .cursor-layer {
   pointer-events: none !important;
-  z-index: 100 !important;
+  z-index: 2147483000 !important;
 }
 
 @media (min-width: 900px) {

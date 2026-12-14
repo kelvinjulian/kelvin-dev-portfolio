@@ -71,6 +71,105 @@
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  // Lightweight frame-rate-independent wheel smooth scroll (preserves native scrollY, circuit animations & IntersectionObservers).
+  if (finePointer && !reduceMotion) {
+    let smoothCurrent = window.scrollY;
+    let smoothTarget = window.scrollY;
+    let smoothRaf = 0;
+    let smoothLastTime = 0;
+    let isProgrammaticScroll = false;
+
+    const getMaxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    const stopSmoothScroll = () => {
+      if (smoothRaf) {
+        cancelAnimationFrame(smoothRaf);
+        smoothRaf = 0;
+      }
+      smoothCurrent = smoothTarget = window.scrollY;
+    };
+
+    const hasScrollableAncestor = (node, deltaY) => {
+      let el = node instanceof Element ? node : null;
+      while (el && el !== document.body && el !== document.documentElement) {
+        const style = window.getComputedStyle(el);
+        const overflowY = style.overflowY;
+        if ((overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') && el.scrollHeight > el.clientHeight + 1) {
+          const atTop = el.scrollTop <= 0;
+          const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+          if ((deltaY < 0 && !atTop) || (deltaY > 0 && !atBottom)) return true;
+        }
+        el = el.parentElement;
+      }
+      return false;
+    };
+
+    const stepSmoothScroll = (now) => {
+      smoothRaf = 0;
+      const dtSec = Math.min(0.05, Math.max(0.004, (now - (smoothLastTime || now)) / 1000));
+      smoothLastTime = now;
+
+      const maxScroll = getMaxScroll();
+      smoothTarget = Math.max(0, Math.min(maxScroll, smoothTarget));
+
+      const alpha = 1 - Math.exp(-11 * dtSec);
+      smoothCurrent += (smoothTarget - smoothCurrent) * alpha;
+
+      if (Math.abs(smoothTarget - smoothCurrent) < 0.45) {
+        smoothCurrent = smoothTarget;
+      }
+
+      isProgrammaticScroll = true;
+      window.scrollTo({ top: smoothCurrent, left: window.scrollX, behavior: 'instant' });
+      isProgrammaticScroll = false;
+
+      if (Math.abs(smoothTarget - smoothCurrent) >= 0.45) {
+        smoothRaf = requestAnimationFrame(stepSmoothScroll);
+      }
+    };
+
+    window.addEventListener('wheel', (event) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey) return;
+      if (document.body.classList.contains('is-case-open') || document.body.classList.contains('menu-open')) return;
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+
+      let deltaY = event.deltaY;
+      if (event.deltaMode === 1) deltaY *= 24;
+      else if (event.deltaMode === 2) deltaY *= window.innerHeight;
+      if (!deltaY) return;
+
+      if (hasScrollableAncestor(event.target, deltaY)) return;
+
+      event.preventDefault();
+      if (!smoothRaf) {
+        smoothCurrent = window.scrollY;
+        smoothTarget = window.scrollY;
+        smoothLastTime = performance.now();
+      }
+      smoothTarget = Math.max(0, Math.min(getMaxScroll(), smoothTarget + deltaY));
+      if (!smoothRaf) smoothRaf = requestAnimationFrame(stepSmoothScroll);
+    }, { passive: false });
+
+    window.addEventListener('scroll', () => {
+      if (!isProgrammaticScroll) {
+        if (!smoothRaf || Math.abs(window.scrollY - smoothCurrent) > 2) {
+          stopSmoothScroll();
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', stopSmoothScroll, { passive: true });
+    window.addEventListener('touchstart', stopSmoothScroll, { passive: true });
+    window.addEventListener('keydown', (event) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
+        stopSmoothScroll();
+      }
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      smoothTarget = Math.max(0, Math.min(getMaxScroll(), smoothTarget));
+    }, { passive: true });
+  }
   document.addEventListener('visibilitychange',()=>document.body.classList.toggle('is-hidden',document.hidden));
   if(heroSection){
     const heroMotionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>heroSection.classList.toggle('is-on',entry.isIntersecting&&!document.hidden)),{rootMargin:'80px'});
@@ -512,6 +611,7 @@
   const projectCards = () => [...(projectList?.querySelectorAll(':scope > .project') || [])];
   const workSection=document.querySelector('#work');
   const caseDialog=document.querySelector('[data-case-panel]');
+  const caseBackdrop=document.querySelector('[data-case-backdrop]');
   if(projectList){
     projectList.classList.add('is-project-index');
     const closeButton=caseDialog?.querySelector('[data-case-close]');
@@ -574,7 +674,18 @@
       const links=caseDialog.querySelector('[data-case-links]');links.replaceChildren();
       [...(info?.querySelectorAll('.project-visit')||[])].forEach(sourceLink=>{if(!/^https:\/\//i.test(sourceLink.href))return;const link=document.createElement('a');link.href=sourceLink.href;link.target='_blank';link.rel='noreferrer';link.textContent=sourceLink.textContent.trim();links.append(link)});
       if(!links.childElementCount){const link=document.createElement('a');link.href='#contact';link.textContent='Discuss a similar project';links.append(link)}
-      if(!caseDialog.open){caseDialog.showModal();closeButton?.focus()}
+      if(!caseDialog.open){
+        document.body.classList.remove('is-deck-inspect');
+        document.querySelector('[data-deck-cursor]')?.classList.remove('is-visible');
+        if(caseBackdrop)caseBackdrop.hidden=false;
+        document.body.classList.add('is-case-open');
+        caseDialog.show();
+        closeButton?.focus();
+      }
+    };
+    const closeCase=()=>{
+      if(!caseDialog?.open)return;
+      caseDialog.close();
     };
     projectList.addEventListener('click',event=>{
       const card=event.target.closest('.project');if(!card)return;
@@ -597,9 +708,15 @@
     projectCards().forEach(attachCaseButton);
     caseDialog?.querySelector('[data-case-prev]')?.addEventListener('click',()=>openCase(caseIndex-1));
     caseDialog?.querySelector('[data-case-next]')?.addEventListener('click',()=>openCase(caseIndex+1));
-    closeButton?.addEventListener('click',()=>caseDialog.close());
-    caseDialog?.addEventListener('click',event=>{if(event.target===caseDialog)caseDialog.close()});
-    caseDialog?.addEventListener('close',()=>previousFocus?.focus?.());
+    closeButton?.addEventListener('click',closeCase);
+    caseBackdrop?.addEventListener('click',closeCase);
+    caseDialog?.addEventListener('click',event=>{if(event.target===caseDialog)closeCase()});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&caseDialog?.open){event.preventDefault();closeCase()}});
+    caseDialog?.addEventListener('close',()=>{
+      if(caseBackdrop)caseBackdrop.hidden=true;
+      document.body.classList.remove('is-case-open');
+      previousFocus?.focus?.();
+    });
   }
   if (projectList && !projectList.classList.contains('is-project-index')) {
     const workSection = document.querySelector('#work');
