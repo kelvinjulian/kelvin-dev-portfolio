@@ -1,37 +1,29 @@
 # Kelvin Julian — Portfolio
 
-A responsive, motion-led software developer portfolio built with semantic HTML, CSS, and vanilla JavaScript.
+A dark retro-tactile software developer portfolio built with semantic HTML, CSS, vanilla JavaScript, and a lightweight Supabase CMS.
 
 ## Run locally
 
-No build step is required. Open `index.html` in a browser, or serve the folder with a local static server:
+No build step is required. Serve the `site/` folder with any static server:
 
 ```bash
-python -m http.server 5500
+python -m http.server 5500 --directory site
 ```
 
-Then visit `http://localhost:5500`.
+Then visit `http://localhost:5500` (or `http://localhost:5500/admin/` for the CMS studio).
 
-## Included interactions
+## Key features & interactions
 
-- Staggered hero headline reveal
-- Scroll progress indicator
-- IntersectionObserver section and project reveals
-- Gentle floating product mockups and hero parallax
-- Magnetic hero call-to-action
-- Custom pointer feedback on fine-pointer devices
-- Project hover transformations
-- Responsive mobile navigation
-- Reduced-motion accessibility support
+- Living 28×22 kinetic LED pixel-art hero matrix with configurable default preset (`IDENTITY`, `CRAFT`, `CODE`, `PULSE`)
+- Interactive `02 / What I Do` drafting workbench and `03 / Selected Work` 3D cartridge fan deck with case detail modal
+- Physics-driven 3D hanging developer ID card (`#about`) and Matter.js gachapon tech-stack capsule machine
+- Scroll-driven architectural circuit rail, smooth wheel interpolation, custom marigold cursor, and `prefers-reduced-motion` support
+- Dynamic Contact index (Gmail web compose, WhatsApp direct chat, GitHub, Instagram, and per-row clipboard copy)
 
-## Before publishing
+## About ID card portrait
 
-Replace the illustrative project mockups and descriptions with approved screenshots, links, and verified project details. Update the email, social links, and availability status. The current project screens are CSS-built visual placeholders, not screenshots of production applications.
+The default bundled portrait lives at `site/assets/profile/kelvin.jpeg`. When Supabase is configured, active portraits can be uploaded and switched live from `/admin` (**03 // ID Card Photos**), stored in the `portfolio-media` bucket.
 
-## About portrait
+## CMS & deployment
 
-Add a portrait at `site/assets/profile/avatar.jpg` (relative to the repository root) to display it on the developer ID card. Until then, the card uses its built-in geometric avatar.
-
-## CMS
-
-The public site falls back to `data/projects.fallback.json` until Supabase is configured. Add the Project URL and public anon key to `config.js`; then open `/admin/` to manage projects and contact settings. Run `supabase/schema.sql` in the Supabase SQL Editor and follow [the setup guide](../docs/SETUP.md) before using the CMS. The site remains static and has no build step.
+The public site gracefully falls back to `site/data/default-content.js` and `site/data/projects.fallback.json` whenever Supabase is unavailable. Configure `site/config.js`, run `supabase/schema.sql` and `supabase/seed.sql` (plus any files in `supabase/migrations/`), and follow [docs/SETUP.md](../docs/SETUP.md) for full setup and Vercel deployment instructions.
